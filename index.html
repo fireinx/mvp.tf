@@ -505,7 +505,7 @@ function AdminLogiSection({ globalRecent, contests, act, onLoadLog }) {
   const pageItems  = globalRecent.slice(page * LOGI_PAGE_SIZE, (page + 1) * LOGI_PAGE_SIZE);
 
   return (
-    <AdminSection title="Logi" badge={globalRecent.length} defaultOpen={true}>
+    <AdminSection title="Logi" badge={globalRecent.length} defaultOpen={false}>
       {globalRecent.length === 0
         ? <div style={{fontSize:11, color:'#555'}}>brak logów</div>
         : pageItems.map(r => (
@@ -605,7 +605,7 @@ function AdminHomePanel({ leaderboard, onRefreshLeaderboard, globalRecent, onRef
         <AdminLogiSection globalRecent={globalRecent} contests={contests} act={act} onLoadLog={onLoadLog} />
 
         {/* ── ZAWODY ── */}
-        <AdminSection title="Zawody" badge={contests.length} defaultOpen={true}>
+        <AdminSection title="Zawody" badge={contests.length} defaultOpen={false}>
           {contests.length === 0 && <div style={{fontSize:11, color:'#333', marginBottom:8}}>brak zawodów</div>}
           {contests.map(c => (
             <div key={c.id} style={{display:'flex', alignItems:'center', gap:8,
@@ -630,7 +630,7 @@ function AdminHomePanel({ leaderboard, onRefreshLeaderboard, globalRecent, onRef
         </AdminSection>
 
         {/* ── RANKING ── */}
-        <AdminSection title="Ranking" defaultOpen={true}>
+        <AdminSection title="Ranking" defaultOpen={false}>
           <div style={{display:'flex', gap:4, flexWrap:'wrap', marginBottom:10}}>
             {[{id:'hof', name:'Hall of Fame'}, ...contests].map(tab => (
               <button key={tab.id} onClick={() => setPlayersTab(String(tab.id))}
