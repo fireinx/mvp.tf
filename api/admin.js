@@ -143,6 +143,17 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, contest: rows[0] });
     }
 
+    if (action === 'update_contest_name') {
+      const name = contestName?.trim();
+      if (!contestId || !name) return res.status(400).json({ error: 'Missing contestId or contestName' });
+      const { rows } = await client.query(
+        `UPDATE contests SET name=$1 WHERE id=$2 RETURNING id, name`,
+        [name.slice(0, 100), contestId]
+      );
+      if (!rows.length) return res.status(404).json({ error: 'Contest not found' });
+      return res.status(200).json({ ok: true, contest: rows[0] });
+    }
+
     if (action === 'delete_contest') {
       if (!contestId) return res.status(400).json({ error: 'Missing contestId' });
       await client.query(`DELETE FROM contests WHERE id = $1`, [contestId]);
