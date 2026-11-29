@@ -4,6 +4,7 @@
 import pkg from 'pg';
 const { Pool } = pkg;
 import { createNewPoll } from './map-poll.js';
+import { allMapNames } from './_mappool.js';
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -43,6 +44,22 @@ const CONTEST_INIT = `
     steam_id   VARCHAR(25) NOT NULL,
     PRIMARY KEY (contest_id, steam_id)
   );
+  CREATE TABLE IF NOT EXISTS map_polls (
+    id         SERIAL      PRIMARY KEY,
+    maps       TEXT[]      NOT NULL,
+    active     BOOLEAN     NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  );
+  CREATE TABLE IF NOT EXISTS map_votes (
+    poll_id    INT         NOT NULL,
+    session_id VARCHAR(50) NOT NULL,
+    map_name   VARCHAR(80) NOT NULL,
+    PRIMARY KEY (poll_id, session_id)
+  );
+  CREATE TABLE IF NOT EXISTS map_settings (
+    map_name VARCHAR(80) PRIMARY KEY,
+    enabled  BOOLEAN NOT NULL DEFAULT TRUE
+  );
 `;
 
 // Sprawdza autoryzację: URL secret LUB profil admina
@@ -67,7 +84,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).end();
 
-  const { action, secret, steamId, logId, sessionId, contestId, contestName, adminSteamId } = req.body || {};
+  const { action, secret, steamId, logId, sessionId, contestId, contestName, adminSteamId, mapName, visible } = req.body || {};
 
   const client = await pool.connect();
   try {
@@ -211,6 +228,31 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, poll });
     }
 
+    if (action === 'set_map_visible') {
+      if (!mapName || !allMapNames().includes(mapName)) {
+        return res.status(400).json({ error: 'Invalid mapName' });
+      }
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS map_settings (
+          map_name VARCHAR(80) PRIMARY KEY,
+          enabled  BOOLEAN NOT NULL DEFAULT TRUE
+        )
+      `);
+      await client.query(`
+        INSERT INTO map_settings (map_name, enabled)
+        VALUES ($1, $2)
+        ON CONFLICT (map_name) DO UPDATE SET enabled=EXCLUDED.enabled
+      `, [mapName, visible !== false]);
+      if (visible === false) {
+        await client.query(`
+          UPDATE map_polls
+          SET maps = array_remove(maps, $1)
+          WHERE active=TRUE
+        `, [mapName]);
+      }
+      return res.status(200).json({ ok: true, mapName, visible: visible !== false });
+    }
+
     // ── Admin profiles ─────────────────────────────────────
     if (action === 'add_admin') {
       if (!steamId) return res.status(400).json({ error: 'Missing steamId' });
@@ -234,6 +276,43 @@ export default async function handler(req, res) {
          ORDER BY ap.added_at`
       );
       return res.status(200).json({ ok: true, admins: rows });
+    }
+
+    if (action === 'list_profiles') {
+      const { rows } = await client.query(`
+        SELECT sp.session_id, sp.steam_id, sp.claimed_at,
+          COALESCE(
+            (SELECT lp.player_name FROM log_players lp
+             WHERE lp.steam_id=sp.steam_id AND lp.player_name<>'' LIMIT 1),
+            (SELECT v.player_name FROM votes v
+             WHERE v.steam_id=sp.steam_id AND v.player_name<>'' LIMIT 1),
+            ''
+          ) AS player_name
+        FROM session_profiles sp
+        ORDER BY sp.claimed_at DESC
+      `).catch(async () => {
+        const fallback = await client.query(`
+          SELECT sp.session_id, sp.steam_id, sp.claimed_at,
+            COALESCE(
+              (SELECT v.player_name FROM votes v
+               WHERE v.steam_id=sp.steam_id AND v.player_name<>'' LIMIT 1),
+              ''
+            ) AS player_name
+          FROM session_profiles sp
+          ORDER BY sp.claimed_at DESC
+        `);
+        return fallback;
+      });
+      return res.status(200).json({ ok: true, profiles: rows });
+    }
+
+    if (action === 'unlink_profile') {
+      if (!steamId) return res.status(400).json({ error: 'Missing steamId' });
+      const { rowCount } = await client.query(
+        `DELETE FROM session_profiles WHERE steam_id=$1`,
+        [steamId]
+      );
+      return res.status(200).json({ ok: true, deleted: rowCount });
     }
 
     // Backfill log_players — pobiera uczestników z logs.tf dla wszystkich znanych logów

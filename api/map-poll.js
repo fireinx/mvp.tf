@@ -26,7 +26,29 @@ const INIT = `
     session_id VARCHAR(50) NOT NULL,
     PRIMARY KEY (poll_id, session_id)
   );
+  CREATE TABLE IF NOT EXISTS map_settings (
+    map_name VARCHAR(80) PRIMARY KEY,
+    enabled  BOOLEAN NOT NULL DEFAULT TRUE
+  );
 `;
+
+export async function getMapPool(client) {
+  await client.query(`CREATE TABLE IF NOT EXISTS map_settings (
+    map_name VARCHAR(80) PRIMARY KEY,
+    enabled  BOOLEAN NOT NULL DEFAULT TRUE
+  )`);
+  const { rows } = await client.query(
+    `SELECT map_name FROM map_settings WHERE enabled=FALSE`
+  );
+  const disabled = new Set(rows.map(r => r.map_name));
+  const visible = Object.fromEntries(
+    Object.entries(MAP_POOL).map(([category, maps]) => [
+      category,
+      maps.filter(map => !disabled.has(map)),
+    ])
+  );
+  return { visible, disabled: [...disabled], all: MAP_POOL };
+}
 
 async function getCounts(client, pollId) {
   const { rows } = await client.query(
@@ -58,11 +80,12 @@ async function getRecentWinners(client) {
 // Tworzy nowy poll — używane przez reroll i przez admin.js
 export async function createNewPoll(client) {
   const recentWinners = await getRecentWinners(client);
+  const { visible } = await getMapPool(client);
   const maps = [
-    pickRandom(MAP_POOL.payload, recentWinners),
-    pickRandom(MAP_POOL.koth,    recentWinners),
-    pickRandom(MAP_POOL.cp,      recentWinners),
-  ];
+    pickRandom(visible.payload, recentWinners),
+    pickRandom(visible.koth, recentWinners),
+    pickRandom(visible.cp, recentWinners),
+  ].filter(Boolean);
   await client.query(`UPDATE map_polls SET active=FALSE WHERE active=TRUE`);
   const { rows } = await client.query(
     `INSERT INTO map_polls (maps) VALUES ($1) RETURNING *`, [maps]
@@ -96,6 +119,7 @@ export default async function handler(req, res) {
       const prevPoll = prevPolls[0] || null;
 
       const recentWinners = await getRecentWinners(client);
+      const mapPoolState = await getMapPool(client);
 
       let rerollCount = 0;
       let myReroll    = false;
@@ -122,7 +146,9 @@ export default async function handler(req, res) {
         recentWinners,
         rerollCount,
         myReroll,
-        mapPool:         MAP_POOL,
+        mapPool:         mapPoolState.visible,
+        mapPoolAll:      mapPoolState.all,
+        disabledMaps:    mapPoolState.disabled,
         rerollThreshold: REROLL_THRESHOLD,
       });
     }

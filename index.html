@@ -415,11 +415,13 @@ function AdminInputRow({ value, onChange, onSubmit, placeholder, hint, submitLab
 
 function AdminProfilesSection({ act }) {
   const [admins, setAdmins]   = useState([]);
+  const [profiles, setProfiles] = useState([]);
   const [newSteam, setNewSteam] = useState('');
   const [loaded, setLoaded]   = useState(false);
 
   const load = () => {
     adminFetch('list_admins').then(d => { if (d?.admins) { setAdmins(d.admins); setLoaded(true); } });
+    adminFetch('list_profiles').then(d => { if (d?.profiles) setProfiles(d.profiles); });
   };
 
   React.useEffect(() => { load(); }, []);
@@ -444,6 +446,43 @@ function AdminProfilesSection({ act }) {
           </button>
         </div>
       ))}
+      <AdminSection title="Zarejestrowani gracze" badge={profiles.length} defaultOpen={false}>
+        {profiles.length === 0
+          ? <div style={{fontSize:11, color:'#333'}}>brak przypisanych profili</div>
+          : (
+            <CollapsibleList
+              items={profiles}
+              label="player"
+              renderItem={profile => (
+                <div key={profile.steam_id} style={{display:'flex', alignItems:'center', gap:8,
+                  padding:'6px 8px', marginBottom:3, background:'#141414', borderRadius:3}}>
+                  <div style={{flex:1, minWidth:0}}>
+                    <div style={{fontSize:11, color:'#aaa', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>
+                      {profile.player_name || 'Nieznany gracz'}
+                    </div>
+                    <a href={`https://logs.tf/profile/${profile.steam_id}`} target="_blank" rel="noopener noreferrer"
+                      style={{fontSize:9, color:'#555', textDecoration:'none'}}
+                      onMouseEnter={e=>e.target.style.color='#888'} onMouseLeave={e=>e.target.style.color='#555'}>
+                      {profile.steam_id}
+                    </a>
+                  </div>
+                  <span style={{fontSize:9, color:'#444'}} title={profile.session_id}>
+                    sesja: {profile.session_id.slice(0, 8)}…
+                  </span>
+                  <button style={A.tagDanger()}
+                    onClick={() => {
+                      if (confirm(`Odłączyć profil ${profile.player_name || profile.steam_id} od tej sesji?`)) {
+                        act('unlink_profile', {steamId: profile.steam_id}).then(load);
+                      }
+                    }}>
+                    odłącz
+                  </button>
+                </div>
+              )}
+            />
+          )
+        }
+      </AdminSection>
       <AdminInputRow
         value={newSteam} onChange={setNewSteam}
         placeholder="76561198… (17 digits)"
@@ -639,15 +678,30 @@ function AdminHomePanel({ leaderboard, onRefreshLeaderboard, globalRecent, onRef
   );
 }
 
-function MapPool({ mapPool, recentWinners }) {
+function MapPool({ mapPool, mapPoolAll, disabledMaps, recentWinners, isAdmin, adminSteamId, onMapVisibilityChanged }) {
   const [open, setOpen] = useState(false);
-  if (!mapPool) return null;
+  if (!mapPool || !mapPoolAll) return null;
   const mode = m => m.startsWith('pl_') ? 'PL' : m.startsWith('koth_') ? 'KOTH' : 'CP';
   const cats = [
-    { key: 'payload', label: 'Payload', maps: mapPool.payload || [] },
-    { key: 'koth',    label: 'KOTH',    maps: mapPool.koth    || [] },
-    { key: 'cp',      label: 'CP',      maps: mapPool.cp      || [] },
+    { key: 'payload', label: 'Payload', maps: isAdmin ? (mapPoolAll.payload || []) : (mapPool.payload || []) },
+    { key: 'koth',    label: 'KOTH',    maps: isAdmin ? (mapPoolAll.koth || []) : (mapPool.koth || []) },
+    { key: 'cp',      label: 'CP',      maps: isAdmin ? (mapPoolAll.cp || []) : (mapPool.cp || []) },
   ];
+  const disabled = new Set(disabledMaps || []);
+  const toggleMap = async (mapName) => {
+    const nextVisible = disabled.has(mapName);
+    const r = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'set_map_visible',
+        mapName,
+        visible: nextVisible,
+        ...(ADMIN_SECRET ? { secret: ADMIN_SECRET } : { sessionId: SESSION_ID, adminSteamId }),
+      }),
+    }).catch(() => null);
+    if (r?.ok) onMapVisibilityChanged();
+  };
   return (
     <span style={{position:'relative', display:'inline-block'}}>
       <span
@@ -670,9 +724,18 @@ function MapPool({ mapPool, recentWinners }) {
               {cat.maps.map(m => {
                 const played = recentWinners?.includes(m);
                 return (
-                  <div key={m} style={{fontSize:11, color: played ? '#333' : '#666', padding:'1px 0',
-                    textDecoration: played ? 'line-through' : 'none'}}>
-                    {m} {played && <span style={{fontSize:9, color:'#555'}}>·played</span>}
+                  <div key={m} style={{display:'flex', alignItems:'center', gap:6, fontSize:11, color: played ? '#333' : '#666', padding:'1px 0'}}>
+                    {isAdmin && (
+                      <button
+                        onClick={() => toggleMap(m)}
+                        title={disabled.has(m) ? 'pokaż mapę' : 'ukryj mapę'}
+                        style={{width:13, height:13, padding:0, border:'1px solid #444', borderRadius:2,
+                          background: disabled.has(m) ? 'transparent' : '#888', cursor:'pointer', flexShrink:0}}>
+                      </button>
+                    )}
+                    <span style={{textDecoration: played ? 'line-through' : 'none'}}>
+                      {m} {played && <span style={{fontSize:9, color:'#555'}}>·played</span>}
+                    </span>
                   </div>
                 );
               })}
@@ -685,7 +748,7 @@ function MapPool({ mapPool, recentWinners }) {
   );
 }
 
-function MapPoll({ isAdmin }) {
+function MapPoll({ isAdmin, profileSteamId }) {
   const [poll, setPoll]               = useState(null);
   const [votes, setVotes]             = useState({});
   const [prevPoll, setPrevPoll]       = useState(null);
@@ -696,6 +759,8 @@ function MapPoll({ isAdmin }) {
   const [rerollCount, setRerollCount] = useState(0);
   const [myReroll, setMyReroll]       = useState(false);
   const [mapPool, setMapPool]         = useState(null);
+  const [mapPoolAll, setMapPoolAll]   = useState(null);
+  const [disabledMaps, setDisabledMaps] = useState([]);
   const [rerollThreshold, setThresh]  = useState(9);
   const [swapping, setSwapping]       = useState(false);
 
@@ -710,6 +775,8 @@ function MapPoll({ isAdmin }) {
           setRerollCount(d.rerollCount || 0);
           setMyReroll(d.myReroll || false);
           if (d.mapPool) setMapPool(d.mapPool);
+          if (d.mapPoolAll) setMapPoolAll(d.mapPoolAll);
+          setDisabledMaps(d.disabledMaps || []);
           if (d.rerollThreshold) setThresh(d.rerollThreshold);
         }
         setReady(true);
@@ -782,7 +849,15 @@ function MapPoll({ isAdmin }) {
         <div style={{fontSize:10, fontWeight:500, letterSpacing:'0.12em', color:'#666', textTransform:'uppercase', flex:1}}>
           next map{total > 0 ? <span style={{fontWeight:400}}> · {total} {total===1?'vote':'votes'}</span> : ''}
         </div>
-        <MapPool mapPool={mapPool} recentWinners={recentWinners} />
+        <MapPool
+          mapPool={mapPool}
+          mapPoolAll={mapPoolAll}
+          disabledMaps={disabledMaps}
+          recentWinners={recentWinners}
+          isAdmin={isAdmin}
+          adminSteamId={profileSteamId}
+          onMapVisibilityChanged={load}
+        />
         {isAdmin && (
           <button onClick={adminSwap} disabled={swapping}
             style={{background:'transparent', border:'1px solid #2a2a2a', borderRadius:3,
@@ -996,10 +1071,15 @@ function App() {
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (!d) return;
-        if (d.steam_id && !myProfile) {
-          const p = { steamId: d.steam_id };
-          setMyProfile(p);
-          storageSet('profile', p);
+        if (d.steam_id) {
+          if (!myProfile || myProfile.steamId !== d.steam_id) {
+            const p = { steamId: d.steam_id };
+            setMyProfile(p);
+            storageSet('profile', p);
+          }
+        } else {
+          setMyProfile(null);
+          try { localStorage.removeItem('profile'); } catch {}
         }
         if (d.is_admin) {
           setIsAdminByProfile(true);
@@ -1252,7 +1332,7 @@ function App() {
         return <RecentSection items={combined} onLoad={(id) => { setInput(`https://logs.tf/${id}`); loadId(id); }} />;
       })()}
 
-      {!logData && !loading && <MapPoll isAdmin={isAdmin} />}
+      {!logData && !loading && <MapPoll isAdmin={isAdmin} profileSteamId={myProfile?.steamId} />}
 
       {!logData && !loading && (
         <div style={{padding:'20px 20px 0'}}>

@@ -17,7 +17,12 @@ export const REROLL_THRESHOLD = 9;
 
 // Losuje mapę z danej kategorii pomijając `exclude`
 export function pickRandom(categoryPool, exclude = []) {
+  if (!categoryPool?.length) return null;
   const avail = categoryPool.filter(m => !exclude.includes(m));
   const src   = avail.length ? avail : categoryPool; // fallback jeśli wszystkie wykluczone
   return src[Math.floor(Math.random() * src.length)];
+}
+
+export function allMapNames() {
+  return Object.values(MAP_POOL).flat();
 }
