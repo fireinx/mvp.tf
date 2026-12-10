@@ -67,6 +67,16 @@
   .recent-more:hover{color:#ffc18e!important}
   .map-poll-layout{display:contents}
   .map-current-card,.map-previous-card{padding:16px 22px 18px!important;margin:0!important;min-height:0}
+  .map-current-card{position:relative;z-index:2;overflow:visible}
+  .map-current-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .map-current-heading .poll-title{flex:1;min-width:0;margin-bottom:0!important}
+  .map-current-controls{display:flex;align-items:center;gap:8px;flex:none}
+  .map-pool-control{position:relative;display:inline-block}
+  .map-pool-toggle{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid #713a1e;border-radius:6px;background:transparent;color:var(--accent-soft);font:500 16px 'DM Mono','Courier New',monospace;cursor:pointer}
+  .map-current-card .map-pool-toggle:hover,.map-current-card .map-swap-button:hover{border-color:var(--accent)!important;color:var(--accent)!important}
+  .map-pool-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:100;min-width:220px;padding:10px 12px;background:#141414;border:1px solid #2a2a2a;border-radius:8px;box-shadow:0 4px 16px #000a}
+  .map-swap-button{padding:6px 10px;border:1px solid #713a1e;border-radius:6px;background:transparent;color:var(--accent-soft);font:500 12px 'DM Mono','Courier New',monospace;cursor:pointer}
+  .map-swap-button:disabled{opacity:.5;cursor:default}
   .poll-title{min-height:48px;margin-bottom:8px!important;color:var(--text)!important;font-size:26px!important}
   .poll-title:before{content:"";display:block;flex:none;width:32px;height:36px;background:radial-gradient(circle at 50% 32%,var(--panel) 0 5px,transparent 5.5px),var(--accent);clip-path:polygon(50% 100%,8% 46%,0 30%,0 18%,15% 5%,32% 0,68% 0,85% 5%,100% 18%,100% 30%,92% 46%)}
   .map-current-card .poll-title:before{content:"?";display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--accent);border-radius:50%;background:transparent;clip-path:none;color:var(--accent);font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:25px;font-weight:700;line-height:1}
@@ -77,7 +87,8 @@
   .map-current-card .map-vote-row>span:last-child{font-size:18px!important}
   .map-vote-row{min-height:38px;transition:background .15s}
   .map-vote-row:hover{background:rgba(240,90,18,.08)}
-  .last-poll-row{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto;column-gap:10px!important;padding:6px 0!important}
+  .last-poll-row{display:grid!important;grid-template-columns:62px minmax(0,1fr) auto;column-gap:10px!important;padding:6px 0!important}
+  .map-previous-card .last-poll-row>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .last-poll-track{grid-column:2/4;height:15px;margin:2px 0 4px;background:#3a261c;border-radius:9px;overflow:hidden}
   .last-poll-fill{height:100%;background:linear-gradient(90deg,#d94b0b,#ff762b);border-radius:inherit}
   .last-poll-row>span:last-of-type{font-size:20px!important;color:#f2dfd1!important;font-weight:700}
@@ -86,7 +97,7 @@
   .map-current-card .reroll-button{font-size:16px!important;padding:7px 12px!important;border-radius:8px!important;color:var(--accent)!important;border-color:var(--accent)!important}
   .map-current-wide{grid-column:1/-1}
   .main-content{padding:24px 0 0!important;grid-column:1/-1;display:flex;flex-direction:column}
-  .contest-tabs{display:flex;gap:0;flex-wrap:wrap;align-items:center;margin:20px 0 0;padding:16px 18px;background:rgba(24,14,9,.9);border:1px solid rgba(240,90,18,.38);border-radius:12px;overflow:hidden;order:2}
+  .contest-tabs{display:flex;gap:0;flex-wrap:wrap;align-items:center;margin:20px 0 0;padding:16px 18px;background:rgba(24,14,9,.9);border:1px solid rgba(240,90,18,.38);border-radius:12px;overflow:hidden;order:0}
   .footer-trophy{width:40px;height:40px;flex:none;margin-right:18px;color:var(--accent)}
   .contest-tabs button{border-radius:0!important;padding:9px 18px!important;background:transparent!important;color:#c5aa97!important;border:0!important;border-right:1px solid #754025!important;font-size:19px!important}
   .contest-tabs button:last-child{border-right:0!important}
@@ -102,6 +113,9 @@
   .match-page .team-divider{display:none!important}
   .match-page .team-columns{gap:14px!important}
   .match-page .match-share{margin:12px 0 4px}
+  @media(min-width:681px){
+    #root{zoom:.75;width:100%}
+  }
   @media(max-width:680px){
     .app-shell{padding:0 14px 36px!important}
     .app-header{min-height:110px;padding:18px 2px 14px!important}
@@ -944,18 +958,13 @@ function MapPool({ mapPool, mapPoolAll, disabledMaps, recentWinners, isAdmin, ad
     if (r?.ok) onMapVisibilityChanged();
   };
   return (
-    <span style={{position:'relative', display:'inline-block'}}>
-      <span
-        onClick={() => setOpen(v => !v)}
-        style={{fontSize:10, color:'#555', cursor:'pointer', userSelect:'none',
-          border:'1px solid #333', borderRadius:3, padding:'1px 5px', lineHeight:'16px'}}
-        onMouseEnter={e=>e.target.style.color='#555'} onMouseLeave={e=>e.target.style.color='#2a2a2a'}>
+    <span className="map-pool-control">
+    <button type="button" className="map-pool-toggle" aria-label="Show map pool"
+      aria-expanded={open} onClick={() => setOpen(v => !v)}>
         ?
-      </span>
+    </button>
       {open && (
-        <div style={{position:'absolute', left:0, top:20, zIndex:100,
-          background:'#141414', border:'1px solid #2a2a2a', borderRadius:4,
-          padding:'10px 12px', minWidth:220, boxShadow:'0 4px 16px #000a'}}>
+      <div className="map-pool-panel">
           <div style={{fontSize:9, color:'#666', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:8}}>
             map pool
           </div>
@@ -1095,7 +1104,8 @@ function MapPoll({ isAdmin, profileSteamId }) {
       {poll && <>
       {/* Header: "next map · N votes" + ? tooltip + admin swap */}
       <div className="map-current-card">
-      <div className="poll-title">
+      <div className="map-current-heading">
+        <div className="poll-title">
           next map{total > 0 ? <span style={{fontWeight:400}}> · {total} {total===1?'vote':'votes'}</span> : ''}
         </div>
         <MapPool
@@ -1108,13 +1118,12 @@ function MapPoll({ isAdmin, profileSteamId }) {
           onMapVisibilityChanged={load}
         />
         {isAdmin && (
-          <button onClick={adminSwap} disabled={swapping}
-            style={{background:'transparent', border:'1px solid #2a2a2a', borderRadius:3,
-              color:'#444', fontSize:10, padding:'1px 7px', cursor:'pointer', fontFamily:'inherit'}}
+          <button className="map-swap-button" onClick={adminSwap} disabled={swapping}
             title="generate new map poll">
             {swapping ? '…' : 'swap'}
           </button>
         )}
+      </div>
 
       {poll.maps.map(map => {
         const cnt      = votes[map] || 0;
