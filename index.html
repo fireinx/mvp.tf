@@ -126,15 +126,15 @@
   .match-page .team-columns{align-items:flex-start!important;margin-top:18px}
   .match-page .team-column{background:rgba(24,13,9,.94);border-color:rgba(240,90,18,.42);box-shadow:0 10px 24px rgba(0,0,0,.22)}
   .match-page .team-heading{font-size:16px!important;letter-spacing:.12em!important;padding:4px 0 10px;border-bottom:1px solid rgba(255,255,255,.1)}
-  .match-page .match-player-row{display:flex!important;justify-content:space-between!important;gap:0!important;align-items:center;padding:10px 4px!important;border-bottom-color:rgba(255,255,255,.09)!important}
-  .match-page .match-player-info{flex:0 1 40%;min-width:0;text-align:center}
+  .match-page .match-player-row{display:grid!important;grid-template-columns:30% 40% minmax(24px,1fr) 40px;column-gap:0!important;align-items:center;padding:10px 4px!important;border-bottom-color:rgba(255,255,255,.09)!important}
+  .match-page .match-player-info{grid-column:2;min-width:0;text-align:center}
   .match-page .match-player-name{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:19.5px!important;font-weight:700!important;line-height:1.15;letter-spacing:.01em;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
   .match-page .match-player-stats{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;column-gap:6px;margin-top:5px!important;color:#c5ab99!important;font-size:15px!important;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere}
   .match-page .match-class-stat{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle}
   .match-page .match-class-stat:after,.match-page .match-stat-piece:not(:last-child):after{content:'·';margin-left:5px;color:#8f786b}
   .match-page .match-stat-piece{display:inline-flex;align-items:center;white-space:nowrap}
-  .match-page .match-player-votes{display:block;flex:0 0 24px;width:24px;min-width:24px!important;margin:0!important;padding:2px 0;text-align:center!important;font-size:19.5px!important;color:#f2dfd1!important}
-  .match-page .match-player-vote{flex:0 0 40px;width:40px;min-width:40px!important;font-size:13px!important;padding:7px 11px!important}
+  .match-page .match-player-votes{display:block;grid-column:3;justify-self:center;width:24px;min-width:24px!important;margin:0!important;padding:2px 0;text-align:center!important;font-size:19.5px!important;color:#f2dfd1!important}
+  .match-page .match-player-vote{grid-column:4;justify-self:end;width:40px;min-width:40px!important;font-size:13px!important;padding:7px 11px!important}
   .match-page .match-vote-count-rank-1{color:#dfc47f!important;text-shadow:0 0 8px rgba(223,196,127,.18)}
   .match-page .match-vote-count-rank-2{color:#c8d0d5!important;text-shadow:0 0 8px rgba(200,208,213,.16)}
   .match-page .match-vote-count-rank-3{color:#c58d6d!important;text-shadow:0 0 8px rgba(197,141,109,.16)}
@@ -218,8 +218,9 @@
     .match-page .match-player-row{padding:9px 2px!important}
     .match-page .match-player-name{font-size:19.5px!important}
     .match-page .match-player-stats{font-size:15px!important}
-    .match-page .match-player-votes{flex-basis:22px;width:22px;min-width:22px!important;font-size:16px!important}
-    .match-page .match-player-vote{flex-basis:32px;width:32px;min-width:32px!important;font-size:11px!important;padding:6px 7px!important}
+    .match-page .match-player-row{grid-template-columns:28% 42% minmax(22px,1fr) 28px}
+    .match-page .match-player-votes{width:22px;min-width:22px!important;font-size:16px!important}
+    .match-page .match-player-vote{width:28px;min-width:28px!important;font-size:11px!important;padding:6px 7px!important}
     .match-page .class-icon{width:18px;height:18px}
     .match-page .match-standings{padding:12px}
     .match-page .match-standing-name{font-size:16px!important}
@@ -330,12 +331,12 @@ function PlayerRow({ p, votes, myVotes, votesLeft, votingOpen, onVote, accent, i
   const voteRankClass = voteRank ? ` match-vote-count-rank-${voteRank}` : '';
   return (
     <div className="match-player-row" style={{
-      display:'flex', alignItems:'center', gap:8,
+      display:'grid', alignItems:'center',
       padding:'7px 0 7px 8px',
       borderBottom:'1px solid #1a1a1a',
       borderLeft: voted ? `2px solid ${accent}` : '2px solid transparent'
     }}>
-      <div className="match-player-info" style={{flex:'0 1 40%', minWidth:0}}>
+      <div className="match-player-info" style={{minWidth:0}}>
         <a className="match-player-name" href={`https://logs.tf/profile/${toSteam64(p.id)}`} target="_blank" rel="noopener noreferrer"
           style={{fontSize:13, fontWeight:500, color: isSelf ? '#666' : '#e8e8e8', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', display:'block', textDecoration:'none'}}
           onMouseEnter={e=>e.target.style.textDecoration='underline'} onMouseLeave={e=>e.target.style.textDecoration='none'}
