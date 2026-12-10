@@ -31,7 +31,7 @@
   .app-header{display:flex;align-items:center;justify-content:space-between;text-align:left!important;padding:28px 12px 24px 12px!important;border-bottom:0!important;min-height:180px}
   .brand-lockup{display:flex;align-items:center;gap:18px}
   .brand-mark{width:124px;height:124px;display:block;object-fit:contain}
-  .brand-name{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:108px;font-weight:800;font-style:italic;line-height:.84;letter-spacing:-.04em;color:var(--text);text-decoration:none}
+  .brand-name{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:86.4px;font-weight:800;font-style:italic;line-height:.84;letter-spacing:-.04em;color:var(--text);text-decoration:none}
   .brand-name b{color:var(--accent);font-weight:800}
   .header-actions{display:flex;align-items:center;gap:10px;position:relative}
   .header-actions>.header-icon{position:static!important;transform:none!important;right:auto!important;top:auto!important;width:60px!important;height:60px!important;border-radius:13px!important;background:rgba(150,150,150,.14)!important;border:1px solid rgba(220,220,220,.22)!important;color:#fff!important;box-shadow:none!important}
@@ -113,6 +113,32 @@
   .match-page .team-divider{display:none!important}
   .match-page .team-columns{gap:14px!important}
   .match-page .match-share{margin:12px 0 4px}
+  .match-page .match-summary{display:flex;flex-direction:column;align-items:center;margin:12px auto 18px;padding:20px 24px;background:rgba(20,11,7,.9);border:1px solid rgba(240,90,18,.38);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+  .match-page .match-score{gap:12px!important;margin:0!important;padding:0!important}
+  .match-page .match-score .team-label{font-size:15px!important;font-weight:700;letter-spacing:.1em}
+  .match-page .match-score .team-score{font-size:58px!important}
+  .match-page .match-score .score-divider{font-size:34px!important;color:#b29b89!important}
+  .match-page .match-map-name{margin:8px 0 0!important;padding:6px 12px;background:rgba(255,255,255,.06);border-radius:8px;color:#f2dfd1!important;font-size:16px!important}
+  .match-page .match-share{width:100%;margin:12px 0 0!important}
+  .match-page .match-share button{background:rgba(240,90,18,.12)!important;border-color:rgba(255,138,67,.48)!important;border-radius:7px!important;color:#ffd2b5!important;font-size:12px!important;padding:7px 12px!important}
+  .match-page .match-share span{color:#c1a999!important;font-size:12px!important;line-height:1.5}
+  .match-page .match-vote-status{margin:14px 0 0!important;padding:9px 14px;background:rgba(0,0,0,.28);border-radius:8px;color:#ddc8b9!important;font-size:14px!important;line-height:1.5}
+  .match-page .team-columns{align-items:flex-start!important;margin-top:18px}
+  .match-page .team-column{background:rgba(24,13,9,.94);border-color:rgba(240,90,18,.42);box-shadow:0 10px 24px rgba(0,0,0,.22)}
+  .match-page .team-heading{font-size:16px!important;letter-spacing:.12em!important;padding:4px 0 10px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .match-page .match-player-row{gap:8px!important;padding:10px 4px!important;border-bottom-color:rgba(255,255,255,.09)!important}
+  .match-page .match-player-info{flex:1;min-width:0;text-align:center}
+  .match-page .match-player-name{font-size:19.5px!important;font-weight:700!important;line-height:1.15;letter-spacing:.01em}
+  .match-page .match-player-stats{margin-top:5px!important;color:#c5ab99!important;font-size:15px!important;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere}
+  .match-page .match-player-votes{font-size:19.5px!important;min-width:22px!important}
+  .match-page .match-player-vote{font-size:13px!important;padding:7px 11px!important}
+  .match-page .match-standings{margin-top:20px!important;padding:18px;background:var(--panel);border:1px solid rgba(240,90,18,.35);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+  .match-page .match-standings-title{font-size:16px!important;font-weight:700;letter-spacing:.12em;color:#e8c9b3!important}
+  .match-page .match-standing-row{padding:10px 4px!important;border-bottom-color:rgba(255,255,255,.09)!important}
+  .match-page .match-standing-name{font-size:19.5px!important;text-align:center}
+  .match-page .match-standing-team{font-size:14px!important}
+  .match-page .match-standing-votes{font-size:20px!important}
+  .match-page .match-admin-panel{margin-top:20px!important;padding:16px!important;background:var(--panel);border:1px solid rgba(240,90,18,.38)!important;border-radius:12px!important}
   @media(min-width:681px){
     #root{zoom:.75;width:100%}
   }
@@ -122,7 +148,7 @@
     .app-header>.preview-toggle{right:175px!important}
     .brand-mark{width:54px;height:54px}
     .brand-lockup{gap:8px}
-    .brand-name{font-size:47px}
+    .brand-name{font-size:37.6px}
     .header-actions{gap:5px}
     .header-actions>.header-icon{width:38px!important;height:38px!important;border-radius:9px!important}
     .header-actions>.header-icon img{width:36px!important;height:36px!important}
@@ -158,6 +184,25 @@
     .contest-tabs button{padding:7px!important;font-size:10px!important}
     .match-page .team-columns{gap:6px!important}
     .match-page .team-column{padding:8px}
+    .match-page .match-summary{width:100%;padding:16px 10px}
+    .match-page .match-score{gap:8px!important}
+    .match-page .match-score .team-label{font-size:12px!important}
+    .match-page .match-score .team-score{font-size:42px!important}
+    .match-page .match-score .score-divider{font-size:26px!important}
+    .match-page .match-map-name{font-size:13px!important}
+    .match-page .match-share span{font-size:10px!important}
+    .match-page .match-vote-status{font-size:12px!important;padding:8px 10px}
+    .match-page .team-heading{font-size:13px!important}
+    .match-page .match-player-row{gap:4px!important;padding:9px 2px!important}
+    .match-page .match-player-name{font-size:19.5px!important}
+    .match-page .match-player-stats{font-size:15px!important}
+    .match-page .match-player-votes{font-size:16px!important;min-width:17px!important}
+    .match-page .match-player-vote{font-size:11px!important;padding:6px 7px!important}
+    .match-page .match-standings{padding:12px}
+    .match-page .match-standing-name{font-size:16px!important}
+    .match-page .match-standing-team{font-size:11px!important}
+    .match-page .match-standing-votes{font-size:16px!important}
+    .match-page .match-admin-panel{padding:10px!important}
   }
 </style>
 </head>
@@ -252,21 +297,21 @@ function PlayerRow({ p, votes, myVotes, votesLeft, votingOpen, onVote, accent, i
   const cnt = votes[p.id] || 0;
   const can = votingOpen && votesLeft > 0 && !voted && !isSelf;
   return (
-    <div style={{
+    <div className="match-player-row" style={{
       display:'flex', alignItems:'center', gap:8,
       padding:'7px 0 7px 8px',
       borderBottom:'1px solid #1a1a1a',
       borderLeft: voted ? `2px solid ${accent}` : '2px solid transparent'
     }}>
-      <div style={{flex:1, minWidth:0}}>
-        <a href={`https://logs.tf/profile/${toSteam64(p.id)}`} target="_blank" rel="noopener noreferrer"
+      <div className="match-player-info" style={{flex:1, minWidth:0}}>
+        <a className="match-player-name" href={`https://logs.tf/profile/${toSteam64(p.id)}`} target="_blank" rel="noopener noreferrer"
           style={{fontSize:13, fontWeight:500, color: isSelf ? '#666' : '#e8e8e8', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', display:'block', textDecoration:'none'}}
           onMouseEnter={e=>e.target.style.textDecoration='underline'} onMouseLeave={e=>e.target.style.textDecoration='none'}
         >{p.name}{isSelf && <span style={{fontSize:9, color:'#444', marginLeft:6, fontWeight:400}}>you</span>}</a>
-        <div style={{fontSize:10, color:'#777', marginTop:2}}>{[p.cls, `${p.k}/${p.d}`, p.dpm ? `${p.dpm}dpm` : ''].filter(Boolean).join(' · ')}</div>
+        <div className="match-player-stats" style={{fontSize:10, color:'#777', marginTop:2}}>{[p.cls, `${p.k}/${p.d}`, p.dpm ? `${p.dpm}dpm` : ''].filter(Boolean).join(' · ')}</div>
       </div>
-      {cnt > 0 && <span style={{fontSize:13, fontWeight:500, color:'#e8e8e8', minWidth:16, textAlign:'right'}}>{cnt}</span>}
-      <button className={`vbtn${voted ? ' voted' : ''}`} onClick={() => onVote(p.id, p.name)} disabled={!can}
+      {cnt > 0 && <span className="match-player-votes" style={{fontSize:13, fontWeight:500, color:'#e8e8e8', minWidth:16, textAlign:'right'}}>{cnt}</span>}
+      <button className={`vbtn match-player-vote${voted ? ' voted' : ''}`} onClick={() => onVote(p.id, p.name)} disabled={!can}
         title={isSelf ? 'cannot vote for yourself' : undefined}>
         {voted ? '✓' : '+1'}
       </button>
@@ -1721,14 +1766,15 @@ function App() {
 
       {logData && (
         <div className="match-page" style={{padding:'0 20px'}}>
+          <div className="match-summary">
           <div className="match-score" style={{display:'flex', alignItems:'center', justifyContent:'center', gap:12, marginTop:28}}>
-            <span style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#378ADD'}}>BLU</span>
-            <span style={{fontSize:44, fontWeight:500, color:'#e8e8e8', lineHeight:1, letterSpacing:'-0.04em'}}>{bScore}</span>
-            <span style={{fontSize:28, color:'#2a2a2a'}}>—</span>
-            <span style={{fontSize:44, fontWeight:500, color:'#e8e8e8', lineHeight:1, letterSpacing:'-0.04em'}}>{rScore}</span>
-            <span style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#E24B4A'}}>RED</span>
+            <span className="team-label" style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#378ADD'}}>BLU</span>
+            <span className="team-score" style={{fontSize:44, fontWeight:500, color:'#e8e8e8', lineHeight:1, letterSpacing:'-0.04em'}}>{bScore}</span>
+            <span className="score-divider" style={{fontSize:28, color:'#2a2a2a'}}>—</span>
+            <span className="team-score" style={{fontSize:44, fontWeight:500, color:'#e8e8e8', lineHeight:1, letterSpacing:'-0.04em'}}>{rScore}</span>
+            <span className="team-label" style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#E24B4A'}}>RED</span>
           </div>
-          <p style={{textAlign:'center', fontSize:11, color:'#444', marginTop:4, letterSpacing:'0.05em'}}>{logData.info?.map||''}</p>
+          <p className="match-map-name" style={{textAlign:'center', fontSize:11, color:'#444', marginTop:4, letterSpacing:'0.05em'}}>{logData.info?.map||''}</p>
           <div className="match-share" style={{display:'flex', justifyContent:'center', alignItems:'center', gap:8, flexWrap:'wrap', marginTop:8}}>
             <button onClick={async () => {
               const url = `${window.location.origin}/?log=${encodeURIComponent(logId)}&open`;
@@ -1762,7 +1808,7 @@ function App() {
             </span>
           </div>
 
-          <p style={{textAlign:'center', fontSize:12, color:'#555', margin:'16px 0 20px'}}>
+          <p className="match-vote-status" style={{textAlign:'center', fontSize:12, color:'#555', margin:'16px 0 20px'}}>
             {!votingOpen && !isAdmin
               ? <span style={{color:'#f87171'}}>voting closed — {timeLimitMin}min window expired</span>
               : isAdmin
@@ -1772,35 +1818,36 @@ function App() {
                   : <span style={{color:'#4ade80'}}>✓ voted</span>
             }
           </p>
+          </div>
 
           <div className="team-columns" style={{display:'flex', gap:0}}>
             <div className="team-column" style={{flex:1, minWidth:0}}>
-              <div style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#378ADD', textAlign:'center', marginBottom:10}}>BLU</div>
+              <div className="team-heading" style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#378ADD', textAlign:'center', marginBottom:10}}>BLU</div>
               {blu.map(p => <PlayerRow key={p.id} p={p} votes={votes} myVotes={myVotes} votesLeft={isAdmin ? 99 : votesLeft} votingOpen={votingOpen || isAdmin} onVote={vote} accent="#378ADD" isSelf={!isAdmin && !!myProfile && toSteam64(p.id) === myProfile.steamId}/>)}
             </div>
             <div className="team-divider" style={{width:1, background:'#1e1e1e', margin:'0 14px'}}/>
             <div className="team-column" style={{flex:1, minWidth:0}}>
-              <div style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#E24B4A', textAlign:'center', marginBottom:10}}>RED</div>
+              <div className="team-heading" style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#E24B4A', textAlign:'center', marginBottom:10}}>RED</div>
               {red.map(p => <PlayerRow key={p.id} p={p} votes={votes} myVotes={myVotes} votesLeft={isAdmin ? 99 : votesLeft} votingOpen={votingOpen || isAdmin} onVote={vote} accent="#E24B4A" isSelf={!isAdmin && !!myProfile && toSteam64(p.id) === myProfile.steamId}/>)}
             </div>
           </div>
 
           {ranked.length > 0 && (votesLeft === 0 || !votingOpen || isAdmin) && (
-            <div style={{marginTop:28, paddingTop:18, borderTop:'1px solid #1e1e1e'}}>
-              <div style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#666', marginBottom:10, textTransform:'uppercase'}}>standings</div>
+            <div className="match-standings">
+              <div className="match-standings-title" style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#666', marginBottom:10, textTransform:'uppercase'}}>standings</div>
               {ranked.map((p,i) => (
-                <div key={p.id} style={{display:'flex', alignItems:'center', gap:12, padding:'7px 0', borderBottom:'1px solid #161616'}}>
+                <div className="match-standing-row" key={p.id} style={{display:'flex', alignItems:'center', gap:12, padding:'7px 0', borderBottom:'1px solid #161616'}}>
                   <span style={{fontSize:11, color:'#444', minWidth:14}}>{i+1}</span>
-                  <span style={{flex:1, fontSize:13, fontWeight:500, color:'#e8e8e8'}}>{p.name}</span>
-                  <span style={{fontSize:11, fontWeight:500, letterSpacing:'0.08em', color: p.team==='BLU'?'#378ADD':'#E24B4A'}}>{p.team}</span>
-                  <span style={{fontSize:14, fontWeight:500, color:'#e8e8e8'}}>{votes[p.id]}</span>
+                  <span className="match-standing-name" style={{flex:1, fontSize:13, fontWeight:500, color:'#e8e8e8'}}>{p.name}</span>
+                  <span className="match-standing-team" style={{fontSize:11, fontWeight:500, letterSpacing:'0.08em', color: p.team==='BLU'?'#378ADD':'#E24B4A'}}>{p.team}</span>
+                  <span className="match-standing-votes" style={{fontSize:14, fontWeight:500, color:'#e8e8e8'}}>{votes[p.id]}</span>
                 </div>
               ))}
             </div>
           )}
 
           {isAdmin && logId && (
-            <div style={{marginTop:20, padding:'12px', border:'1px solid #1e1e1e', borderRadius:4}}>
+            <div className="match-admin-panel" style={{marginTop:20, padding:'12px', border:'1px solid #1e1e1e', borderRadius:4}}>
               <div style={{fontSize:10, fontWeight:500, letterSpacing:'0.12em', color:'#f87171', textTransform:'uppercase', marginBottom:10}}>admin · lobby</div>
               <div style={{display:'flex', flexWrap:'wrap', gap:8, alignItems:'center'}}>
                 <button onClick={resetLobby}
