@@ -126,12 +126,27 @@
   .match-page .team-columns{align-items:flex-start!important;margin-top:18px}
   .match-page .team-column{background:rgba(24,13,9,.94);border-color:rgba(240,90,18,.42);box-shadow:0 10px 24px rgba(0,0,0,.22)}
   .match-page .team-heading{font-size:16px!important;letter-spacing:.12em!important;padding:4px 0 10px;border-bottom:1px solid rgba(255,255,255,.1)}
-  .match-page .match-player-row{gap:8px!important;padding:10px 4px!important;border-bottom-color:rgba(255,255,255,.09)!important}
+  .match-page .match-player-row{display:grid!important;grid-template-columns:minmax(0,1fr) 24px max-content;column-gap:8px!important;align-items:center;padding:10px 4px!important;border-bottom-color:rgba(255,255,255,.09)!important}
   .match-page .match-player-info{flex:1;min-width:0;text-align:center}
-  .match-page .match-player-name{font-size:19.5px!important;font-weight:700!important;line-height:1.15;letter-spacing:.01em}
-  .match-page .match-player-stats{margin-top:5px!important;color:#c5ab99!important;font-size:15px!important;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere}
-  .match-page .match-player-votes{font-size:19.5px!important;min-width:22px!important}
+  .match-page .match-player-name{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:19.5px!important;font-weight:700!important;line-height:1.15;letter-spacing:.01em;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+  .match-page .match-player-stats{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;column-gap:6px;margin-top:5px!important;color:#c5ab99!important;font-size:15px!important;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere}
+  .match-page .match-class-stat{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle}
+  .match-page .match-class-stat:after,.match-page .match-stat-piece:not(:last-child):after{content:'·';margin-left:5px;color:#8f786b}
+  .match-page .match-stat-piece{display:inline-flex;align-items:center;white-space:nowrap}
+  .match-page .match-player-votes{display:block;width:24px;min-width:24px!important;margin:0!important;padding:2px 0;text-align:center!important;font-size:19.5px!important;color:#f2dfd1!important}
   .match-page .match-player-vote{font-size:13px!important;padding:7px 11px!important}
+  .match-page .class-icon{display:inline-block;width:20px;height:20px;flex:none;background-repeat:no-repeat;background-size:300% 300%;vertical-align:middle}
+  .match-page .class-icon-blu{background-image:url('/assets/class-icons-blu.png')}
+  .match-page .class-icon-red{background-image:url('/assets/class-icons-red.png')}
+  .match-page .class-icon-scout{background-position:0 0}
+  .match-page .class-icon-soldier{background-position:50% 0}
+  .match-page .class-icon-medic{background-position:100% 0}
+  .match-page .class-icon-pyro{background-position:0 50%}
+  .match-page .class-icon-heavy{background-position:50% 50%}
+  .match-page .class-icon-sniper{background-position:100% 50%}
+  .match-page .class-icon-demoman{background-position:0 100%}
+  .match-page .class-icon-engineer{background-position:50% 100%}
+  .match-page .class-icon-spy{background-position:100% 100%}
   .match-page .match-standings{margin-top:20px!important;padding:18px;background:var(--panel);border:1px solid rgba(240,90,18,.35);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.2)}
   .match-page .match-standings-title{font-size:16px!important;font-weight:700;letter-spacing:.12em;color:#e8c9b3!important}
   .match-page .match-standing-row{padding:10px 4px!important;border-bottom-color:rgba(255,255,255,.09)!important}
@@ -193,11 +208,12 @@
     .match-page .match-share span{font-size:10px!important}
     .match-page .match-vote-status{font-size:12px!important;padding:8px 10px}
     .match-page .team-heading{font-size:13px!important}
-    .match-page .match-player-row{gap:4px!important;padding:9px 2px!important}
+    .match-page .match-player-row{grid-template-columns:minmax(0,1fr) 22px max-content;column-gap:6px!important;padding:9px 2px!important}
     .match-page .match-player-name{font-size:19.5px!important}
     .match-page .match-player-stats{font-size:15px!important}
-    .match-page .match-player-votes{font-size:16px!important;min-width:17px!important}
+    .match-page .match-player-votes{width:22px;min-width:22px!important;font-size:16px!important}
     .match-page .match-player-vote{font-size:11px!important;padding:6px 7px!important}
+    .match-page .class-icon{width:18px;height:18px}
     .match-page .match-standings{padding:12px}
     .match-page .match-standing-name{font-size:16px!important}
     .match-page .match-standing-team{font-size:11px!important}
@@ -222,6 +238,10 @@ const SESSION_ID = getSessionId();
 const CLASS_SHORT = {
   scout:'Scout', soldier:'Solly', pyro:'Pyro', demoman:'Demo',
   heavyweapons:'Heavy', engineer:'Engi', medic:'Medic', sniper:'Sniper', spy:'Spy'
+};
+const CLASS_ICON_KEY = {
+  Scout:'scout', Solly:'soldier', Medic:'medic', Pyro:'pyro', Heavy:'heavy',
+  Sniper:'sniper', Demo:'demoman', Engi:'engineer', Spy:'spy'
 };
 
 function parseLogId(s) {
@@ -296,6 +316,8 @@ function PlayerRow({ p, votes, myVotes, votesLeft, votingOpen, onVote, accent, i
   const voted = myVotes.includes(p.id);
   const cnt = votes[p.id] || 0;
   const can = votingOpen && votesLeft > 0 && !voted && !isSelf;
+  const classIcon = CLASS_ICON_KEY[p.cls];
+  const statValues = [`${p.k}/${p.d}`, ...(p.dpm ? [`${p.dpm}dpm`] : [])];
   return (
     <div className="match-player-row" style={{
       display:'flex', alignItems:'center', gap:8,
@@ -308,9 +330,15 @@ function PlayerRow({ p, votes, myVotes, votesLeft, votingOpen, onVote, accent, i
           style={{fontSize:13, fontWeight:500, color: isSelf ? '#666' : '#e8e8e8', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', display:'block', textDecoration:'none'}}
           onMouseEnter={e=>e.target.style.textDecoration='underline'} onMouseLeave={e=>e.target.style.textDecoration='none'}
         >{p.name}{isSelf && <span style={{fontSize:9, color:'#444', marginLeft:6, fontWeight:400}}>you</span>}</a>
-        <div className="match-player-stats" style={{fontSize:10, color:'#777', marginTop:2}}>{[p.cls, `${p.k}/${p.d}`, p.dpm ? `${p.dpm}dpm` : ''].filter(Boolean).join(' · ')}</div>
+        <div className="match-player-stats" style={{fontSize:10, color:'#777', marginTop:2}}>
+          {p.cls && <span className="match-class-stat">
+            {classIcon && <span className={`class-icon class-icon-${p.team.toLowerCase()} class-icon-${classIcon}`} aria-hidden="true"/>}
+            <span>{p.cls}</span>
+          </span>}
+          {statValues.map((value, index) => <span className="match-stat-piece" key={index}>{value}</span>)}
+        </div>
       </div>
-      {cnt > 0 && <span className="match-player-votes" style={{fontSize:13, fontWeight:500, color:'#e8e8e8', minWidth:16, textAlign:'right'}}>{cnt}</span>}
+      <span className="match-player-votes" aria-label={`${cnt} votes`} style={{fontSize:13, fontWeight:500, color:'#e8e8e8', minWidth:16, textAlign:'right'}}>{cnt > 0 ? cnt : ''}</span>
       <button className={`vbtn match-player-vote${voted ? ' voted' : ''}`} onClick={() => onVote(p.id, p.name)} disabled={!can}
         title={isSelf ? 'cannot vote for yourself' : undefined}>
         {voted ? '✓' : '+1'}
