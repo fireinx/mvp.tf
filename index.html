@@ -6,24 +6,145 @@
 <title>MVP · logs.tf</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
 <script src="/vendor/react.min.js"></script>
 <script src="/vendor/react-dom.min.js"></script>
 <script src="/vendor/babel.min.js"></script>
 <style>
+  :root{color-scheme:dark;--accent:#f05a12;--accent-soft:#ff8a43;--panel:rgba(28,16,11,.94);--line:rgba(240,90,18,.5);--muted:#a88978;--text:#f4e8df}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#0f0f0f;color:#aaa;font-family:'DM Mono','Courier New',monospace;min-height:100vh}
-  input{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:4px;padding:10px 14px;font-size:14px;font-family:inherit;color:#e8e8e8;outline:none;transition:border-color .15s;width:100%}
-  input:focus{border-color:#3a3a3a}
-  .btn-go{background:#e8e8e8;color:#0f0f0f;border:none;border-radius:4px;font-family:inherit;font-size:14px;font-weight:500;padding:10px 20px;cursor:pointer;transition:background .15s;flex-shrink:0}
-  .btn-go:hover:not(:disabled){background:#ccc}
+  body{background:#1b100b;color:#c7b2a5;font-family:'DM Mono','Courier New',monospace;min-height:100vh}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(180deg,rgba(18,9,5,.12) 0%,rgba(18,9,5,.34) 48%,rgba(15,9,6,.62) 100%),url('/assets/yard-background.png') center top/cover fixed no-repeat,#1b100b}
+  input{background:rgba(20,12,9,.9);border:1px solid rgba(202,104,52,.45);border-radius:8px;padding:12px 15px;font-size:14px;font-family:inherit;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+  input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(240,90,18,.12)}
+  .btn-go{background:var(--accent);color:#fff3e8;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:500;padding:10px 22px;cursor:pointer;transition:background .15s,transform .15s;flex-shrink:0}
+  .btn-go:hover:not(:disabled){background:#ff762b;transform:translateY(-1px)}
   .btn-go:disabled{opacity:.4;cursor:not-allowed}
-  .vbtn{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:3px;color:#aaa;font-family:inherit;font-size:12px;font-weight:500;padding:3px 10px;cursor:pointer;flex-shrink:0;transition:all .1s}
-  .vbtn:hover:not(:disabled){background:#e8e8e8;color:#0f0f0f;border-color:#e8e8e8}
-  .vbtn.voted{background:#e8e8e8;color:#0f0f0f;border-color:#e8e8e8}
-  .vbtn:disabled{color:#2a2a2a;border-color:#1e1e1e;cursor:not-allowed}
-  ::-webkit-scrollbar{width:4px}
-  ::-webkit-scrollbar-track{background:#0f0f0f}
-  ::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:2px}
+  .vbtn{background:#26170f;border:1px solid #633116;border-radius:5px;color:#d9b8a2;font-family:inherit;font-size:12px;font-weight:500;padding:4px 11px;cursor:pointer;flex-shrink:0;transition:all .1s}
+  .vbtn:hover:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
+  .vbtn.voted{background:var(--accent);color:white;border-color:var(--accent)}
+  .vbtn:disabled{color:#503b2e;border-color:#38261c;cursor:not-allowed}
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:#160e0a}
+  ::-webkit-scrollbar-thumb{background:#603118;border-radius:3px}
+  .app-shell{max-width:1306px!important;margin:0 auto;padding:0 44px 56px!important}
+  .app-header{display:flex;align-items:center;justify-content:space-between;text-align:left!important;padding:28px 12px 24px 12px!important;border-bottom:0!important;min-height:180px}
+  .brand-lockup{display:flex;align-items:center;gap:18px}
+  .brand-mark{width:124px;height:124px;display:block;object-fit:contain}
+  .brand-name{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:108px;font-weight:800;font-style:italic;line-height:.84;letter-spacing:-.04em;color:var(--text);text-decoration:none}
+  .brand-name b{color:var(--accent);font-weight:800}
+  .header-actions{display:flex;align-items:center;gap:10px;position:relative}
+  .header-actions>.header-icon{position:static!important;transform:none!important;right:auto!important;top:auto!important;width:60px!important;height:60px!important;border-radius:13px!important;background:rgba(150,150,150,.14)!important;border:1px solid rgba(220,220,220,.22)!important;color:#fff!important;box-shadow:none!important}
+  .header-actions>.header-icon:hover{background:rgba(180,180,180,.2)!important;border-color:rgba(255,255,255,.38)!important;color:#fff!important;box-shadow:none!important}
+  .header-actions>.header-icon img{width:58px!important;height:58px!important;object-fit:cover;border-radius:10px}
+  .header-actions .header-icon{display:grid;place-items:center}
+  .header-actions .header-icon svg{width:27px;height:27px}
+  .header-actions>.version-switch{color:#fff!important;text-decoration:none}
+  .nav-menu{position:absolute;z-index:150;right:0;top:calc(100% + 10px);width:218px;padding:8px;background:rgba(26,15,10,.98);border:1px solid #713a1e;border-radius:10px;box-shadow:0 14px 32px #000b}
+  .nav-menu button{display:block;width:100%;padding:11px 12px;text-align:left;background:transparent;border:0;border-radius:6px;color:#e8c9b3;font:12px 'DM Mono','Courier New',monospace;cursor:pointer}
+  .nav-menu button:hover{background:#3a2013;color:#ff9a5c}
+  .search-row{display:flex;gap:20px!important;padding:22px 0 0!important}
+  .search-row input{min-height:78px;padding-left:78px!important;background-color:rgba(28,16,11,.94)!important;border:1px solid #8a4826!important;border-radius:14px!important;box-shadow:0 10px 28px rgba(0,0,0,.3);font-size:24px!important}
+  .search-row{position:relative}
+  .search-row:before,.search-row:after{content:"";position:absolute;z-index:1;top:calc(50% + 11px);width:22px;height:13px;border:2px solid #d28c62;border-radius:8px;pointer-events:none}
+  .search-row:before{left:25px;transform:translateY(-50%) rotate(-45deg)}
+  .search-row:after{left:39px;transform:translateY(-50%) rotate(-45deg)}
+  .search-row .btn-go{min-width:126px;min-height:78px;padding:12px 28px;border-radius:14px;font-size:24px}
+  .home-dashboard{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+  .recent-section,.map-current-card,.map-previous-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 28px rgba(0,0,0,.22);overflow:hidden}
+  .recent-section{grid-column:1/-1;padding:0 30px 12px!important;margin-top:22px}
+  .recent-title,.poll-title{display:flex;align-items:center;gap:12px;color:var(--text)!important;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:20px!important;font-weight:700;letter-spacing:.04em!important;text-transform:uppercase}
+  .recent-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(240,90,18,.24);margin-bottom:4px}
+  .recent-title{padding:17px 0!important;margin-bottom:0!important;font-size:34px!important}
+  .recent-title:before{content:"◷";color:var(--accent);font-family:Arial,sans-serif;font-size:46px}
+  .recent-row{min-height:53px;border-bottom:1px solid rgba(255,255,255,.08)!important;padding:8px 8px!important;transition:background .12s}
+  .recent-row:hover{background:rgba(240,90,18,.08)}
+  .recent-row>span:first-child{min-width:225px;font-size:22px!important;color:var(--text)!important}
+  .recent-row>span:nth-child(2){font-size:21px!important;color:#d2b7a5!important}
+  .recent-row>span:last-child{font-size:19px!important;color:#ad9484!important}
+  .recent-empty,.map-empty-state{padding:12px 0 16px;color:var(--muted);font-size:14px}
+  .recent-more{background:transparent;border:0;color:var(--accent-soft)!important;font:500 18px 'DM Mono','Courier New',monospace;cursor:pointer}
+  .recent-more:hover{color:#ffc18e!important}
+  .map-poll-layout{display:contents}
+  .map-current-card,.map-previous-card{padding:16px 22px 18px!important;margin:0!important;min-height:0}
+  .poll-title{min-height:48px;margin-bottom:8px!important;color:var(--text)!important;font-size:26px!important}
+  .poll-title:before{content:"";display:block;flex:none;width:32px;height:36px;background:radial-gradient(circle at 50% 32%,var(--panel) 0 5px,transparent 5.5px),var(--accent);clip-path:polygon(50% 100%,8% 46%,0 30%,0 18%,15% 5%,32% 0,68% 0,85% 5%,100% 18%,100% 30%,92% 46%)}
+  .map-current-card .poll-title:before{content:"?";display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--accent);border-radius:50%;background:transparent;clip-path:none;color:var(--accent);font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:25px;font-weight:700;line-height:1}
+  .map-previous-card .poll-title:before{width:32px;height:30px;clip-path:none;background:linear-gradient(var(--accent),var(--accent)) 0 19px/8px 11px no-repeat,linear-gradient(var(--accent),var(--accent)) 11px 7px/8px 23px no-repeat,linear-gradient(var(--accent),var(--accent)) 22px 0/8px 30px no-repeat}
+  .map-mode-tag{display:inline-flex;align-items:center;justify-content:center;min-width:62px;padding:7px 10px;background:#3a2013;border-radius:8px;color:#ffc18e!important;text-transform:uppercase}
+  .map-current-card .map-mode-tag,.map-previous-card .map-mode-tag{min-width:60px!important;padding:7px 10px;font-size:14px!important;text-transform:none}
+  .map-current-card .map-vote-row>span:nth-child(2),.map-previous-card .last-poll-row>span:nth-child(2){font-size:19px!important}
+  .map-current-card .map-vote-row>span:last-child{font-size:18px!important}
+  .map-vote-row{min-height:38px;transition:background .15s}
+  .map-vote-row:hover{background:rgba(240,90,18,.08)}
+  .last-poll-row{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto;column-gap:10px!important;padding:6px 0!important}
+  .last-poll-track{grid-column:2/4;height:15px;margin:2px 0 4px;background:#3a261c;border-radius:9px;overflow:hidden}
+  .last-poll-fill{height:100%;background:linear-gradient(90deg,#d94b0b,#ff762b);border-radius:inherit}
+  .last-poll-row>span:last-of-type{font-size:20px!important;color:#f2dfd1!important;font-weight:700}
+  .map-current-card>div:not(.poll-title),.map-previous-card>div:not(.poll-title){border-color:rgba(255,255,255,.08)!important}
+  .map-current-card button{color:var(--accent-soft)!important;border-color:#713a1e!important}
+  .map-current-card .reroll-button{font-size:16px!important;padding:7px 12px!important;border-radius:8px!important;color:var(--accent)!important;border-color:var(--accent)!important}
+  .map-current-wide{grid-column:1/-1}
+  .main-content{padding:24px 0 0!important;grid-column:1/-1;display:flex;flex-direction:column}
+  .contest-tabs{display:flex;gap:0;flex-wrap:wrap;align-items:center;margin:20px 0 0;padding:16px 18px;background:rgba(24,14,9,.9);border:1px solid rgba(240,90,18,.38);border-radius:12px;overflow:hidden;order:2}
+  .footer-trophy{width:40px;height:40px;flex:none;margin-right:18px;color:var(--accent)}
+  .contest-tabs button{border-radius:0!important;padding:9px 18px!important;background:transparent!important;color:#c5aa97!important;border:0!important;border-right:1px solid #754025!important;font-size:19px!important}
+  .contest-tabs button:last-child{border-right:0!important}
+  .contest-tabs button.active{color:#ff7a31!important}
+  .leaderboard-panel,.main-content>p{order:1}
+  .leaderboard-panel{background:var(--panel);border:1px solid rgba(240,90,18,.32);border-radius:12px;padding:16px 18px}
+  .admin-panel{border:1px solid rgba(240,90,18,.38);border-radius:12px;overflow:hidden;background:var(--panel)}
+  .admin-panel>div:first-child{background:rgba(28,16,11,.95)!important;border-bottom-color:var(--accent)!important}
+  .admin-panel>div:nth-child(2){border-color:rgba(240,90,18,.22)!important}
+  .match-page{padding:0 8px!important}
+  .match-page .match-score{padding:22px 0 0}
+  .match-page .team-column{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .match-page .team-divider{display:none!important}
+  .match-page .team-columns{gap:14px!important}
+  .match-page .match-share{margin:12px 0 4px}
+  @media(max-width:680px){
+    .app-shell{padding:0 14px 36px!important}
+    .app-header{min-height:110px;padding:18px 2px 14px!important}
+    .app-header>.preview-toggle{right:175px!important}
+    .brand-mark{width:54px;height:54px}
+    .brand-lockup{gap:8px}
+    .brand-name{font-size:47px}
+    .header-actions{gap:5px}
+    .header-actions>.header-icon{width:38px!important;height:38px!important;border-radius:9px!important}
+    .header-actions>.header-icon img{width:36px!important;height:36px!important}
+    .header-actions .header-icon svg{width:21px;height:21px}
+    .search-row input{min-height:54px;padding-left:62px!important;font-size:13px!important}
+    .search-row:before,.search-row:after{width:17px;height:10px}
+    .search-row:before{left:21px}
+    .search-row:after{left:31px}
+    .search-row .btn-go{min-width:0;min-height:54px;padding:10px 22px;border-radius:8px;font-size:14px}
+    .recent-section{padding:0 14px 9px!important}
+    .recent-title{font-size:20px!important}
+    .recent-title:before{font-size:30px}
+    .recent-more{font-size:11px}
+    .recent-row{min-height:43px}
+    .recent-row>span:first-child{min-width:90px;font-size:14px!important}
+    .recent-row>span:nth-child(2){font-size:12px!important}
+    .recent-row>span:last-child{font-size:11px!important}
+    .recent-empty,.map-empty-state{font-size:11px}
+    .home-dashboard{grid-template-columns:1fr}
+    .recent-section{grid-column:1}
+    .map-previous-card,.map-current-card{grid-column:1!important}
+    .map-current-card,.map-previous-card{padding:14px!important;min-height:0}
+    .poll-title{font-size:22px!important}
+    .poll-title:before{width:24px;height:28px}
+    .map-current-card .poll-title:before{width:24px;height:24px;font-size:18px}
+    .map-previous-card .poll-title:before{width:24px;height:24px;background:linear-gradient(var(--accent),var(--accent)) 0 15px/6px 9px no-repeat,linear-gradient(var(--accent),var(--accent)) 9px 5px/6px 19px no-repeat,linear-gradient(var(--accent),var(--accent)) 18px 0/6px 24px no-repeat}
+    .map-current-card .map-vote-row>span:nth-child(2),.map-previous-card .last-poll-row>span:nth-child(2){font-size:12px!important}
+    .map-current-card .map-mode-tag,.map-previous-card .map-mode-tag{min-width:62px!important;padding:7px 10px;font-size:10px!important}
+    .last-poll-row>span:last-of-type{font-size:16px!important}
+    .map-current-card .reroll-button{font-size:12px!important;padding:5px 9px!important}
+    .contest-tabs{padding:12px 9px}
+    .footer-trophy{width:23px;height:23px;margin-right:7px}
+    .contest-tabs button{padding:7px!important;font-size:10px!important}
+    .match-page .team-columns{gap:6px!important}
+    .match-page .team-column{padding:8px}
+  }
 </style>
 </head>
 <body>
@@ -140,7 +261,7 @@ function PlayerRow({ p, votes, myVotes, votesLeft, votingOpen, onVote, accent, i
 }
 
 // Modal profilu — link profilu logs.tf → steam64
-function ProfileModal({ onClose, myProfile, onSave, steamName, steamAvatar }) {
+function ProfileModal({ onClose, myProfile, onSave, onUnlink, steamName, steamAvatar }) {
   const [url, setUrl]       = useState('');
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
@@ -179,10 +300,27 @@ function ProfileModal({ onClose, myProfile, onSave, steamName, steamAvatar }) {
     }
   };
 
-  const unlink = () => {
-    try { localStorage.removeItem('profile'); } catch {}
-    onSave(null);
-    onClose();
+  const unlink = async () => {
+    if (!myProfile || saving) return;
+    setSaving(true); setStatus('unlinking…');
+    try {
+      const r = await fetch('/api/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'unlink', sessionId: SESSION_ID, steamId: myProfile.steamId }),
+      });
+      const j = await r.json();
+      if (!r.ok || !j.ok) {
+        setStatus('unlink failed — try again');
+        return;
+      }
+      onUnlink();
+      onClose();
+    } catch {
+      setStatus('network error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -208,10 +346,10 @@ function ProfileModal({ onClose, myProfile, onSave, steamName, steamAvatar }) {
                   logs.tf ↗
                 </a>
               </div>
-              <button onClick={unlink}
+              <button onClick={unlink} disabled={saving}
                 style={{background:'transparent', border:'none', color:'#f87171', fontSize:10,
-                  cursor:'pointer', padding:0, flexShrink:0}}>
-                unlink
+                  cursor:saving ? 'default' : 'pointer', padding:0, flexShrink:0}}>
+                {saving ? '…' : 'unlink'}
               </button>
             </div>
           </div>
@@ -556,6 +694,7 @@ function AdminHomePanel({ leaderboard, onRefreshLeaderboard, globalRecent, onRef
   const [editingContestId, setEditingContestId] = useState(null);
   const [contestNameDraft, setContestNameDraft] = useState('');
   const [expandedContestId, setExpandedContestId] = useState(null);
+  const [contestLogDrafts, setContestLogDrafts] = useState({});
   const [playersTab, setPlayersTab] = useState('hof');
   const [contestPlayers, setContestPlayers] = useState({});
 
@@ -590,7 +729,7 @@ function AdminHomePanel({ leaderboard, onRefreshLeaderboard, globalRecent, onRef
   const statusColor = status.startsWith('✓') ? '#4ade80' : status.startsWith('✗') ? '#f87171' : '#444';
 
   return (
-    <div style={{margin:'24px 20px 0 20px', marginBottom: 40}}>
+    <div id="admin-panel" className="admin-panel" style={{margin:'24px 20px 0 20px', marginBottom: 40}}>
 
       {/* Header */}
       <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:4,
@@ -660,8 +799,44 @@ function AdminHomePanel({ leaderboard, onRefreshLeaderboard, globalRecent, onRef
               </div>
               {expandedContestId === c.id && (
                 <div style={{marginTop:6, paddingTop:5, borderTop:'1px solid #222'}}>
+                  <div style={{display:'flex', gap:6, marginBottom:6}}>
+                    <input
+                      value={contestLogDrafts[c.id] || ''}
+                      onChange={e => setContestLogDrafts(d => ({...d, [c.id]: e.target.value}))}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          e.currentTarget.parentElement.querySelector('button').click();
+                        }
+                      }}
+                      list={`contest-log-suggestions-${c.id}`}
+                      inputMode="numeric"
+                      maxLength={8}
+                      placeholder="ID logu…"
+                      aria-label={`Dodaj ID logu do zawodów ${c.name}`}
+                      style={{flex:1, minWidth:0, background:'#101010', border:'1px solid #222',
+                        borderRadius:3, color:'#e8e8e8', fontSize:10, padding:'5px 8px', fontFamily:'inherit'}}
+                    />
+                    <datalist id={`contest-log-suggestions-${c.id}`}>
+                      {globalRecent.filter(r => !c.logs.some(l => String(l.log_id) === String(r.log_id)))
+                        .map(r => <option key={r.log_id} value={r.log_id}>{r.map || r.title || ''}</option>)}
+                    </datalist>
+                    <button
+                      style={A.btn(false)}
+                      disabled={!/^\d{4,8}$/.test((contestLogDrafts[c.id] || '').trim())
+                        || c.logs.some(l => String(l.log_id) === (contestLogDrafts[c.id] || '').trim())}
+                      onClick={async () => {
+                        const logId = (contestLogDrafts[c.id] || '').trim();
+                        if (!/^\d{4,8}$/.test(logId) || c.logs.some(l => String(l.log_id) === logId)) return;
+                        if (await act('add_log_to_contest', {contestId: c.id, logId})) {
+                          setContestLogDrafts(d => ({...d, [c.id]: ''}));
+                        }
+                      }}>
+                      dodaj log
+                    </button>
+                  </div>
                   {c.logs.length === 0
-                    ? <div style={{fontSize:10, color:'#555'}}>Brak logów. Dodaj je z sekcji „Logi”.</div>
+                    ? <div style={{fontSize:10, color:'#555'}}>Brak logów.</div>
                     : c.logs.map(log => (
                       <div key={log.log_id} style={{display:'flex', alignItems:'center', gap:8, padding:'4px 0'}}>
                         <button onClick={() => onLoadLog(log.log_id)}
@@ -821,6 +996,7 @@ function MapPoll({ isAdmin, profileSteamId }) {
   const [prevVotes, setPrevVotes]     = useState({});
   const [myVote, setMyVote]           = useState(null);
   const [ready, setReady]             = useState(false);
+  const [loadError, setLoadError]     = useState(false);
   const [recentWinners, setRecent]    = useState([]);
   const [rerollCount, setRerollCount] = useState(0);
   const [myReroll, setMyReroll]       = useState(false);
@@ -832,7 +1008,10 @@ function MapPoll({ isAdmin, profileSteamId }) {
 
   const load = React.useCallback(() => {
     fetch(`/api/map-poll?sessionId=${SESSION_ID}`)
-      .then(r => r.ok ? r.json() : null)
+      .then(r => {
+        if (!r.ok) throw new Error('Map poll request failed');
+        return r.json();
+      })
       .then(d => {
         if (d) {
           setPoll(d.poll); setVotes(d.votes || {});
@@ -845,9 +1024,13 @@ function MapPoll({ isAdmin, profileSteamId }) {
           setDisabledMaps(d.disabledMaps || []);
           if (d.rerollThreshold) setThresh(d.rerollThreshold);
         }
+        setLoadError(false);
         setReady(true);
       })
-      .catch(() => setReady(true));
+      .catch(() => {
+        setLoadError(true);
+        setReady(true);
+      });
   }, []);
 
   React.useEffect(() => {
@@ -902,17 +1085,17 @@ function MapPoll({ isAdmin, profileSteamId }) {
     setSwapping(false);
   };
 
-  if (!ready || (!poll && !prevPoll)) return null;
+  if (!ready) return null;
 
   const total = poll ? Object.values(votes).reduce((a, b) => a + b, 0) : 0;
   const mode  = m => m.startsWith('pl_') ? 'pl' : m.startsWith('koth_') ? 'koth' : 'cp';
 
   return (
-    <div style={{padding:'20px 20px 0'}}>
+    <div id="map-poll" className="map-poll-layout">
       {poll && <>
       {/* Header: "next map · N votes" + ? tooltip + admin swap */}
-      <div style={{display:'flex', alignItems:'center', gap:6, marginBottom:8}}>
-        <div style={{fontSize:10, fontWeight:500, letterSpacing:'0.12em', color:'#666', textTransform:'uppercase', flex:1}}>
+      <div className="map-current-card">
+      <div className="poll-title">
           next map{total > 0 ? <span style={{fontWeight:400}}> · {total} {total===1?'vote':'votes'}</span> : ''}
         </div>
         <MapPool
@@ -932,7 +1115,6 @@ function MapPoll({ isAdmin, profileSteamId }) {
             {swapping ? '…' : 'swap'}
           </button>
         )}
-      </div>
 
       {poll.maps.map(map => {
         const cnt      = votes[map] || 0;
@@ -940,7 +1122,7 @@ function MapPoll({ isAdmin, profileSteamId }) {
         const isMyVote = myVote === map;
         const canVote  = !myVote;
         return (
-          <div key={map}
+          <div className="map-vote-row" key={map}
             onClick={() => canVote && castVote(map)}
             style={{display:'flex', alignItems:'center', gap:8, padding:'7px 0',
               borderBottom:'1px solid #161616',
@@ -949,7 +1131,7 @@ function MapPoll({ isAdmin, profileSteamId }) {
               borderLeft: isMyVote ? '2px solid #555' : '2px solid transparent',
               paddingLeft: isMyVote ? 6 : 8,
             }}>
-            <span style={{fontSize:10, color:'#555', minWidth:30}}>{mode(map)}</span>
+            <span className="map-mode-tag" style={{fontSize:10, color:'#555', minWidth:30}}>{mode(map)}</span>
             <span style={{flex:1, fontSize:12, color: isMyVote ? '#e8e8e8' : '#888',
               fontWeight: isMyVote ? 500 : 400}}>{map}</span>
             {myVote && <span style={{fontSize:11, color: isMyVote ? '#ccc' : '#555', minWidth:30, textAlign:'right'}}>{pct}%</span>}
@@ -960,7 +1142,7 @@ function MapPoll({ isAdmin, profileSteamId }) {
 
       {/* Reroll button */}
       <div style={{marginTop:8, display:'flex', alignItems:'center', gap:8}}>
-        <button onClick={castReroll} disabled={myReroll}
+        <button className="reroll-button" onClick={castReroll} disabled={myReroll}
           style={{background:'transparent', border:`1px solid ${myReroll ? '#252525' : '#333'}`,
             borderRadius:3, color: myReroll ? '#444' : '#666', fontSize:10,
             padding:'2px 8px', cursor: myReroll ? 'default' : 'pointer', fontFamily:'inherit'}}
@@ -969,7 +1151,16 @@ function MapPoll({ isAdmin, profileSteamId }) {
         </button>
         {myReroll && <span style={{fontSize:10, color:'#444'}}>✓ reroll requested</span>}
       </div>
+      </div>
       </>}
+      {!poll && (
+        <div className="map-current-card">
+          <div className="poll-title">next map</div>
+          <p className="map-empty-state" role="status">
+            {loadError ? 'map poll service unavailable' : 'no active map poll'}
+          </p>
+        </div>
+      )}
 
       {/* Poprzedni poll */}
       {prevPoll && (() => {
@@ -978,8 +1169,8 @@ function MapPoll({ isAdmin, profileSteamId }) {
           ? prevPoll.maps.reduce((a, b) => (prevVotes[b]||0) > (prevVotes[a]||0) ? b : a)
           : null;
         return (
-          <div style={{marginTop:14, paddingTop:12, borderTop:'1px solid #161616'}}>
-            <div style={{fontSize:10, color:'#555', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:6}}>
+          <div className="map-previous-card">
+            <div className="poll-title">
               last poll · {prevTotal} votes
             </div>
             {prevPoll.maps.map(map => {
@@ -987,19 +1178,30 @@ function MapPoll({ isAdmin, profileSteamId }) {
               const pct  = prevTotal > 0 ? Math.round(cnt / prevTotal * 100) : 0;
               const isWinner = map === winner;
               return (
-                <div key={map} style={{display:'flex', alignItems:'center', gap:8, padding:'4px 0',
+                <div className="last-poll-row" key={map} style={{display:'flex', alignItems:'center', gap:8, padding:'4px 0',
                   opacity: isWinner ? 1 : 0.4,
                   borderLeft: isWinner ? '2px solid #555' : '2px solid transparent',
                   paddingLeft: isWinner ? 6 : 8}}>
-                  <span style={{fontSize:10, color:'#555', minWidth:30}}>{mode(map)}</span>
+                  <span className="map-mode-tag" style={{fontSize:10, color:'#555', minWidth:30}}>{mode(map)}</span>
                   <span style={{flex:1, fontSize:11, color: isWinner ? '#aaa' : '#666'}}>{map}</span>
                   <span style={{fontSize:10, color:'#666'}}>{pct}%</span>
+                  <div className="last-poll-track" aria-hidden="true">
+                    <div className="last-poll-fill" style={{width:`${pct}%`}}/>
+                  </div>
                 </div>
               );
             })}
           </div>
         );
       })()}
+      {!prevPoll && (
+        <div className="map-previous-card">
+          <div className="poll-title">last poll</div>
+          <p className="map-empty-state" role="status">
+            {loadError ? 'poll history unavailable' : 'no previous poll'}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -1009,8 +1211,6 @@ const RECENT_LIMIT = 5;
 function RecentSection({ items, onLoad }) {
   const [expanded, setExpanded] = useState(false);
 
-  if (!items.length) return null;
-
   // "NEW" = pierwszy log bez głosów, rozegrany nie dalej niż 30 minut temu
   const NEW_WINDOW_MS = 30 * 60 * 1000;
   const newGame = items.find(r => {
@@ -1019,7 +1219,7 @@ function RecentSection({ items, onLoad }) {
     return ts > 0 && (Date.now() - ts) < NEW_WINDOW_MS;
   });
   const rest    = items.filter(r => r !== newGame);
-  const visible = expanded ? rest : rest.slice(0, RECENT_LIMIT);
+  const visible = expanded ? rest : rest.slice(0, Math.max(0, RECENT_LIMIT - (newGame ? 1 : 0)));
   const hidden  = rest.length - visible.length;
 
   const row = (r, highlight) => {
@@ -1032,7 +1232,7 @@ function RecentSection({ items, onLoad }) {
         ? new Date(r.last_seen).getTime()
         : (r.ts || null);
     return (
-      <div key={id} onClick={() => onLoad(id)}
+      <div className="recent-row" key={id} onClick={() => onLoad(id)}
         style={{display:'flex', alignItems:'center', gap:10, padding:'7px 0',
           borderBottom:'1px solid #161616', cursor:'pointer',
           borderLeft: highlight ? '2px solid #4ade80' : '2px solid transparent',
@@ -1048,20 +1248,18 @@ function RecentSection({ items, onLoad }) {
   };
 
   return (
-    <div style={{padding:'20px 20px 0'}}>
-      <div style={{fontSize:10, fontWeight:500, letterSpacing:'0.12em', color:'#666', textTransform:'uppercase', marginBottom:8}}>
-        recent
+    <div id="recent" className="recent-section">
+      <div className="recent-header">
+        <div className="recent-title">recent</div>
+        {items.length > RECENT_LIMIT && (
+          <button className="recent-more" onClick={() => setExpanded(value => !value)}>
+            {expanded ? 'show less ↑' : `${hidden} more →`}
+          </button>
+        )}
       </div>
+      {!items.length && <p className="recent-empty" role="status">no recent matches yet</p>}
       {newGame && row(newGame, true)}
       {visible.map(r => row(r, false))}
-      {hidden > 0 && (
-        <button onClick={() => setExpanded(true)}
-          style={{marginTop:6, background:'transparent', border:'none', color:'#555',
-            fontSize:10, cursor:'pointer', fontFamily:'inherit', padding:'4px 0'}}
-          onMouseEnter={e=>e.target.style.color='#888'} onMouseLeave={e=>e.target.style.color='#333'}>
-          ↓ {hidden} more
-        </button>
-      )}
     </div>
   );
 }
@@ -1084,6 +1282,7 @@ function App() {
   const [resetStatus, setResetStatus] = useState('');
   const [myProfile, setMyProfile] = useState(() => storageGet('profile') || null);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const { show: showToast, Toast } = useToast();
   // Admin: time limit controls
   const [bypassTimeLimit, setBypassTimeLimit] = useState(false);
@@ -1096,6 +1295,16 @@ function App() {
   // Steam profil — nick i avatar
   const [steamName,   setSteamName]   = useState(() => storageGet('steamName')   || null);
   const [steamAvatar, setSteamAvatar] = useState(() => storageGet('steamAvatar') || null);
+  const unlinkProfile = () => {
+    for (const key of ['profile', 'steamName', 'steamAvatar']) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+    setMyProfile(null);
+    setSteamName(null);
+    setSteamAvatar(null);
+    setIsAdminByProfile(false);
+    if (!ADMIN_SECRET) _adminAuth = {};
+  };
 
   const votesLeft = MAX_VOTES - myVotes.length;
 
@@ -1307,6 +1516,11 @@ function App() {
     window.history.replaceState(null, '', qs ? `/?${qs}` : '/');
   };
 
+  const goToSection = (id) => {
+    setNavOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const players = logData ? Object.entries(logData.players||{}).map(([id,p]) => ({
     id, name: logData.names?.[id] || id,
     team: p.team === 'Blue' ? 'BLU' : 'RED',
@@ -1320,18 +1534,72 @@ function App() {
   const rScore = logData?.teams?.Red?.score ?? 0;
 
   return (
-    <><div style={{maxWidth:520, margin:'0 auto', paddingBottom:48}}>
+    <><div className="app-shell" style={{maxWidth:520, margin:'0 auto', paddingBottom:48}}>
 
-      <div style={{padding:'24px 20px 12px', borderBottom:'1px solid #1e1e1e', textAlign:'center', position:'relative'}}>
-        <span style={{fontSize:18, fontWeight:500, color:'#e8e8e8'}}>MVP</span>
-        {' '}
-        <a href="https://mvp.tf" style={{fontSize:12, color:'#444', letterSpacing:'0.06em', textDecoration:'none'}}
-          onMouseEnter={e=>e.target.style.color='#888'} onMouseLeave={e=>e.target.style.color='#444'}>mvp.tf</a>
+      <div className="app-header" style={{padding:'24px 20px 12px', borderBottom:'1px solid #1e1e1e', textAlign:'center', position:'relative'}}>
+        <div className="brand-lockup">
+          <img className="brand-mark" src="/assets/mvp-mark.png" alt="" aria-hidden="true"/>
+          <div>
+            <a className="brand-name" href="https://mvp.tf">MVP<b>.tf</b></a>
+          </div>
+        </div>
+        <div className="header-actions">
+        <button className="header-icon" type="button" aria-label="Focus log search"
+          onClick={() => {
+            const search = document.getElementById('log-input');
+            search?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            search?.focus();
+          }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>
+          </svg>
+        </button>
+        <button className="header-icon" type="button" aria-label={navOpen ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={navOpen} onClick={() => setNavOpen(open => !open)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            {navOpen ? <path d="m6 6 12 12M18 6 6 18"/> : <path d="M4 6h16M4 12h16M4 18h16"/>}
+          </svg>
+        </button>
+        {navOpen && (
+          <nav className="nav-menu" aria-label="Page sections">
+            {logData
+              ? <button onClick={reset}>Back to home</button>
+              : <>
+                  <button onClick={() => goToSection('recent')}>Recent matches</button>
+                  <button onClick={() => goToSection('map-poll')}>Next map / last poll</button>
+                  <button onClick={() => goToSection('hall-of-fame')}>Hall of Fame & contests</button>
+                  {isAdmin && <button onClick={() => goToSection('admin-panel')}>Admin panel</button>}
+                </>}
+          </nav>
+        )}
+        <a className="header-icon version-switch"
+          href={`/legacy/index-v1.html${window.location.search}${window.location.hash}`}
+          title="Switch to Legacy 1.0" aria-label="Switch to Legacy 1.0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M7 7h12l-3-3M19 7a7 7 0 0 1 0 10"/>
+            <path d="M17 17H5l3 3M5 17a7 7 0 0 1 0-10"/>
+          </svg>
+        </a>
+        <button className="header-icon profile-trigger" type="button" onClick={() => setProfileOpen(true)}
+          title={myProfile ? (steamName || myProfile.steamId) : 'link your profile'}
+          aria-label={myProfile ? 'Open profile settings' : 'Link your profile'}>
+          {steamAvatar
+                ? <img src={steamAvatar} alt="" width="58" height="58"/>
+                : steamName
+                  ? <span style={{fontSize:14, fontWeight:500, color:'#fff'}}>{steamName.slice(0,2).toUpperCase()}</span>
+                  : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                      <circle cx="12" cy="8" r="4"/>
+                      <path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>
+                    </svg>
+          }
+        </button>
+        </div>
         {/* Ikonka trybu podglądu gracza (tylko dla adminów) */}
         {isAdminReal && (
-          <button onClick={() => setPlayerView(v => !v)}
+          <button className="preview-toggle" onClick={() => setPlayerView(v => !v)}
             title={playerView ? 'switch to admin view' : 'switch to player view (for screenshots)'}
-            style={{position:'absolute', right:50, top:'50%', transform:'translateY(-50%)',
+            style={{position:'absolute', right:302, top:'50%', transform:'translateY(-50%)',
               background: playerView ? '#1a1a1a' : 'transparent',
               border:`1px solid ${playerView ? '#555' : '#1e1e1e'}`,
               borderRadius:'50%', width:28, height:28, cursor:'pointer',
@@ -1347,31 +1615,12 @@ function App() {
             </svg>
           </button>
         )}
-        {/* Ikonka profilu */}
-        <button onClick={() => setProfileOpen(true)}
-          title={myProfile ? (steamName || myProfile.steamId) : 'link your profile'}
-          style={{position:'absolute', right:14, top:'50%', transform:'translateY(-50%)',
-            background: steamAvatar ? 'none' : 'transparent',
-            border:`1px solid ${myProfile ? '#3a3a3a' : '#222'}`,
-            borderRadius:'50%', width:28, height:28, cursor:'pointer', overflow:'hidden',
-            color: myProfile ? '#888' : '#333', display:'flex', alignItems:'center',
-            justifyContent:'center', padding:0, transition:'border-color .15s, opacity .15s'}}
-          onMouseEnter={e=>{e.currentTarget.style.borderColor='#555';e.currentTarget.style.opacity='.8'}}
-          onMouseLeave={e=>{e.currentTarget.style.borderColor=myProfile?'#3a3a3a':'#222';e.currentTarget.style.opacity='1'}}>
-          {steamAvatar
-            ? <img src={steamAvatar} alt="" width="28" height="28" style={{display:'block', borderRadius:'50%'}}/>
-            : steamName
-              ? <span style={{fontSize:10, fontWeight:500, color:'#888'}}>{steamName.slice(0,2).toUpperCase()}</span>
-              : <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                  <circle cx="7" cy="5" r="2.5"/>
-                  <path d="M1.5 13c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/>
-                </svg>
-          }
-        </button>
       </div>
 
-      <div style={{display:'flex', gap:8, padding:'18px 20px 0'}}>
+      <div className="search-row" style={{display:'flex', gap:8, padding:'18px 20px 0'}}>
         <input
+          id="log-input"
+          className="search-input"
           placeholder="paste a link from logs.tf and press GO"
           value={input}
           onChange={e => { setInput(e.target.value); setError(''); }}
@@ -1383,7 +1632,8 @@ function App() {
       </div>
 
       {error && <p style={{margin:'10px 20px 0', fontSize:12, color:'#f87171'}}>{error}</p>}
-      {!logData && !loading && !error && (() => {
+      {!logData && !loading && <div className="home-dashboard">
+      {!error && (() => {
         // globalRecent = logi otwarte przez kogokolwiek + auto-sync gier admina
         // Fallback na localStorage jeśli globalRecent jeszcze nie załadowany
         const localRecent = storageGet('recent') || [];
@@ -1394,32 +1644,32 @@ function App() {
           ...globalRecent,
           ...localOnly.map(r => ({ log_id: String(r.id), map: r.map, last_seen: new Date(r.ts || 0).toISOString() })),
         ];
-        if (!combined.length) return <p style={{textAlign:'center', color:'#444', fontSize:13, marginTop:40}}>paste a link from logs.tf and press GO</p>;
         return <RecentSection items={combined} onLoad={(id) => { setInput(`https://logs.tf/${id}`); loadId(id); }} />;
       })()}
-
-      {!logData && !loading && <MapPoll isAdmin={isAdmin} profileSteamId={myProfile?.steamId} />}
+      <MapPoll isAdmin={isAdmin} profileSteamId={myProfile?.steamId} />
+      </div>}
 
       {!logData && !loading && (
-        <div style={{padding:'20px 20px 0'}}>
+        <div id="hall-of-fame" className="main-content" style={{padding:'20px 20px 0'}}>
           {/* Tabs: Hall of Fame + konkursy */}
-          {contests.length > 0 && (
-            <div style={{display:'flex', gap:6, marginBottom:12, flexWrap:'wrap'}}>
-              {[{id:'hof', name:'Hall of Fame'}, ...contests].map(tab => (
-                <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                  style={{background: activeTab===tab.id ? '#e8e8e8' : 'transparent',
-                    color: activeTab===tab.id ? '#0f0f0f' : '#555',
-                    border:'1px solid', borderColor: activeTab===tab.id ? '#e8e8e8' : '#2a2a2a',
-                    borderRadius:3, fontSize:11, padding:'3px 10px', cursor:'pointer', fontFamily:'inherit'}}>
-                  {tab.name}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="contest-tabs" style={{display:'flex', gap:6, marginBottom:12, flexWrap:'wrap'}}>
+            <svg className="footer-trophy" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+              <path d="M9 4h14v5h5v3c0 4-2.6 6.7-6.2 7.3A8 8 0 0 1 17 23v3h7v3H8v-3h7v-3a8 8 0 0 1-4.8-3.7C6.6 18.7 4 16 4 12V9h5zm-2 8c0 1.8.8 3.2 2.2 4.1A12 12 0 0 1 9 12V12H7zm18 0v4.1c1.4-.9 2.2-2.3 2.2-4.1H25z"/>
+            </svg>
+            {[{id:'hof', name:'Hall of Fame'}, ...contests].map(tab => (
+              <button key={tab.id} className={activeTab===tab.id ? 'active' : ''} onClick={() => setActiveTab(tab.id)}
+                style={{background: activeTab===tab.id ? '#e8e8e8' : 'transparent',
+                  color: activeTab===tab.id ? '#0f0f0f' : '#555',
+                  border:'1px solid', borderColor: activeTab===tab.id ? '#e8e8e8' : '#2a2a2a',
+                  borderRadius:3, fontSize:11, padding:'3px 10px', cursor:'pointer', fontFamily:'inherit'}}>
+                {tab.name}
+              </button>
+            ))}
+          </div>
 
           {/* Leaderboard */}
           {leaderboard.length > 0 ? (
-            <>
+            <div className="leaderboard-panel">
               <div style={{fontSize:10, fontWeight:500, letterSpacing:'0.12em', color:'#666', textTransform:'uppercase', marginBottom:8}}>
                 {activeTab === 'hof' ? 'hall of fame' : contests.find(c=>c.id==activeTab)?.name || ''}
               </div>
@@ -1439,7 +1689,7 @@ function App() {
                   </div>
                 )}
               />
-            </>
+            </div>
           ) : (
             <p style={{textAlign:'center', color:'#444', fontSize:13, marginTop:20}}>no votes yet</p>
           )}
@@ -1461,8 +1711,8 @@ function App() {
       {loading && <p style={{textAlign:'center', color:'#555', fontSize:13, marginTop:56}}>loading…</p>}
 
       {logData && (
-        <div style={{padding:'0 20px'}}>
-          <div style={{display:'flex', alignItems:'center', justifyContent:'center', gap:12, marginTop:28}}>
+        <div className="match-page" style={{padding:'0 20px'}}>
+          <div className="match-score" style={{display:'flex', alignItems:'center', justifyContent:'center', gap:12, marginTop:28}}>
             <span style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#378ADD'}}>BLU</span>
             <span style={{fontSize:44, fontWeight:500, color:'#e8e8e8', lineHeight:1, letterSpacing:'-0.04em'}}>{bScore}</span>
             <span style={{fontSize:28, color:'#2a2a2a'}}>—</span>
@@ -1470,6 +1720,38 @@ function App() {
             <span style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#E24B4A'}}>RED</span>
           </div>
           <p style={{textAlign:'center', fontSize:11, color:'#444', marginTop:4, letterSpacing:'0.05em'}}>{logData.info?.map||''}</p>
+          <div className="match-share" style={{display:'flex', justifyContent:'center', alignItems:'center', gap:8, flexWrap:'wrap', marginTop:8}}>
+            <button onClick={async () => {
+              const url = `${window.location.origin}/?log=${encodeURIComponent(logId)}&open`;
+              try {
+                if (navigator.clipboard?.writeText) {
+                  await navigator.clipboard.writeText(url);
+                  showToast('✓ link copied');
+                  return;
+                }
+              } catch {}
+              const field = document.createElement('textarea');
+              field.value = url;
+              field.style.position = 'fixed';
+              field.style.opacity = '0';
+              document.body.appendChild(field);
+              field.select();
+              try {
+                showToast(document.execCommand('copy') ? '✓ link copied' : 'copy failed — select the link');
+              } catch {
+                showToast('copy failed — select the link');
+              } finally {
+                field.remove();
+              }
+            }}
+              style={{background:'transparent', border:'1px solid #2a2a2a', borderRadius:3,
+                color:'#777', fontSize:10, padding:'3px 8px', cursor:'pointer', fontFamily:'inherit'}}>
+              copy share link
+            </button>
+            <span style={{fontSize:10, color:'#444', userSelect:'all', wordBreak:'break-all'}}>
+              {window.location.origin}/?log={logId}&amp;open
+            </span>
+          </div>
 
           <p style={{textAlign:'center', fontSize:12, color:'#555', margin:'16px 0 20px'}}>
             {!votingOpen && !isAdmin
@@ -1482,13 +1764,13 @@ function App() {
             }
           </p>
 
-          <div style={{display:'flex', gap:0}}>
-            <div style={{flex:1, minWidth:0}}>
+          <div className="team-columns" style={{display:'flex', gap:0}}>
+            <div className="team-column" style={{flex:1, minWidth:0}}>
               <div style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#378ADD', textAlign:'center', marginBottom:10}}>BLU</div>
               {blu.map(p => <PlayerRow key={p.id} p={p} votes={votes} myVotes={myVotes} votesLeft={isAdmin ? 99 : votesLeft} votingOpen={votingOpen || isAdmin} onVote={vote} accent="#378ADD" isSelf={!isAdmin && !!myProfile && toSteam64(p.id) === myProfile.steamId}/>)}
             </div>
-            <div style={{width:1, background:'#1e1e1e', margin:'0 14px'}}/>
-            <div style={{flex:1, minWidth:0}}>
+            <div className="team-divider" style={{width:1, background:'#1e1e1e', margin:'0 14px'}}/>
+            <div className="team-column" style={{flex:1, minWidth:0}}>
               <div style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#E24B4A', textAlign:'center', marginBottom:10}}>RED</div>
               {red.map(p => <PlayerRow key={p.id} p={p} votes={votes} myVotes={myVotes} votesLeft={isAdmin ? 99 : votesLeft} votingOpen={votingOpen || isAdmin} onVote={vote} accent="#E24B4A" isSelf={!isAdmin && !!myProfile && toSteam64(p.id) === myProfile.steamId}/>)}
             </div>
@@ -1568,20 +1850,12 @@ function App() {
                   </div>
                 );
               })()}
-              {/* Share link */}
-              <div style={{marginTop:8, fontSize:11, color:'#444'}}>
-                share link:
-                <span onClick={() => { const u=`${window.location.origin}/?log=${logId}&open`; navigator.clipboard?.writeText(u).then(()=>showToast('✓ link copied')); }}
-                  style={{marginLeft:6, color:'#888', cursor:'pointer', textDecoration:'underline', wordBreak:'break-all'}}>
-                  {window.location.origin}/?log={logId}&open
-                </span>
-              </div>
             </div>
           )}
         </div>
       )}
     </div>{Toast}
-    {profileOpen && <ProfileModal onClose={() => setProfileOpen(false)} myProfile={myProfile} onSave={setMyProfile} steamName={steamName} steamAvatar={steamAvatar}/>}
+    {profileOpen && <ProfileModal onClose={() => setProfileOpen(false)} myProfile={myProfile} onSave={setMyProfile} onUnlink={unlinkProfile} steamName={steamName} steamAvatar={steamAvatar}/>}
     </>
   );
 }

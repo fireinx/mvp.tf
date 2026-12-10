@@ -161,7 +161,9 @@ export default async function handler(req, res) {
     }
 
     if (action === 'add_log_to_contest') {
-      if (!contestId || !logId) return res.status(400).json({ error: 'Missing contestId or logId' });
+      if (!/^\d+$/.test(String(contestId || '')) || !/^\d{4,8}$/.test(String(logId || ''))) {
+        return res.status(400).json({ error: 'Invalid contestId or logId' });
+      }
       await client.query(
         `INSERT INTO contest_logs (contest_id, log_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
         [contestId, logId]

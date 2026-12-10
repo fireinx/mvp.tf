@@ -78,9 +78,21 @@ export default async function handler(req, res) {
 
     // POST — przypisz profil do sesji (first-come na steam_id)
     if (req.method === 'POST') {
-      const { sessionId, steamId } = req.body || {};
+      const { sessionId, steamId, action } = req.body || {};
       if (!sessionId || !steamId) return res.status(400).json({ error: 'Missing fields' });
       if (!/^\d{17}$/.test(steamId))  return res.status(400).json({ error: 'Invalid steamId — expected 17-digit Steam64 ID' });
+
+      if (action === 'unlink') {
+        if (typeof sessionId !== 'string' || !/^[a-z0-9]{1,50}$/.test(sessionId)) {
+          return res.status(400).json({ error: 'Invalid sessionId' });
+        }
+        const { rowCount } = await client.query(
+          `DELETE FROM session_profiles WHERE session_id = $1 AND steam_id = $2`,
+          [sessionId, steamId]
+        );
+        if (!rowCount) return res.status(409).json({ error: 'Profile does not match this session' });
+        return res.status(200).json({ ok: true });
+      }
 
       try {
         // Upsert: jeśli sesja już istnieje — zaktualizuj steam_id;

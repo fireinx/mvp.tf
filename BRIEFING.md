@@ -8,7 +8,12 @@ Użytkownik wkleja link z logs.tf → apka pobiera graczy → można głosować 
 - `mvp.tf` kupiona na OVHcloud (27,99 zł/rok)
 - Deploy: Vercel (darmowy plan)
 
-## Aktualny stan UI (ZATWIERDZONY)
+## Wersje UI
+- `index.html` — Modern 2.0, domyślny interfejs.
+- `legacy/index-v1.html` — zachowany snapshot Legacy 1.0.
+- Modern 2.0 zmienia warstwę wizualną; logika i funkcje aplikacji pozostają wspólne.
+
+## Legacy 1.0
 - Dark mode: tło #0f0f0f, tekst #e8e8e8
 - Font: DM Mono
 - Kolory drużyn: BLU #378ADD / RED #E24B4A

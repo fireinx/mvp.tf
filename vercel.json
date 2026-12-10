@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/vendor/(.*)", "destination": "/vendor/$1" },
+    { "source": "/assets/(.*)", "destination": "/assets/$1" },
+    { "source": "/legacy/(.*)", "destination": "/legacy/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
