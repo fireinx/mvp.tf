@@ -98,7 +98,25 @@
   .map-pool-control{position:relative;display:inline-block}
   .map-pool-toggle{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid #713a1e;border-radius:6px;background:transparent;color:var(--accent-soft);font:500 16px 'DM Mono','Courier New',monospace;cursor:pointer}
   .map-current-card .map-pool-toggle:hover,.map-current-card .map-swap-button:hover{border-color:var(--accent)!important;color:var(--accent)!important}
-  .map-pool-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:100;min-width:220px;padding:10px 12px;background:#141414;border:1px solid #2a2a2a;border-radius:8px;box-shadow:0 4px 16px #000a}
+  .map-pool-panel{position:absolute;right:0;top:calc(100% + 10px);z-index:100;width:360px;max-width:calc(100vw - 32px);max-height:65vh;overflow-y:auto;padding:16px;background:rgba(20,11,7,.98);border:1px solid rgba(240,90,18,.46);border-radius:12px;box-shadow:0 16px 38px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.025) inset}
+  .map-pool-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid rgba(240,90,18,.24)}
+  .map-pool-title{color:var(--text);font:700 17px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+  .map-pool-subtitle{color:#a88978;font-size:10px}
+  .map-pool-category{margin-bottom:14px}
+  .map-pool-category:last-of-type{margin-bottom:8px}
+  .map-pool-category-heading{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:var(--accent-soft);font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+  .map-pool-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;background:rgba(240,90,18,.12);border:1px solid rgba(240,90,18,.24);border-radius:10px;color:#ffd2b5;font-size:10px;letter-spacing:0}
+  .map-pool-list{display:flex;flex-direction:column;gap:3px}
+  .map-pool-row{display:flex;align-items:center;gap:9px;min-height:31px;padding:5px 8px;border:1px solid transparent;border-radius:6px;color:#e0caba;font-size:14px;line-height:1.35;transition:background .15s,border-color .15s}
+  .map-pool-row:hover{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.07)}
+  .map-pool-row.is-played .map-pool-map-name{color:#8f786b;text-decoration:line-through}
+  .map-pool-row.is-disabled{opacity:.56}
+  .map-pool-visibility{display:grid;place-items:center;width:18px;height:18px;flex:none;padding:0;border:1px solid rgba(255,255,255,.24);border-radius:5px;background:rgba(255,255,255,.035);color:#4b3326;font-size:12px;cursor:pointer}
+  .map-pool-visibility[aria-pressed="true"]{border-color:rgba(255,138,67,.62);background:rgba(240,90,18,.22);color:#ffd2b5}
+  .map-pool-visibility:hover{border-color:var(--accent);background:rgba(240,90,18,.18)}
+  .map-pool-map-name{min-width:0;overflow-wrap:anywhere}
+  .map-pool-played{flex:none;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.045);color:#8f786b;font-size:9px;text-decoration:none}
+  .map-pool-note{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);color:#a88978;font-size:10px;line-height:1.45}
   .map-swap-button{padding:6px 10px;border:1px solid #713a1e;border-radius:6px;background:transparent;color:var(--accent-soft);font:500 12px 'DM Mono','Courier New',monospace;cursor:pointer}
   .map-swap-button:disabled{opacity:.5;cursor:default}
   .poll-title{min-height:48px;margin-bottom:8px!important;color:var(--text)!important;font-size:26px!important}
@@ -1122,38 +1140,46 @@ function MapPool({ mapPool, mapPoolAll, disabledMaps, recentWinners, isAdmin, ad
   return (
     <span className="map-pool-control">
     <button type="button" className="map-pool-toggle" aria-label="Show map pool"
-      aria-expanded={open} onClick={() => setOpen(v => !v)}>
+      aria-expanded={open} aria-controls="map-pool-panel" onClick={() => setOpen(v => !v)}>
         ?
     </button>
       {open && (
-      <div className="map-pool-panel">
-          <div style={{fontSize:9, color:'#666', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:8}}>
-            map pool
+      <div className="map-pool-panel" id="map-pool-panel" role="region" aria-label="Map pool">
+          <div className="map-pool-heading">
+            <span className="map-pool-title">map pool</span>
+            <span className="map-pool-subtitle">current rotation</span>
           </div>
           {cats.map(cat => (
-            <div key={cat.key} style={{marginBottom:8}}>
-              <div style={{fontSize:9, color:'#666', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:3}}>{cat.label}</div>
+            <section className="map-pool-category" key={cat.key} aria-label={`${cat.label} maps`}>
+              <div className="map-pool-category-heading">
+                <span>{cat.label}</span>
+                <span className="map-pool-count">{cat.maps.length}</span>
+              </div>
+              <div className="map-pool-list">
               {cat.maps.map(m => {
                 const played = recentWinners?.includes(m);
                 return (
-                  <div key={m} style={{display:'flex', alignItems:'center', gap:6, fontSize:11, color: played ? '#333' : '#666', padding:'1px 0'}}>
+                  <div key={m} className={`map-pool-row${played ? ' is-played' : ''}${isAdmin && disabled.has(m) ? ' is-disabled' : ''}`}>
                     {isAdmin && (
                       <button
+                        type="button"
+                        className="map-pool-visibility"
                         onClick={() => toggleMap(m)}
                         title={disabled.has(m) ? 'pokaż mapę' : 'ukryj mapę'}
-                        style={{width:13, height:13, padding:0, border:'1px solid #444', borderRadius:2,
-                          background: disabled.has(m) ? 'transparent' : '#888', cursor:'pointer', flexShrink:0}}>
+                        aria-label={`${disabled.has(m) ? 'Show' : 'Hide'} ${m}`}
+                        aria-pressed={!disabled.has(m)}>
+                        {disabled.has(m) ? '' : '✓'}
                       </button>
                     )}
-                    <span style={{textDecoration: played ? 'line-through' : 'none'}}>
-                      {m} {played && <span style={{fontSize:9, color:'#555'}}>·played</span>}
-                    </span>
+                    <span className="map-pool-map-name">{m}</span>
+                    {played && <span className="map-pool-played">played</span>}
                   </div>
                 );
               })}
-            </div>
+              </div>
+            </section>
           ))}
-          <div style={{fontSize:9, color:'#555', marginTop:6}}>strikethrough = played in last 12h</div>
+          <div className="map-pool-note">Crossed-out maps were played in the last 12 hours.</div>
         </div>
       )}
     </span>
