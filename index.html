@@ -119,9 +119,9 @@
   .match-page .match-score .team-score{font-size:58px!important}
   .match-page .match-score .score-divider{font-size:34px!important;color:#b29b89!important}
   .match-page .match-map-name{margin:8px 0 0!important;padding:6px 12px;background:rgba(255,255,255,.06);border-radius:8px;color:#f2dfd1!important;font-size:16px!important}
-  .match-page .match-share{width:100%;flex-direction:column;gap:10px!important;margin:14px 0 0!important}
-  .match-page .match-share button{background:rgba(240,90,18,.24)!important;border:1px solid rgba(255,138,67,.85)!important;border-radius:8px!important;color:#fff0e4!important;font-size:14px!important;font-weight:600;padding:9px 16px!important;box-shadow:0 4px 12px rgba(240,90,18,.16)}
-  .match-page .match-share span{display:inline-block;max-width:100%;box-sizing:border-box;padding:6px 12px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.14);border-radius:7px;color:#f0d7c6!important;font-size:13px!important;line-height:1.5}
+  .match-page .match-share{width:100%;flex-direction:row;flex-wrap:nowrap!important;gap:10px!important;margin:18px 0 0!important}
+  .match-page .match-share button{flex:none;background:rgba(240,90,18,.24)!important;border:1px solid rgba(255,138,67,.85)!important;border-radius:8px!important;color:#fff0e4!important;font-size:14px!important;font-weight:600;padding:9px 16px!important;box-shadow:0 4px 12px rgba(240,90,18,.16)}
+  .match-page .match-share span{display:inline-block;flex:1 1 auto;min-width:0;max-width:100%;box-sizing:border-box;padding:6px 12px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.14);border-radius:7px;color:#f0d7c6!important;font-size:13px!important;line-height:1.5;text-align:left}
   .match-page .match-vote-status{margin:14px 0 0!important;padding:9px 14px;background:rgba(0,0,0,.28);border-radius:8px;color:#ddc8b9!important;font-size:14px!important;line-height:1.5}
   .match-page .team-columns{align-items:flex-start!important;margin-top:18px}
   .match-page .team-column{background:rgba(24,13,9,.94);border-color:rgba(240,90,18,.42);box-shadow:0 10px 24px rgba(0,0,0,.22)}
@@ -133,7 +133,7 @@
   .match-page .match-class-stat{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle}
   .match-page .match-class-stat:after,.match-page .match-stat-piece:not(:last-child):after{content:'·';margin-left:5px;color:#8f786b}
   .match-page .match-stat-piece{display:inline-flex;align-items:center;white-space:nowrap}
-  .match-page .match-player-votes{display:block;width:24px;min-width:24px!important;justify-self:start;margin:0!important;padding:2px 0;text-align:center!important;font-size:19.5px!important;color:#f2dfd1!important}
+  .match-page .match-player-votes{display:block;width:24px;min-width:24px!important;justify-self:center;margin:0!important;padding:2px 0;text-align:center!important;font-size:19.5px!important;color:#f2dfd1!important}
   .match-page .match-player-vote{font-size:13px!important;padding:7px 11px!important}
   .match-page .class-icon{display:block;width:20px;height:20px;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
   .match-page .class-icon-blu{color:#54a5ff}
@@ -1849,7 +1849,7 @@ function App() {
             <span className="team-label" style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#E24B4A'}}>RED</span>
           </div>
           <p className="match-map-name" style={{textAlign:'center', fontSize:11, color:'#444', marginTop:4, letterSpacing:'0.05em'}}>{logData.info?.map||''}</p>
-          <div className="match-share" style={{display:'flex', flexDirection:'column', justifyContent:'center', alignItems:'center', gap:10, flexWrap:'wrap', marginTop:14}}>
+          <div className="match-share" style={{display:'flex', flexDirection:'row', justifyContent:'center', alignItems:'flex-start', gap:10, flexWrap:'nowrap', marginTop:18}}>
             <button onClick={async () => {
               const url = `${window.location.origin}/?log=${encodeURIComponent(logId)}&open`;
               try {
