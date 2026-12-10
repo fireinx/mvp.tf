@@ -28,7 +28,6 @@
   ::-webkit-scrollbar-track{background:#160e0a}
   ::-webkit-scrollbar-thumb{background:#603118;border-radius:3px}
   .app-shell{max-width:1306px!important;margin:0 auto;padding:0 44px 56px!important}
-  .app-shell-match{max-width:900px!important}
   .app-header{display:flex;align-items:center;justify-content:space-between;text-align:left!important;padding:28px 12px 24px 12px!important;border-bottom:0!important;min-height:180px}
   .brand-lockup{display:flex;align-items:center;gap:18px}
   .brand-mark{width:124px;height:124px;display:block;object-fit:contain}
@@ -139,13 +138,26 @@
   .match-page .class-icon{display:block;width:20px;height:20px;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
   .match-page .class-icon-blu{color:#54a5ff}
   .match-page .class-icon-red{color:#ff6967}
-  .match-page .match-standings{margin-top:20px!important;padding:18px;background:var(--panel);border:1px solid rgba(240,90,18,.35);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+  .match-page .match-standings{width:100%;max-width:900px;margin-top:20px!important;margin-left:auto!important;margin-right:auto!important;padding:18px;background:var(--panel);border:1px solid rgba(240,90,18,.35);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.2)}
   .match-page .match-standings-title{font-size:16px!important;font-weight:700;letter-spacing:.12em;color:#e8c9b3!important}
   .match-page .match-standing-row{padding:10px 4px!important;border-bottom-color:rgba(255,255,255,.09)!important}
   .match-page .match-standing-name{font-size:19.5px!important;text-align:center}
   .match-page .match-standing-team{font-size:14px!important}
   .match-page .match-standing-votes{font-size:20px!important}
-  .match-page .match-admin-panel{margin-top:20px!important;padding:16px!important;background:var(--panel);border:1px solid rgba(240,90,18,.38)!important;border-radius:12px!important}
+  .match-page .match-admin-panel{margin:24px auto!important;padding:20px!important;background:var(--panel);border:1px solid rgba(240,90,18,.4)!important;border-radius:14px!important;box-shadow:0 10px 24px rgba(0,0,0,.22);color:#e4cfc1}
+  .match-page .match-admin-title{margin-bottom:14px!important;padding-bottom:12px;border-bottom:1px solid rgba(240,90,18,.26);color:#ff9a70!important;font-size:14px!important;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .match-page .match-admin-controls,.match-page .match-admin-contests,.match-page .match-admin-exclude-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .match-page .match-admin-controls{padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .match-page .match-admin-option{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:7px 10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#e0caba;font-size:12px;cursor:pointer}
+  .match-page .match-admin-option input[type=checkbox]{width:17px!important;height:17px!important;margin:0;padding:0!important;accent-color:var(--accent)}
+  .match-page .match-admin-option input[type=number]{width:72px!important;height:36px;min-height:36px;padding:5px 8px;background:#100a07;border:1px solid rgba(255,138,67,.4);border-radius:6px;color:#fff0e4;font-size:14px;font-family:inherit}
+  .match-page .match-admin-button{min-height:36px;padding:7px 11px;background:rgba(240,90,18,.1);border:1px solid rgba(255,138,67,.4);border-radius:7px;color:#ffd2b5;font:500 12px 'DM Mono','Courier New',monospace;cursor:pointer}
+  .match-page .match-admin-button:hover{background:rgba(240,90,18,.2);border-color:var(--accent)}
+  .match-page .match-admin-button.is-active{background:rgba(240,90,18,.2);border-color:var(--accent);color:#ffb18a}
+  .match-page .match-admin-contests{padding-top:12px}
+  .match-page .match-admin-section-label{color:#c3a894;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+  .match-page .match-admin-feedback{color:#d3b9a7;font-size:12px}
+  .match-page .match-admin-exclude-row{margin-top:12px}
   @media(min-width:681px){
     #root{zoom:.75;width:100%}
   }
@@ -210,7 +222,9 @@
     .match-page .match-standing-name{font-size:16px!important}
     .match-page .match-standing-team{font-size:11px!important}
     .match-page .match-standing-votes{font-size:16px!important}
-    .match-page .match-admin-panel{padding:10px!important}
+    .match-page .match-admin-panel{padding:14px!important}
+    .match-page .match-admin-controls,.match-page .match-admin-contests,.match-page .match-admin-exclude-row{gap:7px}
+    .match-page .match-admin-option{font-size:11px}
   }
 </style>
 </head>
@@ -339,41 +353,42 @@ function PlayerRow({ p, votes, myVotes, votesLeft, votingOpen, onVote, accent, i
   );
 }
 
+// Lucide icon paths; see assets/lucide-icons-LICENSE.txt.
 function ClassIcon({ icon, team }) {
   let shape;
   switch (icon) {
     case 'scout':
-      shape = <><path d="M3 16h5l4-6 2 3h6a2 2 0 0 1 0 4h-8l-3 2H3z"/><path d="M4 10h4M3 7h5"/></>;
+      shape = <><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4M4 13h4"/></>;
       break;
     case 'soldier':
-      shape = <><path d="M3.5 14.5a8.5 8.5 0 0 1 17 0v1h-17z"/><path d="M3 15.5h18v3H3zM10 6V4h4v2M12 4V2.5"/></>;
+      shape = <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>;
       break;
     case 'medic':
-      shape = <path d="M10 3.5h4v6.5h6.5v4H14v6.5h-4V14H3.5v-4H10z" fill="currentColor" fillOpacity=".18"/>;
+      shape = <path d="M4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4a1 1 0 0 1 1 1v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a1 1 0 0 1 1-1h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-4a1 1 0 0 1-1-1V4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4a1 1 0 0 1-1 1z"/>;
       break;
     case 'pyro':
-      shape = <><path d="M13.5 2.5c1.2 4-1 5.7-.4 8 1-1.1 1.8-2.1 2.8-3 2.1 2.5 4.1 5 4.1 8a8 8 0 1 1-16 0c0-2.8 1.3-5.2 4-7.5.1 3 1 4.1 2.1 5.1 1.8-2.7 1.4-7.1 3.4-10.6z" fill="currentColor" fillOpacity=".16"/><path d="M12.5 14c1.1 1.7 1.2 3-.5 4.6-1.6-1.4-1.5-2.8.5-4.6z"/></>;
+      shape = <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>;
       break;
     case 'heavy':
-      shape = <><path d="M3 8h13l4 3v5H7l-2 3H3z"/><path d="M5 8V5h9v3M7 12h7M20 11h2M20 14h2"/></>;
+      shape = <><path d="M12.035 17.012a3 3 0 0 0-3-3l-.311-.002a.72.72 0 0 1-.505-1.229l1.195-1.195A2 2 0 0 1 10.828 11H12a2 2 0 0 0 0-4H9.243a3 3 0 0 0-2.122.879l-2.707 2.707A4.83 4.83 0 0 0 3 14a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v2a2 2 0 1 0 4 0"/><path d="M13.888 9.662A2 2 0 0 0 17 8V5a2 2 0 1 0-4 0"/><path d="M9 5a2 2 0 1 0-4 0v5"/><path d="M9 7V4a2 2 0 1 1 4 0v3.268"/></>;
       break;
     case 'sniper':
-      shape = <><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></>;
+      shape = <><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></>;
       break;
     case 'demoman':
-      shape = <><path d="M9 6V4h6v2m-3 0V3"/><circle cx="12" cy="14" r="7"/><path d="m8 11 2 2m4 2 2 2"/></>;
+      shape = <><circle cx="11" cy="13" r="9"/><path d="M14.35 4.65 16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95"/><path d="m22 2-1.5 1.5"/></>;
       break;
     case 'engineer':
-      shape = <path d="M14.7 4.2a5.2 5.2 0 0 0-6.5 6.5l-4.3 4.3a2.1 2.1 0 1 0 3 3l4.3-4.3a5.2 5.2 0 0 0 6.5-6.5l-3.2 3.1-3.1-3.1z"/>;
+      shape = <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>;
       break;
     case 'spy':
-      shape = <><path d="M12 2.5 17 13l-3.7 1.2L12 21l-1.3-6.8L7 13z" fill="currentColor" fillOpacity=".16"/><path d="M8.5 14.5h7"/></>;
+      shape = <><path d="m11 19-6-6"/><path d="m5 21-2-2"/><path d="m8 16-4 4"/><path d="M9.5 17.5 20.414 6.586A2 2 0 0 0 21 5.172V3h-2.172a2 2 0 0 0-1.414.586L6.5 14.5"/></>;
       break;
     default:
       return null;
   }
   return <svg className={`class-icon class-icon-${team.toLowerCase()}`} viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {shape}
   </svg>;
 }
@@ -1647,7 +1662,7 @@ function App() {
   const rScore = logData?.teams?.Red?.score ?? 0;
 
   return (
-    <><div className={`app-shell${logData ? ' app-shell-match' : ''}`} style={{maxWidth:520, margin:'0 auto', paddingBottom:48}}>
+    <><div className="app-shell" style={{maxWidth:520, margin:'0 auto', paddingBottom:48}}>
 
       <div className="app-header" style={{padding:'24px 20px 12px', borderBottom:'1px solid #1e1e1e', textAlign:'center', position:'relative'}}>
         <div className="brand-lockup">
@@ -1906,45 +1921,39 @@ function App() {
           )}
 
           {isAdmin && logId && (
-            <div className="match-admin-panel" style={{marginTop:20, padding:'12px', border:'1px solid #1e1e1e', borderRadius:4}}>
-              <div style={{fontSize:10, fontWeight:500, letterSpacing:'0.12em', color:'#f87171', textTransform:'uppercase', marginBottom:10}}>admin · lobby</div>
-              <div style={{display:'flex', flexWrap:'wrap', gap:8, alignItems:'center'}}>
-                <button onClick={resetLobby}
-                  style={{background:'transparent', border:'1px solid #2a2a2a', color:'#777', borderRadius:3, fontSize:11, padding:'4px 10px', cursor:'pointer'}}>
+            <div className="match-admin-panel">
+              <div className="match-admin-title">admin · lobby</div>
+              <div className="match-admin-controls">
+                <button className="match-admin-button" onClick={resetLobby}>
                   reset my votes
                 </button>
-                <label style={{display:'flex', alignItems:'center', gap:6, fontSize:11, color:'#555', cursor:'pointer'}}>
+                <label className="match-admin-option">
                   <input type="checkbox" checked={bypassTimeLimit} onChange={e => setBypassTimeLimit(e.target.checked)}
-                    style={{accentColor:'#f87171'}}/>
+                  />
                   bypass time limit (your view)
                 </label>
-                <label style={{display:'flex', alignItems:'center', gap:6, fontSize:11, color:'#555'}}>
+                <label className="match-admin-option">
                   window:
-                  <input type="number" min="1" max="1440" value={timeLimitMin}
+                  <input type="number" className="match-admin-number" min="1" max="1440" value={timeLimitMin}
                     onChange={e => setTimeLimitMin(Math.max(1, parseInt(e.target.value)||30))}
-                    style={{width:48, background:'#1a1a1a', border:'1px solid #2a2a2a', borderRadius:3,
-                      color:'#e8e8e8', fontSize:11, padding:'2px 6px', fontFamily:'inherit'}}/>
+                  />
                   min
                 </label>
-                {resetStatus && <span style={{fontSize:11, color:'#888'}}>{resetStatus}</span>}
+                {resetStatus && <span className="match-admin-feedback">{resetStatus}</span>}
               </div>
               {/* Contest assignment dla tego lobby */}
               {contests.length > 0 && (
-                <div style={{marginTop:10, display:'flex', flexWrap:'wrap', gap:6, alignItems:'center'}}>
-                  <span style={{fontSize:10, color:'#555', textTransform:'uppercase', letterSpacing:'0.1em'}}>contests:</span>
+                <div className="match-admin-contests">
+                  <span className="match-admin-section-label">contests:</span>
                   {contests.map(c => {
                     const inContest = c.logs.some(l => l.log_id === logId);
                     return (
-                      <button key={c.id}
+                      <button key={c.id} className={`match-admin-button${inContest ? ' is-active' : ''}`} aria-pressed={inContest}
                         onClick={async () => {
                           await adminFetch(inContest ? 'remove_log_from_contest' : 'add_log_to_contest',
                             { contestId: c.id, logId });
                           refreshContests();
-                        }}
-                        style={{background: inContest ? '#e8e8e8' : 'transparent',
-                          color: inContest ? '#0f0f0f' : '#555',
-                          border: `1px solid ${inContest ? '#e8e8e8' : '#2a2a2a'}`,
-                          borderRadius:3, fontSize:10, padding:'2px 8px', cursor:'pointer', fontFamily:'inherit'}}>
+                        }}>
                         {inContest ? `✓ ${c.name}` : `+ ${c.name}`}
                       </button>
                     );
@@ -1956,10 +1965,9 @@ function App() {
                 const setting = globalRecent.find(r => r.log_id === logId);
                 const excluded = setting?.excluded || false;
                 return (
-                  <div style={{marginTop:8, display:'flex', alignItems:'center', gap:8}}>
-                    <button onClick={async () => { await adminFetch('toggle_excluded', {logId}); refreshGlobalRecent(); }}
-                      style={{background:'transparent', border:`1px solid ${excluded?'#555':'#2a2a2a'}`,
-                        color: excluded?'#aaa':'#444', borderRadius:3, fontSize:10, padding:'2px 8px', cursor:'pointer'}}>
+                  <div className="match-admin-exclude-row">
+                    <button className={`match-admin-button${excluded ? ' is-active' : ''}`} aria-pressed={excluded}
+                      onClick={async () => { await adminFetch('toggle_excluded', {logId}); refreshGlobalRecent(); }}>
                       {excluded ? '✓ excluded from HoF' : 'exclude from HoF'}
                     </button>
                   </div>
