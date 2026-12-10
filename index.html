@@ -43,6 +43,22 @@
   .nav-menu{position:absolute;z-index:150;right:0;top:calc(100% + 10px);width:218px;padding:8px;background:rgba(26,15,10,.98);border:1px solid #713a1e;border-radius:10px;box-shadow:0 14px 32px #000b}
   .nav-menu button{display:block;width:100%;padding:11px 12px;text-align:left;background:transparent;border:0;border-radius:6px;color:#e8c9b3;font:12px 'DM Mono','Courier New',monospace;cursor:pointer}
   .nav-menu button:hover{background:#3a2013;color:#ff9a5c}
+  .nav-admin-drawer{position:absolute;z-index:149;top:calc(100% + 10px);right:0;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow-y:auto;overscroll-behavior:contain;background:rgba(20,11,7,.98);border:1px solid rgba(240,90,18,.46);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.025) inset;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px) scale(.985);transform-origin:top right;transition:opacity .18s ease,transform .22s ease,visibility 0s linear .22s}
+  .nav-admin-drawer.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition:opacity .18s ease,transform .22s ease,visibility 0s}
+  .nav-admin-drawer .admin-panel{margin:0!important;margin-bottom:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+  .nav-admin-drawer .admin-panel>div:first-child{background:rgba(34,17,10,.94)!important;border-bottom-color:rgba(240,90,18,.5)!important}
+  .nav-admin-drawer .admin-panel>div:first-child span:first-child{color:#ffb18a!important;font-size:13px!important;letter-spacing:.12em!important}
+  .nav-admin-drawer .admin-panel>div:nth-child(2){border-color:rgba(240,90,18,.2)!important;background:rgba(255,255,255,.015)}
+  .admin-section{border-top:1px solid rgba(255,138,67,.16)}
+  .admin-section-toggle{display:flex;align-items:center;gap:9px;width:100%;padding:12px 0;border:0;background:transparent;color:#e0caba;font-family:inherit;text-align:left;cursor:pointer;user-select:none}
+  .admin-section-toggle:hover .admin-section-title{color:#fff0e4}
+  .admin-section-toggle:focus-visible{outline:2px solid rgba(255,138,67,.75);outline-offset:3px;border-radius:4px}
+  .admin-section-chevron{color:var(--accent-soft);font-size:10px;transition:color .15s ease}
+  .admin-section-toggle[aria-expanded="true"] .admin-section-chevron{color:#ffd2b5}
+  .admin-section-title{flex:1;color:#e0caba;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;transition:color .15s}
+  .admin-section-badge{padding:1px 8px;border:1px solid rgba(255,138,67,.24);border-radius:10px;background:rgba(240,90,18,.1);color:#ffd2b5;font-size:10px;line-height:16px}
+  .admin-section-content{padding-bottom:14px}
+  @media(prefers-reduced-motion:reduce){.admin-section-chevron,.nav-admin-drawer,.nav-admin-drawer.is-open{transition:none}}
   .profile-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(9,5,3,.76);backdrop-filter:blur(3px)}
   .profile-dialog{width:420px;max-width:100%;max-height:calc(100vh - 36px);overflow-y:auto;padding:24px;background:rgba(28,16,11,.98);border:1px solid rgba(240,90,18,.42);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.025) inset}
   .profile-heading{margin-bottom:18px;padding-bottom:15px;border-bottom:1px solid rgba(240,90,18,.24)}
@@ -705,23 +721,18 @@ const A = {
 function AdminSection({ title, badge, children, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div style={{borderTop: '1px solid #1e1e1e', marginTop: 0}}>
-      <div
-        onClick={() => setOpen(v => !v)}
-        style={{display:'flex', alignItems:'center', gap:8, padding:'10px 0', cursor:'pointer', userSelect:'none'}}
-      >
-        <span style={{fontSize:10, color: open ? '#666' : '#333', transition:'color .1s'}}>{open ? '▼' : '▶'}</span>
-        <span style={{fontSize:11, fontWeight:500, color: open ? '#999' : '#444', letterSpacing:'0.08em', textTransform:'uppercase', flex:1}}>
-          {title}
-        </span>
+    <div className="admin-section">
+      <button type="button" className="admin-section-toggle" aria-expanded={open}
+        onClick={() => setOpen(v => !v)}>
+        <span className="admin-section-chevron" aria-hidden="true">{open ? '▼' : '▶'}</span>
+        <span className="admin-section-title">{title}</span>
         {badge != null && (
-          <span style={{fontSize:10, color:'#666', background:'#1a1a1a', border:'1px solid #2a2a2a',
-            borderRadius:10, padding:'1px 7px', lineHeight:'16px'}}>
+          <span className="admin-section-badge">
             {badge}
           </span>
         )}
-      </div>
-      {open && <div style={{paddingBottom: 14}}>{children}</div>}
+      </button>
+      {open && <div className="admin-section-content">{children}</div>}
     </div>
   );
 }
@@ -923,7 +934,7 @@ function AdminHomePanel({ leaderboard, onRefreshLeaderboard, globalRecent, onRef
   const statusColor = status.startsWith('✓') ? '#4ade80' : status.startsWith('✗') ? '#f87171' : '#444';
 
   return (
-    <div id="admin-panel" className="admin-panel" style={{margin:'24px 20px 0 20px', marginBottom: 40}}>
+    <div id="admin-panel" className="admin-panel">
 
       {/* Header */}
       <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:4,
@@ -1480,6 +1491,7 @@ function App() {
   const [myProfile, setMyProfile] = useState(() => storageGet('profile') || null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const [adminPanelOpen, setAdminPanelOpen] = useState(false);
   const { show: showToast, Toast } = useToast();
   // Admin: time limit controls
   const [bypassTimeLimit, setBypassTimeLimit] = useState(false);
@@ -1705,6 +1717,7 @@ function App() {
   }, [logId]);
 
   const reset = () => {
+    setAdminPanelOpen(false);
     setLogData(null); setLogId(null); setInput(''); setVotes({}); setMyVotes([]); setError(''); setResetStatus('');
     document.title = 'MVP · mvp.tf';
     const p = new URLSearchParams(window.location.search);
@@ -1715,6 +1728,7 @@ function App() {
 
   const goToSection = (id) => {
     setNavOpen(false);
+    setAdminPanelOpen(false);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -1752,23 +1766,57 @@ function App() {
             <circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>
           </svg>
         </button>
-        <button className="header-icon" type="button" aria-label={navOpen ? 'Close navigation' : 'Open navigation'}
-          aria-expanded={navOpen} onClick={() => setNavOpen(open => !open)}>
+        <button className="header-icon" type="button" aria-label={navOpen || adminPanelOpen ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={navOpen || adminPanelOpen}
+          aria-controls={adminPanelOpen ? 'admin-drawer' : navOpen ? 'nav-menu' : undefined}
+          onClick={() => {
+            if (adminPanelOpen) {
+              setAdminPanelOpen(false);
+              return;
+            }
+            setNavOpen(open => !open);
+          }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-            {navOpen ? <path d="m6 6 12 12M18 6 6 18"/> : <path d="M4 6h16M4 12h16M4 18h16"/>}
+            {navOpen || adminPanelOpen ? <path d="m6 6 12 12M18 6 6 18"/> : <path d="M4 6h16M4 12h16M4 18h16"/>}
           </svg>
         </button>
         {navOpen && (
-          <nav className="nav-menu" aria-label="Page sections">
+          <nav className="nav-menu" id="nav-menu" aria-label="Page sections">
             {logData
               ? <button onClick={reset}>Back to home</button>
               : <>
                   <button onClick={() => goToSection('recent')}>Recent matches</button>
                   <button onClick={() => goToSection('map-poll')}>Next map / last poll</button>
                   <button onClick={() => goToSection('hall-of-fame')}>Hall of Fame & contests</button>
-                  {isAdmin && <button onClick={() => goToSection('admin-panel')}>Admin panel</button>}
+                  {isAdmin && !loading && (
+                    <button aria-expanded={adminPanelOpen} aria-controls="admin-drawer"
+                      onClick={() => {
+                        setNavOpen(false);
+                        setAdminPanelOpen(open => !open);
+                      }}>
+                      Admin panel
+                    </button>
+                  )}
                 </>}
           </nav>
+        )}
+        {isAdmin && !logData && !loading && (
+          <div className={`nav-admin-drawer${adminPanelOpen ? ' is-open' : ''}`}
+            id="admin-drawer" role="region" aria-label="Admin panel" aria-hidden={!adminPanelOpen}>
+            <AdminHomePanel
+              leaderboard={leaderboard}
+              onRefreshLeaderboard={refreshLeaderboard}
+              globalRecent={globalRecent}
+              onRefreshRecent={refreshGlobalRecent}
+              contests={contests}
+              onRefreshContests={refreshContests}
+              onLoadLog={id => {
+                setAdminPanelOpen(false);
+                setInput(`https://logs.tf/${id}`);
+                loadId(id);
+              }}
+            />
+          </div>
         )}
         <a className="header-icon version-switch"
           href={`/legacy/index-v1.html${window.location.search}${window.location.hash}`}
@@ -1892,18 +1940,6 @@ function App() {
             <p style={{textAlign:'center', color:'#444', fontSize:13, marginTop:20}}>no votes yet</p>
           )}
         </div>
-      )}
-
-      {!logData && !loading && isAdmin && (
-        <AdminHomePanel
-          leaderboard={leaderboard}
-          onRefreshLeaderboard={refreshLeaderboard}
-          globalRecent={globalRecent}
-          onRefreshRecent={refreshGlobalRecent}
-          contests={contests}
-          onRefreshContests={refreshContests}
-          onLoadLog={id => { setInput(`https://logs.tf/${id}`); loadId(id); }}
-        />
       )}
 
       {loading && <p style={{textAlign:'center', color:'#555', fontSize:13, marginTop:56}}>loading…</p>}
