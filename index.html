@@ -164,7 +164,18 @@
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 5px rgba(228, 173, 75, .12); }
     .poster-shell { position: relative; width: min(100%, 620px); justify-self: center; padding: 14px; border: 1px solid var(--gold); background: rgba(15, 12, 10, .78); box-shadow: 18px 22px 0 rgba(10, 8, 7, .45), var(--shadow); }
     .poster-shell::before { content: "PLAKAT PROMOCYJNY"; position: absolute; top: -14px; left: 50%; padding: 5px 13px; background: var(--gold); color: var(--ink); font-size: 10px; font-weight: 900; letter-spacing: .16em; white-space: nowrap; transform: translateX(-50%); }
-    .poster-shell img { display: block; width: 100%; height: auto; }
+    .poster-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+    .poster-open img { display: block; width: 100%; height: auto; }
+    .creator-signature { position: absolute; z-index: 3; top: -8px; right: -32px; display: block; width: 176px; height: 64px; overflow: visible; color: inherit; text-decoration: none; transform: rotate(-30deg); transform-origin: 50% 50%; filter: drop-shadow(0 3px 3px rgba(0,0,0,.9)); }
+    .creator-signature svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .creator-signature text { font-family: "Segoe Script", "Brush Script MT", "URW Chancery L", cursive; font-size: 36px; font-style: italic; font-weight: 600; letter-spacing: -2px; paint-order: stroke fill; text-anchor: middle; }
+    .creator-signature .signature-outline { fill: url(#signature-gold); stroke: #080706; stroke-width: 6px; stroke-linejoin: round; }
+    .creator-signature .signature-bevel { fill: url(#signature-gold); stroke: #24170d; stroke-width: 1.6px; stroke-linejoin: round; }
+    .creator-signature .signature-swoosh { fill: none; stroke: #080706; stroke-width: 7px; stroke-linecap: round; stroke-linejoin: round; }
+    .creator-signature .signature-swoosh-highlight { fill: none; stroke: url(#signature-gold); stroke-width: 3px; stroke-linecap: round; }
+    
+    .creator-signature:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+    .poster-caption { margin: 10px 0 0; color: var(--muted); font-size: 10px; text-align: center; letter-spacing: .12em; text-transform: uppercase; }
     .poster-caption { margin: 10px 0 0; color: var(--muted); font-size: 10px; text-align: center; letter-spacing: .12em; text-transform: uppercase; }
     .hero-stats { width: min(calc(100% - 64px), var(--max)); margin: 0 auto 42px; display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); background: rgba(20, 16, 13, .6); }
     .stat { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; padding: 22px 13px 20px; border-right: 1px solid var(--line); text-align: center; }
@@ -172,15 +183,44 @@
     .stat strong { color: var(--gold-light); font-family: Impact, "Arial Narrow", sans-serif; font-size: clamp(20px, 2.2vw, 27px); letter-spacing: .04em; white-space: nowrap; }
     .stat:last-child strong { font-size: clamp(16px, 1.8vw, 22px); white-space: nowrap; }
     .stat span { color: var(--muted); font-size: 10px; letter-spacing: .12em; line-height: 1.5; text-transform: uppercase; }
-    .medal-thumbs { width: min(100%, 245px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
-    .medal-thumb { padding: 3px; border: 1px solid rgba(228,173,75,.38); background: rgba(255,255,255,.035); cursor: zoom-in; transition: transform .18s, border-color .18s, background .18s; }
-    .medal-thumb:hover { transform: translateY(-2px); border-color: var(--gold-light); background: rgba(228,173,75,.1); }
-    .medal-thumb img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: contain; }
-    .medal-dialog { width: min(92vw, 660px); max-width: none; max-height: 92vh; padding: 18px; border: 1px solid var(--gold); background: rgba(20,16,13,.98); color: var(--cream); box-shadow: 0 24px 80px #000b; }
+    .medal-gallery-open { padding: 0; border: 0; background: none; color: var(--gold-light); font: inherit; font-size: 11px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .medal-gallery-open:hover { color: #fff1bd; }
+    .medal-dialog { width: min(94vw, 940px); max-width: none; max-height: 92vh; padding: 22px; border: 1px solid var(--gold); background: rgba(20,16,13,.98); color: var(--cream); box-shadow: 0 24px 80px #000b; }
+    .poster-dialog { width: min(94vw, 1500px); }
     .medal-dialog::backdrop { background: rgba(0,0,0,.82); backdrop-filter: blur(5px); }
     .medal-dialog img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(92vh - 82px); margin: 0 auto; object-fit: contain; }
+    .medals-section { text-align: center; }
+    .medals-section .section-head { margin-inline: auto; }
+    .medals-section .section-head .eyebrow { justify-content: center; }
+    .medal-team-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 auto 20px; padding: 6px; width: min(100%, 560px); border: 1px solid rgba(228,173,75,.42); background: #100e0d; }
+    .medal-team-button { position: relative; display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 8px 62px; border: 1px solid transparent; background: transparent; color: var(--muted); font: inherit; font-weight: 900; letter-spacing: .12em; cursor: pointer; transition: background .18s, color .18s, border-color .18s, box-shadow .18s; }
+    .medal-team-button img { position: absolute; left: 12px; top: 50%; width: 46px; height: 34px; transform: translateY(-50%); object-fit: contain; }
+    .medal-team-button[aria-pressed="true"][data-team="blu"] { border-color: #69b8ff; background: linear-gradient(135deg, #12335a, #205d91); color: #f3f8ff; box-shadow: inset 0 0 20px #57aaff26, 0 0 20px #2487d333; }
+    .medal-team-button[aria-pressed="true"][data-team="red"] { border-color: #ff7468; background: linear-gradient(135deg, #591e1b, #9d332a); color: #fff6f1; box-shadow: inset 0 0 20px #ff8b7426, 0 0 20px #e13c3333; }
+    .medal-team-label { margin: 0 0 18px; color: var(--muted); font-size: 10px; letter-spacing: .16em; text-align: center; text-transform: uppercase; }
+    .medal-gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .medal-gallery-item { min-width: 0; padding: 9px 9px 12px; border: 1px solid rgba(228,173,75,.36); background: linear-gradient(155deg, rgba(255,255,255,.07), rgba(0,0,0,.2)); color: var(--gold-light); cursor: zoom-in; transition: transform .18s, border-color .18s, background .18s; }
+    .medal-gallery-item:hover { transform: translateY(-3px); border-color: var(--gold-light); background: rgba(228,173,75,.1); }
+    .medal-gallery-item img { display: block; width: 100%; height: clamp(150px, 26vh, 255px); object-fit: contain; }
+    .medal-gallery-item span { display: block; margin-top: 8px; min-height: 2.8em; font-size: 10px; font-weight: 800; line-height: 1.4; letter-spacing: .02em; text-align: center; }
+    .medals-faq { width: min(100%, 780px); margin: 52px auto 0; text-align: left; }
+    .medals-faq h3 { margin: 0 0 18px; color: var(--gold-light); text-align: center; font-size: 24px; text-transform: uppercase; }
+    .medals-faq details + details { margin-top: 10px; }
+    .medal-zoom-dialog { width: min(92vw, 660px); }
     .medal-dialog-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--gold-light); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
     .medal-dialog-close { padding: 6px 10px; border: 1px solid var(--line); background: transparent; color: var(--cream); cursor: pointer; }
+    .staff-dialog { width: min(92vw, 680px); }
+    .staff-dialog-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .staff-group { padding: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.025); text-align: center; }
+    .staff-group h3 { margin: 0 0 10px; color: var(--gold-light); font-size: 12px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }
+    .staff-group.staff-lead h3 { color: #f1c40f; }
+    .staff-group.staff-admin h3 { color: #e74c3c; }
+    .staff-group.staff-moderation h3 { color: #e67e22; }
+    .staff-group ul { margin: 0; padding: 0; list-style: none; }
+    .staff-group li + li { margin-top: 7px; }
+    .staff-group a { color: var(--cream); text-decoration: underline; text-decoration-color: rgba(240,190,75,.45); text-underline-offset: 3px; }
+    .staff-open-link { color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(240,190,75,.55); text-underline-offset: 3px; }
+    .staff-open-link { display: inline; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
     .section { padding: clamp(66px, 9vw, 112px) 32px; }
     .section-inner { width: min(100%, var(--max)); margin: 0 auto; }
     .section-head { max-width: 720px; margin-bottom: 39px; }
@@ -265,19 +305,23 @@
     .patrons-list::before { content: ""; position: absolute; top: 23px; bottom: 23px; left: 50%; width: 1px; background: linear-gradient(transparent, var(--line) 10%, var(--line) 90%, transparent); }
     .patron-row { position: relative; width: 50%; min-height: 94px; display: flex; align-items: center; padding: 10px 42px 10px 0; }
     .patron-row:nth-child(even) { margin-left: 50%; justify-content: flex-end; padding: 10px 0 10px 42px; }
-    .patron-card { width: min(100%, 340px); min-height: 68px; display: flex; align-items: center; gap: 14px; padding: 11px 16px; border: 1px solid var(--line); background: rgba(24, 19, 15, .91); text-decoration: none; transition: border-color .2s, transform .2s, background .2s; }
-    .patron-card:hover { border-color: var(--gold-light); transform: translateY(-2px); background: rgba(42, 32, 23, .95); }
-    .patron-row:nth-child(even) .patron-card { flex-direction: row-reverse; text-align: right; }
-    .patron-avatar { width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; border: 1px solid rgba(245, 215, 127, .65); border-radius: 50%; background: radial-gradient(circle at 30% 20%, #5e4d35, #211912 65%); color: var(--gold-light); font-family: Impact, "Arial Narrow", sans-serif; font-size: 15px; letter-spacing: .03em; }
+    .patron-card { width: min(100%, 340px); min-height: 68px; display: flex; align-items: center; justify-content: center; padding: 11px 16px; border: 1px solid rgba(164, 221, 80, .62); background: linear-gradient(120deg, rgba(164,221,80,.09), rgba(24,19,15,.93)); text-align: center; text-decoration: none; transition: border-color .2s, transform .2s, background .2s; }
+    .patron-card:hover, .patron-card:focus-visible { border-color: #c4ee78; transform: translateY(-2px); background: linear-gradient(120deg, rgba(164,221,80,.17), rgba(30,27,19,.96)); }
+    .patron-content { display: inline-flex; align-items: center; justify-content: center; gap: 12px; max-width: 100%; }
+    .patron-row:nth-child(even) .patron-content { flex-direction: row-reverse; }
+    .patron-avatar { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; overflow: hidden; border: 1px solid rgba(245, 215, 127, .65); border-radius: 50%; background: radial-gradient(circle at 30% 20%, #5e4d35, #211912 65%); color: var(--gold-light); font-family: Impact, "Arial Narrow", sans-serif; font-size: 15px; letter-spacing: .03em; }
     .patron-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .patron-card strong { display: block; color: var(--cream); font-size: 15px; }
     .patron-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
-    .patron-row::after { content: ""; position: absolute; top: 50%; right: -4px; width: 8px; height: 8px; border: 1px solid var(--gold); border-radius: 50%; background: var(--ink); transform: translateY(-50%); }
-    .patron-row:nth-child(even)::after { right: auto; left: -4px; }
+    .patron-row::after { content: ""; position: absolute; top: 50%; left: 100%; width: 8px; height: 8px; border: 1px solid var(--gold); border-radius: 50%; background: var(--ink); transform: translate(-50%, -50%); }
+    .patron-row:nth-child(even)::after { left: 0; }
     .mentor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .mentor-card { display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 11px 14px; border: 1px solid rgba(174,122,255,.42); background: linear-gradient(120deg, rgba(174,122,255,.1), rgba(24,19,15,.94)); }
-    .mentor-avatar { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border: 1px solid rgba(201,167,255,.65); border-radius: 50%; background: rgba(174,122,255,.16); color: #d7beff; font-family: Impact, "Arial Narrow", sans-serif; font-size: 13px; }
-    .mentor-card strong { overflow-wrap: anywhere; color: var(--cream); font-size: 13px; }
+    .mentor-card { display: grid; place-items: center; min-height: 88px; padding: 12px; border: 1px solid rgba(174,122,255,.42); background: linear-gradient(120deg, rgba(174,122,255,.1), rgba(24,19,15,.94)); text-decoration: none; transition: border-color .18s, transform .18s, background .18s; }
+    .mentor-card:hover, .mentor-card:focus-visible { transform: translateY(-2px); border-color: #c9a7ff; background: linear-gradient(120deg, rgba(174,122,255,.17), rgba(24,19,15,.96)); }
+    .mentor-person { display: inline-flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; }
+    .mentor-avatar { position: relative; width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; overflow: hidden; border: 1px solid rgba(201,167,255,.65); border-radius: 50%; background: rgba(174,122,255,.16); color: #d7beff; font-family: Impact, "Arial Narrow", sans-serif; font-size: 13px; }
+    .mentor-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .mentor-card strong { overflow-wrap: anywhere; color: var(--cream); font-size: 13px; text-align: center; }
     .editions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
     .edition-card { padding: 27px; min-height: 230px; display: flex; flex-direction: column; align-items: flex-start; }
     .edition-card .edition-number { color: rgba(228, 173, 75, .52); font-family: Impact, "Arial Narrow", sans-serif; font-size: 54px; line-height: .9; }
@@ -321,9 +365,15 @@
       h1 { font-size: clamp(48px, 14vw, 72px); }
       .hero-lead { font-size: 16px; }
       .poster-shell { width: min(100%, 500px); justify-self: center; margin: 0; padding: 10px; }
+      .creator-signature { top: -5px; right: -22px; width: 144px; height: 52px; }
+      .creator-signature text { font-size: 30px; }
       .hero-stats { width: calc(100% - 38px); margin-bottom: 10px; }
       .hero-stats { grid-template-columns: repeat(2, 1fr); }
       .stat { flex-direction: column; align-items: center; gap: 2px; padding: 14px 5px; text-align: center; }
+      .medal-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .medal-gallery-item img { height: min(25vh, 190px); }
+      .medal-team-button { min-height: 50px; padding-inline: 52px; font-size: 12px; }
+      .medal-team-button img { left: 8px; width: 38px; height: 28px; }
       .stat:nth-child(2) { border-right: 0; }
       .stat:nth-child(3), .stat:nth-child(4) { border-top: 1px solid var(--line); }
       .stat strong { font-size: 22px; }
@@ -333,7 +383,8 @@
       .map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .map-card:last-child { grid-column: 1/-1; }
       .mentor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .mentor-card { gap: 8px; padding: 9px; }
+      .mentor-card { min-height: 76px; padding: 9px 6px; }
+      .mentor-person { gap: 7px; }
       .mentor-avatar { width: 34px; height: 34px; flex-basis: 34px; }
       .recruit-status { min-height: 240px; }
       .trailer-placeholder { min-height: 250px; }
@@ -341,8 +392,8 @@
       .pick-cta, .discord-band { align-items: flex-start; flex-direction: column; }
       .patrons-list::before { left: 21px; }
       .patron-row, .patron-row:nth-child(even) { width: 100%; min-height: 82px; margin-left: 0; justify-content: flex-start; padding: 8px 0 8px 42px; }
-      .patron-row:nth-child(even) .patron-card { flex-direction: row; text-align: left; }
-      .patron-row::after, .patron-row:nth-child(even)::after { left: 17px; right: auto; }
+      .patron-row::after, .patron-row:nth-child(even)::after { left: 21px; right: auto; }
+      .patron-row:nth-child(even) .patron-content { flex-direction: row; }
       .editions-grid { grid-template-columns: 1fr; }
       .edition-card { min-height: 190px; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
@@ -367,6 +418,7 @@
           <a href="#dolacz">Jak dołączyć</a>
           <a href="#pickem">Pick’Em</a>
           <a href="#patroni">Patroni</a>
+          <a href="#medale">Medale</a>
           <a href="#edycje">Edycje</a>
           <a class="button small" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Discord ↗</a>
         </div>
@@ -378,7 +430,7 @@
         <div class="hero-copy">
           <div class="eyebrow">Sezon trzeci · społeczność TF2</div>
           <h1 id="hero-title">Twój pierwszy krok<span>w competitive TF2</span></h1>
-          <p class="hero-lead">Polish Highlander Tournament to turniej Highlandera w formacie 9 na 9 dla graczy, którzy chcą spróbować zorganizowanej rywalizacji, nauczyć się gry zespołowej i poznać competitive od środka.</p>
+          <p class="hero-lead">PHT to turniej Highlandera w formacie 9 na 9 dla graczy, którzy chcą spróbować zorganizowanej rywalizacji, nauczyć się gry zespołowej i poznać competitive od środka.</p>
           <div class="hero-actions">
             <a class="button" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Dołącz na Discorda <span aria-hidden="true">↗</span></a>
             <a class="button secondary" href="#pickem">Poznaj PHT Pick’Em</a>
@@ -386,8 +438,22 @@
           <p class="hero-note"><span class="status-dot" aria-hidden="true"></span><span id="recruitment-hero">Rekrutacja do PHT3 rusza 18 stycznia 2027</span></p>
         </div>
         <figure class="poster-shell">
-      <img src="assets/pht3-poster.jpg" alt="Plakat Polish Highlander Tournament — sezon 3">
-          <figcaption class="poster-caption">Polish Highlander Tournament · sezon trzeci</figcaption>
+          <button class="poster-open" id="poster-open" type="button" aria-label="Otwórz pełny plakat PHT3">
+            <img src="assets/pht3-poster.jpg" alt="Plakat Polish Highlander Tournament — sezon 3. Kliknij, aby zobaczyć pełną wersję.">
+          </button>
+          <a class="creator-signature" href="https://steamcommunity.com/id/Tagoz" target="_blank" rel="noopener noreferrer" aria-label="Tagoz — profil twórcy na Steam" title="Tagoz — profil twórcy na Steam">
+            <svg viewBox="0 0 220 80" role="img" aria-hidden="true">
+              <defs>
+                <linearGradient id="signature-gold" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff9e8"/><stop offset=".2" stop-color="#fff0b2"/><stop offset=".48" stop-color="#ffd04f"/><stop offset=".76" stop-color="#f59b22"/><stop offset="1" stop-color="#c65d0b"/>
+                </linearGradient>
+              </defs>
+              <path class="signature-swoosh" d="M 86 72 Q 145 78 198 54"/><path class="signature-swoosh-highlight" d="M 86 72 Q 145 78 198 54"/>
+              <text class="signature-outline" x="110" y="56">By Tagoz</text>
+              <text class="signature-bevel" x="110" y="56">By Tagoz</text>
+            </svg>
+          </a>
+          <figcaption class="poster-caption">Kliknij plakat, aby zobaczyć pełną wersję · autor: Tagoz</figcaption>
         </figure>
       </section>
 
@@ -396,21 +462,33 @@
         <div class="stat"><strong>2500 PLN</strong><span>Pula nagród turnieju</span></div>
         <div class="stat stat-medals">
           <strong>Pamiątkowy medal</strong><span>Dla każdego uczestnika</span>
-          <div class="medal-thumbs" aria-label="Podgląd pamiątkowych medali">
-            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-01.webp" aria-label="Powiększ medal PHT 1"><img src="assets/medals/medal-01.webp" alt="Medal PHT 1"></button>
-            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-02.webp" aria-label="Powiększ medal PHT 2"><img src="assets/medals/medal-02.webp" alt="Medal PHT 2"></button>
-            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-03.webp" aria-label="Powiększ medal PHT 3"><img src="assets/medals/medal-03.webp" alt="Medal PHT 3"></button>
-            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-04.webp" aria-label="Powiększ medal PHT 4"><img src="assets/medals/medal-04.webp" alt="Medal PHT 4"></button>
-            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-05.webp" aria-label="Powiększ medal PHT 5"><img src="assets/medals/medal-05.webp" alt="Medal PHT 5"></button>
-            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-06.webp" aria-label="Powiększ medal PHT 6"><img src="assets/medals/medal-06.webp" alt="Medal PHT 6"></button>
-            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-07.webp" aria-label="Powiększ medal PHT 7"><img src="assets/medals/medal-07.webp" alt="Medal PHT 7"></button>
-            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-08.webp" aria-label="Powiększ medal PHT 8"><img src="assets/medals/medal-08.webp" alt="Medal PHT 8"></button>
-            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-09.webp" aria-label="Powiększ medal PHT 9"><img src="assets/medals/medal-09.webp" alt="Medal PHT 9"></button>
-            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-10.webp" aria-label="Powiększ medal PHT 10"><img src="assets/medals/medal-10.webp" alt="Medal PHT 10"></button>
-          </div>
+          <a class="medal-gallery-open" href="#medale">Zobacz je tutaj!</a>
         </div>
         <div class="stat"><strong>2019 → 2027</strong><span>Od pierwszej edycji do dziś</span></div>
       </div>
+
+      <section class="section medals-section" id="medale">
+        <div class="section-inner">
+          <div class="section-head center">
+            <div class="eyebrow">Pamiątki PHT3</div>
+            <h2>Medale uczestników</h2>
+            <p class="section-intro">Każdy medal upamiętnia udział w trzeciej edycji. Wybierz drużynę, aby zobaczyć warianty z jej wstęgami.</p>
+          </div>
+          <div class="medal-team-switch" role="group" aria-label="Wybierz drużynę medali">
+            <button class="medal-team-button" type="button" data-team="blu" aria-pressed="true"><img src="assets/team-blu.png" alt=""><span>BLU</span></button>
+            <button class="medal-team-button" type="button" data-team="red" aria-pressed="false"><img src="assets/team-red.png" alt=""><span>RED</span></button>
+          </div>
+          <p class="medal-team-label" id="medal-team-label">Warianty drużyny BLU · niebieskie wstęgi</p>
+          <div class="medal-gallery" id="medal-gallery" aria-live="polite"></div>
+          <div class="medals-faq">
+            <h3>Często zadawane pytania dotyczące medali</h3>
+            <details class="panel"><summary>Kto otrzyma medal?</summary><p>Medal pamiątkowy jest przewidziany dla każdego uczestnika PHT3. Szczegóły odbioru organizatorzy podadzą przed turniejem.</p></details>
+            <details class="panel"><summary>Czym różnią się warianty BLU i RED?</summary><p>To warianty tego samego zestawu medali z wstęgami w kolorach drużyny BLU albo RED. Wybierz drużynę powyżej, aby je przejrzeć.</p></details>
+            <details class="panel"><summary>Co oznaczają poszczególne medale?</summary><p>Złoty, srebrny i brązowy oznaczają odpowiednio 1., 2. i 3. miejsce. Szary jest za uczestnictwo, a fioletowy za pomoc organizatorom.</p></details>
+            <details class="panel"><summary>Czy projekt medali lub zasady mogą się zmienić?</summary><p>To aktualny podgląd koncepcji. Organizatorzy mogą jeszcze uzupełnić lub skorygować szczegóły przed rozpoczęciem edycji.</p></details>
+          </div>
+        </div>
+      </section>
 
       <section class="section" id="turniej">
         <div class="section-inner">
@@ -428,7 +506,7 @@
             <article class="panel about-card">
               <h3>Turniej dla nowych graczy</h3>
               <p>PHT tworzy polska społeczność TF2. Chcemy pokazać, że competitive może być przyjaznym miejscem na początek: można tu poznać podstawy gry turniejowej, znaleźć drużynę i zdobyć pierwsze doświadczenie.</p>
-              <p class="tiny-note">Pierwsza edycja PHT odbyła się w 2019 roku. Teraz wracamy z trzecią odsłoną turnieju.</p>
+              <p class="tiny-note">Głównym pomysłodawcą PHT jest <a href="https://steamcommunity.com/id/firein/" target="_blank" rel="noopener noreferrer">firein</a>, a on i <a href="https://steamcommunity.com/id/roquet/" target="_blank" rel="noopener noreferrer">Roquet</a> odpowiadają za organizację turnieju od 2019 roku. <button class="staff-open-link" id="staff-open" type="button">Pełny staff tutaj</button></p>
             </article>
             <a class="panel about-card role-card role-patrons" href="#patroni">
               <h3>Patroni medialni</h3>
@@ -605,7 +683,7 @@
           <div class="section-head center">
             <div class="eyebrow">Tworzymy to razem</div>
             <h2>Patroni medialni</h2>
-            <p class="section-intro">Dziękujemy twórcom, którzy pomagają opowiadać o trzeciej edycji PHT. Klikalne profile i avatary podmienimy, gdy będą gotowe linki i pliki.</p>
+            <p class="section-intro">Twórcy polskich treści związanych z tematyką Team Fortress 2 na YouTube. Z ich pomocą jesteśmy w stanie dotrzeć do graczy spełniających wymagania turnieju.</p>
           </div>
           <div class="patrons-list" id="patrons-list" aria-label="Patroni medialni trzeciej edycji"></div>
         </div>
@@ -619,18 +697,18 @@
             <p class="section-intro">Doświadczeni gracze, którzy pomogą każdej drużynie przygotować się do turnieju. Więcej informacji o tym, jak będzie wyglądać współpraca, dodamy później.</p>
           </div>
           <div class="mentor-grid" aria-label="Lista mentorów PHT3">
-            <div class="mentor-card"><span class="mentor-avatar">DS</span><strong>dsaf .xio</strong></div>
-            <div class="mentor-card"><span class="mentor-avatar">EL</span><strong>Elysioner</strong></div>
-            <div class="mentor-card"><span class="mentor-avatar">KE</span><strong>keicam</strong></div>
-            <div class="mentor-card"><span class="mentor-avatar">LI</span><strong>lit</strong></div>
-            <div class="mentor-card"><span class="mentor-avatar">NA</span><strong>Nady</strong></div>
-            <div class="mentor-card"><span class="mentor-avatar">NO</span><strong>Norbiii</strong></div>
-            <div class="mentor-card"><span class="mentor-avatar">PI</span><strong>piquu &gt;.&lt;</strong></div>
-            <div class="mentor-card"><span class="mentor-avatar">SS</span><strong>sslony</strong></div>
-            <div class="mentor-card"><span class="mentor-avatar">ST</span><strong>stan</strong></div>
-            <div class="mentor-card"><span class="mentor-avatar">ST</span><strong>STiNGHAN</strong></div>
-            <div class="mentor-card"><span class="mentor-avatar">SU</span><strong>Sunflower</strong></div>
-            <div class="mentor-card"><span class="mentor-avatar">UN</span><strong>Un4given</strong></div>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/134022/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: dsaf .xio"><span class="mentor-person"><span class="mentor-avatar">DS<img src="assets/mentor-avatars/xio.jpg" alt="" loading="lazy"></span><strong>dsaf .xio</strong></span></a>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/134141/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: Elysioner"><span class="mentor-person"><span class="mentor-avatar">EL<img src="assets/mentor-avatars/elysioner.jpg" alt="" loading="lazy"></span><strong>Elysioner</strong></span></a>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/135058/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: keicam"><span class="mentor-person"><span class="mentor-avatar">KE<img src="assets/mentor-avatars/keicam.jpg" alt="" loading="lazy"></span><strong>keicam</strong></span></a>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/123954/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: lit"><span class="mentor-person"><span class="mentor-avatar">LI<img src="assets/mentor-avatars/lit.jpg" alt="" loading="lazy"></span><strong>lit</strong></span></a>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/141988/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: Nady"><span class="mentor-person"><span class="mentor-avatar">NA<img src="assets/mentor-avatars/nady.jpg" alt="" loading="lazy"></span><strong>Nady</strong></span></a>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/90371/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: Norbiii"><span class="mentor-person"><span class="mentor-avatar">NO<img src="assets/mentor-avatars/norbiii.jpg" alt="" loading="lazy"></span><strong>Norbiii</strong></span></a>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/134119/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: piquu"><span class="mentor-person"><span class="mentor-avatar">PI<img src="assets/mentor-avatars/piquu.jpg" alt="" loading="lazy"></span><strong>piquu &gt;.&lt;</strong></span></a>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/146554/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: sslony"><span class="mentor-person"><span class="mentor-avatar">SS<img src="assets/mentor-avatars/sslony.jpg" alt="" loading="lazy"></span><strong>sslony</strong></span></a>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/113520/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: stan"><span class="mentor-person"><span class="mentor-avatar">ST<img src="assets/mentor-avatars/stan.jpg" alt="" loading="lazy"></span><strong>stan</strong></span></a>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/66466/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: STiNGHAN"><span class="mentor-person"><span class="mentor-avatar">ST<img src="assets/mentor-avatars/stinghan.jpg" alt="" loading="lazy"></span><strong>STiNGHAN</strong></span></a>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/134612/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: Sunflower"><span class="mentor-person"><span class="mentor-avatar">SU<img src="assets/mentor-avatars/sunflower.jpg" alt="" loading="lazy"></span><strong>Sunflower</strong></span></a>
+            <a class="mentor-card" href="https://etf2l.org/forum/user/133251/" target="_blank" rel="noopener noreferrer" aria-label="Profil ETF2L: Un4given"><span class="mentor-person"><span class="mentor-avatar">UN<img src="assets/mentor-avatars/un4given.jpg" alt="" loading="lazy"></span><strong>Un4given</strong></span></a>
           </div>
         </div>
       </section>
@@ -669,9 +747,22 @@
     </footer>
   </div>
   <noscript><p class="noscript">Włącz JavaScript, aby zobaczyć listę patronów.</p></noscript>
-  <dialog class="medal-dialog" id="medal-dialog" aria-labelledby="medal-dialog-title">
-    <div class="medal-dialog-top"><strong id="medal-dialog-title">Podgląd medalu</strong><button class="medal-dialog-close" type="button" aria-label="Zamknij podgląd">Zamknij ✕</button></div>
+  <dialog class="medal-dialog medal-zoom-dialog" id="medal-zoom-dialog" aria-labelledby="medal-zoom-title">
+    <div class="medal-dialog-top"><strong id="medal-zoom-title">Medal PHT3</strong><button class="medal-dialog-close" type="button" aria-label="Zamknij medal">Zamknij ✕</button></div>
     <img id="medal-dialog-image" src="" alt="Powiększony medal PHT">
+  </dialog>
+  <dialog class="medal-dialog poster-dialog" id="poster-dialog" aria-labelledby="poster-dialog-title">
+    <div class="medal-dialog-top"><strong id="poster-dialog-title">Plakat promocyjny PHT3</strong><button class="medal-dialog-close poster-dialog-close" type="button" aria-label="Zamknij plakat">Zamknij ✕</button></div>
+    <img id="poster-dialog-image" src="" alt="Pełny plakat Polish Highlander Tournament — sezon 3">
+  </dialog>
+  <dialog class="medal-dialog staff-dialog" id="staff-dialog" aria-labelledby="staff-dialog-title">
+    <div class="medal-dialog-top"><strong id="staff-dialog-title">Ekipa PHT</strong><button class="medal-dialog-close staff-dialog-close" type="button" aria-label="Zamknij listę staffu">Zamknij ✕</button></div>
+    <div class="staff-dialog-body">
+      <section class="staff-group staff-lead"><h3>Organizator</h3><ul><li><a href="https://steamcommunity.com/id/firein/" target="_blank" rel="noopener noreferrer">firein ↗</a></li></ul></section>
+      <section class="staff-group staff-lead"><h3>Główny Administrator</h3><ul><li><a href="https://steamcommunity.com/id/roquet/" target="_blank" rel="noopener noreferrer">Roquet ↗</a></li></ul></section>
+      <section class="staff-group staff-admin"><h3>Administracja</h3><ul><li><a href="https://steamcommunity.com/id/Lysypoileirysy/" target="_blank" rel="noopener noreferrer">Masuj ↗</a></li><li><a href="https://steamcommunity.com/id/Tagoz/" target="_blank" rel="noopener noreferrer">Tagoz ↗</a></li></ul></section>
+      <section class="staff-group staff-moderation"><h3>Moderacja</h3><ul><li><a href="https://steamcommunity.com/profiles/76561198052048289/" target="_blank" rel="noopener noreferrer">Leon ↗</a></li><li><a href="https://steamcommunity.com/id/ogulemklawy/" target="_blank" rel="noopener noreferrer">Lith ↗</a></li><li><a href="https://steamcommunity.com/profiles/76561198056038625/" target="_blank" rel="noopener noreferrer">Mortar13 ↗</a></li><li>Paweł223</li><li><a href="https://steamcommunity.com/id/wannaadiee/" target="_blank" rel="noopener noreferrer">Pysio ↗</a></li></ul></section>
+    </div>
   </dialog>
   <script>
     // Prosta konfiguracja do szybkiej zmiany statusu zapisów i uzupełnienia profili patronów.
@@ -680,31 +771,35 @@
       recruitmentDate: "18 stycznia 2027",
       recruitmentUrl: "https://discord.gg/pht",
       patrons: [
-        { name: "Kimo", url: "", avatar: "" },
-        { name: "ÄUTiBM", url: "", avatar: "" },
-        { name: "Ben CHart", url: "", avatar: "" },
-        { name: "Bochen", url: "", avatar: "" },
-        { name: "Fluff3w", url: "", avatar: "" },
-        { name: "GAWOR", url: "", avatar: "" },
-        { name: "Gibus", url: "", avatar: "" },
-        { name: "Kelesch", url: "", avatar: "" },
-        { name: "Lumikow", url: "", avatar: "" },
-        { name: "M_J_C", url: "", avatar: "" },
-        { name: "Marcin Buczyński", url: "", avatar: "" },
-        { name: "Pan Niespodziewany", url: "", avatar: "" },
-        { name: "Phoney", url: "", avatar: "" },
-        { name: "Puchar", url: "", avatar: "" },
-        { name: "Raisin", url: "", avatar: "" },
-        { name: "rakuna.", url: "", avatar: "" },
-        { name: "Rexis", url: "", avatar: "" },
-        { name: "Suchy", url: "", avatar: "" },
-        { name: "SzejkTiVi", url: "", avatar: "" },
-        { name: "Tirkum", url: "", avatar: "" },
-        { name: "Tribute", url: "", avatar: "" },
-        { name: "Tymo", url: "", avatar: "" },
-        { name: "Walverin", url: "", avatar: "" },
-        { name: "zyzziu", url: "", avatar: "" }
-      ]
+        { name: "Kimo", channel: "@mckimo2003", avatarKey: "mckimo2003" },
+        { name: "ÄUTiBM", channel: "@autissm", avatarKey: "autissm" },
+        { name: "Ben CHart", channel: "@ben_chart", avatarKey: "ben_chart" },
+        { name: "Bochen", channel: "@b0ochenn", avatarKey: "b0ochenn" },
+        { name: "Fluff3w", channel: "@fluff3w", avatarKey: "fluff3w" },
+        { name: "GAWOR", channel: "@gaworpl", avatarKey: "gaworpl" },
+        { name: "Gibus", channel: "@gibuskeen8524", avatarKey: "gibuskeen8524" },
+        { name: "Kelesch", channel: "/user/thekelesch", avatarKey: "thekelesch" },
+        { name: "Lumikow", channel: "@panlumikow", avatarKey: "panlumikow" },
+        { name: "M_J_C", channel: "@mjcyt", avatarKey: "mjcyt" },
+        { name: "Marcin Buczyński", channel: "@marcinbuczynsky", avatarKey: "marcinbuczynsky" },
+        { name: "Pan Niespodziewany", channel: "@pan_niespodziewany", avatarKey: "pan_niespodziewany" },
+        { name: "Phoney", channel: "@mrphoney", avatarKey: "mrphoney" },
+        { name: "Puchar", channel: "@puchar", avatarKey: "puchar" },
+        { name: "Raisin", channel: "@raisin98", avatarKey: "raisin98" },
+        { name: "rakuna.", channel: "@rakunka", avatarKey: "rakunka" },
+        { name: "Rexis", channel: "@rexiss", avatarKey: "rexiss" },
+        { name: "Suchy", channel: "@suchytf2", avatarKey: "suchytf2" },
+        { name: "SzejkTiVi", channel: "/user/szejktivi", avatarKey: "szejktivi" },
+        { name: "Tirkum", channel: "@tirkum", avatarKey: "tirkum" },
+        { name: "Tribute", channel: "@tobaj7410", avatarKey: "tobaj7410" },
+        { name: "Tymo", channel: "@postrzelonytf", avatarKey: "postrzelonytf" },
+        { name: "Walverin", channel: "/channel/UC8rJzBHhZS8uoaO19pH9Oxw", avatarKey: "UC8rJzBHhZS8uoaO19pH9Oxw" },
+        { name: "zyzziu", channel: "@zyzziutf2", avatarKey: "zyzziutf2" }
+      ].map(patron => ({
+        ...patron,
+        url: `https://www.youtube.com/${patron.channel.replace(/^\//, "")}`,
+        avatar: `https://unavatar.io/youtube/${encodeURIComponent(patron.avatarKey)}`
+      }))
     };
 
     const heroStatus = document.getElementById("recruitment-hero");
@@ -725,33 +820,30 @@
 
     const patronList = document.getElementById("patrons-list");
     PHT_CONFIG.patrons.forEach((patron, index) => {
-      const card = document.createElement(patron.url ? "a" : "div");
+      const card = document.createElement("a");
       card.className = "patron-card";
-      if (patron.url) {
-        card.href = patron.url;
-        card.target = "_blank";
-        card.rel = "noopener noreferrer";
-        card.setAttribute("aria-label", `Kanał patrona ${patron.name}`);
-      } else {
-        card.setAttribute("aria-label", `${patron.name} — link do kanału zostanie dodany`);
-      }
+      card.href = patron.url;
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+      card.setAttribute("aria-label", `Kanał YouTube patrona ${patron.name}`);
       const avatar = document.createElement("span");
       avatar.className = "patron-avatar";
       if (patron.avatar) {
         const image = document.createElement("img");
         image.src = patron.avatar;
-        image.alt = "";
+        image.alt = patron.name;
+        image.referrerPolicy = "no-referrer";
+        image.loading = "lazy";
         avatar.appendChild(image);
       } else {
         avatar.textContent = patron.name.trim().slice(0, 2).toUpperCase();
       }
-      const label = document.createElement("span");
       const name = document.createElement("strong");
       name.textContent = patron.name;
-      const note = document.createElement("small");
-      note.textContent = patron.url ? "Otwórz kanał ↗" : "Patron medialny · link wkrótce";
-      label.append(name, note);
-      card.append(avatar, label);
+      const content = document.createElement("span");
+      content.className = "patron-content";
+      content.append(avatar, name);
+      card.appendChild(content);
       const row = document.createElement("div");
       row.className = "patron-row";
       row.style.setProperty("--patron-index", index);
@@ -759,18 +851,60 @@
       patronList.appendChild(row);
     });
 
-    const medalDialog = document.getElementById("medal-dialog");
+    const medalZoomDialog = document.getElementById("medal-zoom-dialog");
     const medalDialogImage = document.getElementById("medal-dialog-image");
-    document.querySelectorAll(".medal-thumb").forEach((button, index) => {
-      button.addEventListener("click", () => {
-        medalDialogImage.src = button.dataset.medalSrc;
-        medalDialogImage.alt = `Powiększony medal PHT ${index + 1}`;
-        medalDialog.showModal();
-      });
+    const medalSets = {
+      blu: ["medal-01.png", "medal-07.png", "medal-04.png", "medal-02.png", "medal-09.png"],
+      red: ["medal-08.png", "medal-10.png", "medal-06.png", "medal-05.png", "medal-03.png"]
+    };
+    const medalCaptions = ["Za zajęcie 1. miejsca!", "Za zajęcie 2. miejsca!", "Za zajęcie 3. miejsca!", "Za uczestnictwo!", "Za pomoc dla organizatorów!"];
+    const medalGallery = document.getElementById("medal-gallery");
+    const medalTeamLabel = document.getElementById("medal-team-label");
+    function renderMedalTeam(team) {
+      const teamName = team.toUpperCase();
+      document.querySelectorAll(".medal-team-button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.team === team)));
+      medalTeamLabel.textContent = team === "blu" ? "Drużyna BLU · niebieskie wstęgi" : "Drużyna RED · czerwono-białe wstęgi";
+      medalGallery.replaceChildren(...medalSets[team].map((file, index) => {
+        const src = `assets/medals-cutout/${file}`;
+        const button = document.createElement("button");
+        button.className = "medal-gallery-item";
+        button.type = "button";
+        button.setAttribute("aria-label", `Powiększ medal ${teamName}: ${medalCaptions[index]}`);
+        const image = document.createElement("img");
+        image.src = src;
+        image.alt = `Medal PHT3 drużyny ${teamName}, wariant ${index + 1}`;
+        const caption = document.createElement("span");
+        caption.textContent = medalCaptions[index];
+        button.append(image, caption);
+        button.addEventListener("click", () => {
+          medalDialogImage.src = src;
+          medalDialogImage.alt = image.alt;
+          document.getElementById("medal-zoom-title").textContent = `Medal ${teamName} · ${medalCaptions[index]}`;
+          medalZoomDialog.showModal();
+        });
+        return button;
+      }));
+    }
+    renderMedalTeam("blu");
+    document.querySelectorAll(".medal-team-button").forEach(button => button.addEventListener("click", () => renderMedalTeam(button.dataset.team)));
+    medalZoomDialog.querySelector(".medal-dialog-close").addEventListener("click", () => medalZoomDialog.close());
+    medalZoomDialog.addEventListener("click", event => { if (event.target === medalZoomDialog) medalZoomDialog.close(); });
+
+    const posterDialog = document.getElementById("poster-dialog");
+    document.getElementById("poster-open").addEventListener("click", () => {
+      document.getElementById("poster-dialog-image").src = "assets/pht3-poster-full.jpg";
+      posterDialog.showModal();
     });
-    medalDialog.querySelector(".medal-dialog-close").addEventListener("click", () => medalDialog.close());
-    medalDialog.addEventListener("click", event => {
-      if (event.target === medalDialog) medalDialog.close();
+    posterDialog.querySelector(".poster-dialog-close").addEventListener("click", () => posterDialog.close());
+    posterDialog.addEventListener("click", event => {
+      if (event.target === posterDialog) posterDialog.close();
+    });
+
+    const staffDialog = document.getElementById("staff-dialog");
+    document.getElementById("staff-open").addEventListener("click", () => staffDialog.showModal());
+    staffDialog.querySelector(".staff-dialog-close").addEventListener("click", () => staffDialog.close());
+    staffDialog.addEventListener("click", event => {
+      if (event.target === staffDialog) staffDialog.close();
     });
 
     const menuToggle = document.getElementById("menu-toggle");
