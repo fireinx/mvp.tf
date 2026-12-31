@@ -1,2095 +1,687 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="pl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MVP · logs.tf</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
-<script src="/vendor/react.min.js"></script>
-<script src="/vendor/react-dom.min.js"></script>
-<script src="/vendor/babel.min.js"></script>
-<style>
-  :root{color-scheme:dark;--accent:#f05a12;--accent-soft:#ff8a43;--panel:rgba(28,16,11,.94);--line:rgba(240,90,18,.5);--muted:#a88978;--text:#f4e8df}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#1b100b;color:#c7b2a5;font-family:'DM Mono','Courier New',monospace;min-height:100vh}
-  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(180deg,rgba(18,9,5,.12) 0%,rgba(18,9,5,.34) 48%,rgba(15,9,6,.62) 100%),url('/assets/yard-background.png') center top/cover fixed no-repeat,#1b100b}
-  input{background:rgba(20,12,9,.9);border:1px solid rgba(202,104,52,.45);border-radius:8px;padding:12px 15px;font-size:14px;font-family:inherit;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
-  input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(240,90,18,.12)}
-  .btn-go{background:var(--accent);color:#fff3e8;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:500;padding:10px 22px;cursor:pointer;transition:background .15s,transform .15s;flex-shrink:0}
-  .btn-go:hover:not(:disabled){background:#ff762b;transform:translateY(-1px)}
-  .btn-go:disabled{opacity:.4;cursor:not-allowed}
-  .vbtn{background:#26170f;border:1px solid #633116;border-radius:5px;color:#d9b8a2;font-family:inherit;font-size:12px;font-weight:500;padding:4px 11px;cursor:pointer;flex-shrink:0;transition:all .1s}
-  .vbtn:hover:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
-  .vbtn.voted{background:var(--accent);color:white;border-color:var(--accent)}
-  .vbtn:disabled{color:#503b2e;border-color:#38261c;cursor:not-allowed}
-  ::-webkit-scrollbar{width:6px}
-  ::-webkit-scrollbar-track{background:#160e0a}
-  ::-webkit-scrollbar-thumb{background:#603118;border-radius:3px}
-  .app-shell{max-width:1306px!important;margin:0 auto;padding:0 44px 56px!important}
-  .app-header{display:flex;align-items:center;justify-content:space-between;text-align:left!important;padding:28px 12px 24px 12px!important;border-bottom:0!important;min-height:180px}
-  .brand-lockup{display:flex;align-items:center;gap:18px}
-  .brand-mark{width:124px;height:124px;display:block;object-fit:contain}
-  .brand-name{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:86.4px;font-weight:800;font-style:italic;line-height:.84;letter-spacing:-.04em;color:var(--text);text-decoration:none}
-  .brand-name b{color:var(--accent);font-weight:800}
-  .header-actions{display:flex;align-items:center;gap:10px;position:relative}
-  .header-actions>.header-icon{position:static!important;transform:none!important;right:auto!important;top:auto!important;width:60px!important;height:60px!important;border-radius:13px!important;background:rgba(150,150,150,.14)!important;border:1px solid rgba(220,220,220,.22)!important;color:#fff!important;box-shadow:none!important}
-  .header-actions>.header-icon:hover{background:rgba(180,180,180,.2)!important;border-color:rgba(255,255,255,.38)!important;color:#fff!important;box-shadow:none!important}
-  .header-actions>.header-icon img{width:58px!important;height:58px!important;object-fit:cover;border-radius:10px}
-  .header-actions .header-icon{display:grid;place-items:center}
-  .header-actions .header-icon svg{width:27px;height:27px}
-  .header-actions>.version-switch{color:#fff!important;text-decoration:none}
-  .nav-menu{position:absolute;z-index:150;right:0;top:calc(100% + 10px);width:218px;padding:8px;background:rgba(26,15,10,.98);border:1px solid #713a1e;border-radius:10px;box-shadow:0 14px 32px #000b}
-  .nav-menu button{display:block;width:100%;padding:11px 12px;text-align:left;background:transparent;border:0;border-radius:6px;color:#e8c9b3;font:12px 'DM Mono','Courier New',monospace;cursor:pointer}
-  .nav-menu button:hover{background:#3a2013;color:#ff9a5c}
-  .nav-admin-drawer{position:absolute;z-index:149;top:calc(100% + 10px);right:0;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow-y:auto;overscroll-behavior:contain;background:rgba(20,11,7,.98);border:1px solid rgba(240,90,18,.46);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.025) inset;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px) scale(.985);transform-origin:top right;transition:opacity .18s ease,transform .22s ease,visibility 0s linear .22s}
-  .nav-admin-drawer.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition:opacity .18s ease,transform .22s ease,visibility 0s}
-  .nav-admin-drawer .admin-panel{margin:0!important;margin-bottom:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
-  .nav-admin-drawer .admin-panel>div:first-child{background:rgba(34,17,10,.94)!important;border-bottom-color:rgba(240,90,18,.5)!important}
-  .nav-admin-drawer .admin-panel>div:first-child span:first-child{color:#ffb18a!important;font-size:13px!important;letter-spacing:.12em!important}
-  .nav-admin-drawer .admin-panel>div:nth-child(2){border-color:rgba(240,90,18,.2)!important;background:rgba(255,255,255,.015)}
-  .admin-section{border-top:1px solid rgba(255,138,67,.16)}
-  .admin-section-toggle{display:flex;align-items:center;gap:9px;width:100%;padding:12px 0;border:0;background:transparent;color:#e0caba;font-family:inherit;text-align:left;cursor:pointer;user-select:none}
-  .admin-section-toggle:hover .admin-section-title{color:#fff0e4}
-  .admin-section-toggle:focus-visible{outline:2px solid rgba(255,138,67,.75);outline-offset:3px;border-radius:4px}
-  .admin-section-chevron{color:var(--accent-soft);font-size:10px;transition:color .15s ease}
-  .admin-section-toggle[aria-expanded="true"] .admin-section-chevron{color:#ffd2b5}
-  .admin-section-title{flex:1;color:#e0caba;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;transition:color .15s}
-  .admin-section-badge{padding:1px 8px;border:1px solid rgba(255,138,67,.24);border-radius:10px;background:rgba(240,90,18,.1);color:#ffd2b5;font-size:10px;line-height:16px}
-  .admin-section-content{padding-bottom:14px}
-  @media(prefers-reduced-motion:reduce){.admin-section-chevron,.nav-admin-drawer,.nav-admin-drawer.is-open{transition:none}}
-  .profile-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(9,5,3,.76);backdrop-filter:blur(3px)}
-  .profile-dialog{width:420px;max-width:100%;max-height:calc(100vh - 36px);overflow-y:auto;padding:24px;background:rgba(28,16,11,.98);border:1px solid rgba(240,90,18,.42);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.025) inset}
-  .profile-heading{margin-bottom:18px;padding-bottom:15px;border-bottom:1px solid rgba(240,90,18,.24)}
-  .profile-title{color:var(--text);font:700 26px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase}
-  .profile-subtitle{margin-top:7px;color:var(--muted);font-size:11px;line-height:1.45}
-  .profile-current{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:10px}
-  .profile-avatar{width:42px;height:42px;flex:none;border:1px solid rgba(255,138,67,.4);border-radius:50%;object-fit:cover}
-  .profile-current-info{flex:1;min-width:0}
-  .profile-name{overflow:hidden;color:var(--text);font-size:13px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
-  .profile-logs-link{display:inline-block;margin-top:4px;color:var(--accent-soft);font-size:11px;text-decoration:none}
-  .profile-logs-link:hover{color:#ffd2b5}
-  .profile-unlink{flex:none;padding:6px 9px;border:1px solid rgba(232,121,103,.35);border-radius:6px;background:rgba(232,121,103,.08);color:#e9978b;font:11px 'DM Mono','Courier New',monospace;cursor:pointer}
-  .profile-unlink:disabled{opacity:.55;cursor:default}
-  .profile-label{display:block;margin-bottom:8px;color:#d4b8a5;font-size:11px;font-weight:500}
-  .profile-input{min-height:44px;padding:11px 12px!important;font-size:13px!important}
-  .profile-hint{margin-top:8px;margin-bottom:12px;color:#ad9484;font-size:10px;line-height:1.5}
-  .profile-status{margin-bottom:12px;padding:9px 11px;border-radius:7px;background:rgba(0,0,0,.24);font-size:11px;line-height:1.45}
-  .profile-status.is-success{color:#9edbb2}
-  .profile-status.is-pending{color:var(--accent-soft)}
-  .profile-status.is-error{color:#ff9b88}
-  .profile-actions{display:flex;gap:10px}
-  .profile-save{flex:1;min-height:44px;padding:10px 18px;font-size:13px}
-  .profile-close{width:44px;min-height:44px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:rgba(255,255,255,.04);color:#cfb4a1;font-size:17px;cursor:pointer}
-  .profile-close:hover{border-color:rgba(255,138,67,.65);background:rgba(240,90,18,.1);color:#fff0e4}
-  .search-row{display:flex;gap:20px!important;padding:22px 0 0!important}
-  .search-row input{min-height:78px;padding-left:78px!important;background-color:rgba(28,16,11,.94)!important;border:1px solid #8a4826!important;border-radius:14px!important;box-shadow:0 10px 28px rgba(0,0,0,.3);font-size:24px!important}
-  .search-row{position:relative}
-  .search-row:before,.search-row:after{content:"";position:absolute;z-index:1;top:calc(50% + 11px);width:22px;height:13px;border:2px solid #d28c62;border-radius:8px;pointer-events:none}
-  .search-row:before{left:25px;transform:translateY(-50%) rotate(-45deg)}
-  .search-row:after{left:39px;transform:translateY(-50%) rotate(-45deg)}
-  .search-row .btn-go{min-width:126px;min-height:78px;padding:12px 28px;border-radius:14px;font-size:24px}
-  .home-dashboard{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
-  .recent-section,.map-current-card,.map-previous-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 28px rgba(0,0,0,.22);overflow:hidden}
-  .recent-section{grid-column:1/-1;padding:0 30px 12px!important;margin-top:22px}
-  .recent-title,.poll-title{display:flex;align-items:center;gap:12px;color:var(--text)!important;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:20px!important;font-weight:700;letter-spacing:.04em!important;text-transform:uppercase}
-  .recent-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(240,90,18,.24);margin-bottom:4px}
-  .recent-title{padding:17px 0!important;margin-bottom:0!important;font-size:34px!important}
-  .recent-title:before{content:"◷";color:var(--accent);font-family:Arial,sans-serif;font-size:46px}
-  .recent-row{min-height:53px;border-bottom:1px solid rgba(255,255,255,.08)!important;padding:8px 8px!important;transition:background .12s}
-  .recent-row:hover{background:rgba(240,90,18,.08)}
-  .recent-row>span:first-child{min-width:225px;font-size:22px!important;color:var(--text)!important}
-  .recent-row>span:nth-child(2){font-size:21px!important;color:#d2b7a5!important}
-  .recent-row>span:last-child{font-size:19px!important;color:#ad9484!important}
-  .recent-empty,.map-empty-state{padding:12px 0 16px;color:var(--muted);font-size:14px}
-  .recent-more{background:transparent;border:0;color:var(--accent-soft)!important;font:500 18px 'DM Mono','Courier New',monospace;cursor:pointer}
-  .recent-more:hover{color:#ffc18e!important}
-  .map-poll-layout{display:contents}
-  .map-current-card,.map-previous-card{padding:16px 22px 18px!important;margin:0!important;min-height:0}
-  .map-current-card{position:relative;z-index:2;overflow:visible}
-  .map-current-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
-  .map-current-heading .poll-title{flex:1;min-width:0;margin-bottom:0!important}
-  .map-current-controls{display:flex;align-items:center;gap:8px;flex:none}
-  .map-pool-control{position:relative;display:inline-block}
-  .map-pool-toggle{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid #713a1e;border-radius:6px;background:transparent;color:var(--accent-soft);font:500 16px 'DM Mono','Courier New',monospace;cursor:pointer}
-  .map-current-card .map-pool-toggle:hover,.map-current-card .map-swap-button:hover{border-color:var(--accent)!important;color:var(--accent)!important}
-  .map-pool-panel{position:absolute;right:0;top:calc(100% + 10px);z-index:100;width:360px;max-width:calc(100vw - 32px);max-height:65vh;overflow-y:auto;padding:16px;background:rgba(20,11,7,.98);border:1px solid rgba(240,90,18,.46);border-radius:12px;box-shadow:0 16px 38px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.025) inset}
-  .map-pool-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid rgba(240,90,18,.24)}
-  .map-pool-title{color:var(--text);font:700 17px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase}
-  .map-pool-subtitle{color:#a88978;font-size:10px}
-  .map-pool-category{margin-bottom:14px}
-  .map-pool-category:last-of-type{margin-bottom:8px}
-  .map-pool-category-heading{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:var(--accent-soft);font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
-  .map-pool-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;background:rgba(240,90,18,.12);border:1px solid rgba(240,90,18,.24);border-radius:10px;color:#ffd2b5;font-size:10px;letter-spacing:0}
-  .map-pool-list{display:flex;flex-direction:column;gap:3px}
-  .map-pool-row{display:flex;align-items:center;gap:9px;min-height:31px;padding:5px 8px;border:1px solid transparent;border-radius:6px;color:#e0caba;font-size:14px;line-height:1.35;transition:background .15s,border-color .15s}
-  .map-pool-row:hover{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.07)}
-  .map-pool-row.is-played .map-pool-map-name{color:#8f786b;text-decoration:line-through}
-  .map-pool-row.is-disabled{opacity:.56}
-  .map-pool-visibility{display:grid;place-items:center;width:18px;height:18px;flex:none;padding:0;border:1px solid rgba(255,255,255,.24);border-radius:5px;background:rgba(255,255,255,.035);color:#4b3326;font-size:12px;cursor:pointer}
-  .map-pool-visibility[aria-pressed="true"]{border-color:rgba(255,138,67,.62);background:rgba(240,90,18,.22);color:#ffd2b5}
-  .map-pool-visibility:hover{border-color:var(--accent);background:rgba(240,90,18,.18)}
-  .map-pool-map-name{min-width:0;overflow-wrap:anywhere}
-  .map-pool-played{flex:none;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.045);color:#8f786b;font-size:9px;text-decoration:none}
-  .map-pool-note{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);color:#a88978;font-size:10px;line-height:1.45}
-  .map-swap-button{padding:6px 10px;border:1px solid #713a1e;border-radius:6px;background:transparent;color:var(--accent-soft);font:500 12px 'DM Mono','Courier New',monospace;cursor:pointer}
-  .map-swap-button:disabled{opacity:.5;cursor:default}
-  .poll-title{min-height:48px;margin-bottom:8px!important;color:var(--text)!important;font-size:26px!important}
-  .poll-title:before{content:"";display:block;flex:none;width:32px;height:36px;background:radial-gradient(circle at 50% 32%,var(--panel) 0 5px,transparent 5.5px),var(--accent);clip-path:polygon(50% 100%,8% 46%,0 30%,0 18%,15% 5%,32% 0,68% 0,85% 5%,100% 18%,100% 30%,92% 46%)}
-  .map-current-card .poll-title:before{content:"?";display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--accent);border-radius:50%;background:transparent;clip-path:none;color:var(--accent);font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:25px;font-weight:700;line-height:1}
-  .map-previous-card .poll-title:before{width:32px;height:30px;clip-path:none;background:linear-gradient(var(--accent),var(--accent)) 0 19px/8px 11px no-repeat,linear-gradient(var(--accent),var(--accent)) 11px 7px/8px 23px no-repeat,linear-gradient(var(--accent),var(--accent)) 22px 0/8px 30px no-repeat}
-  .map-mode-tag{display:inline-flex;align-items:center;justify-content:center;min-width:62px;padding:7px 10px;background:#3a2013;border-radius:8px;color:#ffc18e!important;text-transform:uppercase}
-  .map-current-card .map-mode-tag,.map-previous-card .map-mode-tag{min-width:60px!important;padding:7px 10px;font-size:14px!important;text-transform:none}
-  .map-current-card .map-vote-row>span:nth-child(2),.map-previous-card .last-poll-row>span:nth-child(2){font-size:19px!important}
-  .map-current-card .map-vote-row>span:last-child{font-size:18px!important}
-  .map-vote-row{min-height:38px;transition:background .15s}
-  .map-vote-row:hover{background:rgba(240,90,18,.08)}
-  .last-poll-row{display:grid!important;grid-template-columns:62px minmax(0,1fr) auto;column-gap:10px!important;padding:6px 0!important}
-  .map-previous-card .last-poll-row>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .last-poll-track{grid-column:2/4;height:15px;margin:2px 0 4px;background:#3a261c;border-radius:9px;overflow:hidden}
-  .last-poll-fill{height:100%;background:linear-gradient(90deg,#d94b0b,#ff762b);border-radius:inherit}
-  .last-poll-row>span:last-of-type{font-size:20px!important;color:#f2dfd1!important;font-weight:700}
-  .map-current-card>div:not(.poll-title),.map-previous-card>div:not(.poll-title){border-color:rgba(255,255,255,.08)!important}
-  .map-current-card button{color:var(--accent-soft)!important;border-color:#713a1e!important}
-  .map-current-card .reroll-button{font-size:16px!important;padding:7px 12px!important;border-radius:8px!important;color:var(--accent)!important;border-color:var(--accent)!important}
-  .map-current-wide{grid-column:1/-1}
-  .main-content{padding:24px 0 0!important;grid-column:1/-1;display:flex;flex-direction:column}
-  .contest-tabs{display:flex;gap:0;flex-wrap:wrap;align-items:center;margin:20px 0 0;padding:16px 18px;background:rgba(24,14,9,.9);border:1px solid rgba(240,90,18,.38);border-radius:12px;overflow:hidden;order:0}
-  .footer-trophy{width:40px;height:40px;flex:none;margin-right:18px;color:var(--accent)}
-  .contest-tabs button{border-radius:0!important;padding:9px 18px!important;background:transparent!important;color:#c5aa97!important;border:0!important;border-right:1px solid #754025!important;font-size:19px!important}
-  .contest-tabs button:last-child{border-right:0!important}
-  .contest-tabs button.active{color:#ff7a31!important}
-  .leaderboard-panel,.main-content>p{order:1}
-  .leaderboard-panel{background:var(--panel);border:1px solid rgba(240,90,18,.32);border-radius:12px;padding:16px 18px}
-  .admin-panel{border:1px solid rgba(240,90,18,.38);border-radius:12px;overflow:hidden;background:var(--panel)}
-  .admin-panel>div:first-child{background:rgba(28,16,11,.95)!important;border-bottom-color:var(--accent)!important}
-  .admin-panel>div:nth-child(2){border-color:rgba(240,90,18,.22)!important}
-  .match-page{padding:0 8px!important}
-  .match-page .match-score{padding:22px 0 0}
-  .match-page .team-column{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
-  .match-page .team-divider{display:none!important}
-  .match-page .team-columns{gap:14px!important}
-  .match-page .match-share{margin:12px 0 4px}
-  .match-page .match-summary{display:flex;width:100%;max-width:667px;box-sizing:border-box;flex-direction:column;align-items:center;margin:12px auto 18px;padding:20px 24px;background:rgba(20,11,7,.9);border:1px solid rgba(240,90,18,.38);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.28)}
-  .match-page .match-score{gap:12px!important;margin:0!important;padding:0!important}
-  .match-page .match-score .team-label{font-size:15px!important;font-weight:700;letter-spacing:.1em}
-  .match-page .match-score .team-score{font-size:58px!important}
-  .match-page .match-score .score-divider{font-size:34px!important;color:#b29b89!important}
-  .match-page .match-map-name{margin:8px 0 0!important;padding:6px 12px;background:rgba(255,255,255,.06);border-radius:8px;color:#f2dfd1!important;font-size:16px!important}
-  .match-page .match-share{width:100%;flex-direction:row;flex-wrap:nowrap!important;gap:10px!important;margin:18px 0 0!important}
-  .match-page .match-share button{flex:none;background:rgba(240,90,18,.24)!important;border:1px solid rgba(255,138,67,.85)!important;border-radius:8px!important;color:#fff0e4!important;font-size:14px!important;font-weight:600;padding:9px 16px!important;box-shadow:0 4px 12px rgba(240,90,18,.16)}
-  .match-page .match-share span{display:inline-block;flex:1 1 auto;min-width:0;max-width:100%;box-sizing:border-box;padding:6px 12px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.14);border-radius:7px;color:#f0d7c6!important;font-size:13px!important;line-height:1.5;text-align:center}
-  .match-page .match-vote-status{margin:14px 0 0!important;padding:9px 14px;background:rgba(0,0,0,.28);border-radius:8px;color:#ddc8b9!important;font-size:14px!important;line-height:1.5}
-  .match-page .team-columns{align-items:flex-start!important;margin-top:18px}
-  .match-page .team-column{background:rgba(24,13,9,.94);border-color:rgba(240,90,18,.42);box-shadow:0 10px 24px rgba(0,0,0,.22)}
-  .match-page .team-heading{font-size:16px!important;letter-spacing:.12em!important;padding:4px 0 10px;border-bottom:1px solid rgba(255,255,255,.1)}
-  .match-page .match-player-row{display:grid!important;grid-template-columns:30% 40% minmax(24px,1fr) 40px;column-gap:0!important;align-items:center;padding:10px 4px!important;border-bottom-color:rgba(255,255,255,.09)!important}
-  .match-page .match-player-info{grid-column:2;min-width:0;text-align:center}
-  .match-page .match-player-name{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:19.5px!important;font-weight:700!important;line-height:1.15;letter-spacing:.01em;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
-  .match-page .match-player-stats{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;column-gap:6px;margin-top:5px!important;color:#c5ab99!important;font-size:15px!important;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere}
-  .match-page .match-class-stat{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle}
-  .match-page .match-class-stat:after,.match-page .match-stat-piece:not(:last-child):after{content:'·';margin-left:5px;color:#8f786b}
-  .match-page .match-stat-piece{display:inline-flex;align-items:center;white-space:nowrap}
-  .match-page .match-player-votes{display:block;grid-column:3;justify-self:center;width:24px;min-width:24px!important;margin:0!important;padding:2px 0;text-align:center!important;font-size:19.5px!important;color:#f2dfd1!important}
-  .match-page .match-player-vote{grid-column:4;justify-self:end;width:40px;min-width:40px!important;font-size:13px!important;padding:7px 11px!important}
-  .match-page .match-vote-count-rank-1{color:#dfc47f!important;text-shadow:0 0 8px rgba(223,196,127,.18)}
-  .match-page .match-vote-count-rank-2{color:#c8d0d5!important;text-shadow:0 0 8px rgba(200,208,213,.16)}
-  .match-page .match-vote-count-rank-3{color:#c58d6d!important;text-shadow:0 0 8px rgba(197,141,109,.16)}
-  .match-page .class-icon{display:block;width:20px;height:20px;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
-  .match-page .class-icon-blu{color:#54a5ff}
-  .match-page .class-icon-red{color:#ff6967}
-  .match-page .match-standings{width:100%;max-width:360px;margin-top:20px!important;margin-left:auto!important;margin-right:auto!important;padding:18px;background:var(--panel);border:1px solid rgba(240,90,18,.35);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.2)}
-  .match-page .match-standings-title{font-size:16px!important;font-weight:700;letter-spacing:.12em;color:#e8c9b3!important}
-  .match-page .match-standing-row{padding:10px 4px!important;border-bottom-color:rgba(255,255,255,.09)!important}
-  .match-page .match-standing-name{font-size:19.5px!important;text-align:center}
-  .match-page .match-standing-team{font-size:14px!important}
-  .match-page .match-standing-votes{font-size:20px!important}
-  .match-page .match-admin-panel{margin:24px auto!important;padding:20px!important;background:var(--panel);border:1px solid rgba(240,90,18,.4)!important;border-radius:14px!important;box-shadow:0 10px 24px rgba(0,0,0,.22);color:#e4cfc1}
-  .match-page .match-admin-title{margin-bottom:14px!important;padding-bottom:12px;border-bottom:1px solid rgba(240,90,18,.26);color:#ff9a70!important;font-size:14px!important;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-  .match-page .match-admin-controls,.match-page .match-admin-contests,.match-page .match-admin-exclude-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-  .match-page .match-admin-controls{padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.08)}
-  .match-page .match-admin-option{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:7px 10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#e0caba;font-size:12px;cursor:pointer}
-  .match-page .match-admin-option input[type=checkbox]{width:17px!important;height:17px!important;margin:0;padding:0!important;accent-color:var(--accent)}
-  .match-page .match-admin-option input[type=number]{width:72px!important;height:36px;min-height:36px;padding:5px 8px;background:#100a07;border:1px solid rgba(255,138,67,.4);border-radius:6px;color:#fff0e4;font-size:14px;font-family:inherit}
-  .match-page .match-admin-button{min-height:36px;padding:7px 11px;background:rgba(240,90,18,.1);border:1px solid rgba(255,138,67,.4);border-radius:7px;color:#ffd2b5;font:500 12px 'DM Mono','Courier New',monospace;cursor:pointer}
-  .match-page .match-admin-button:hover{background:rgba(240,90,18,.2);border-color:var(--accent)}
-  .match-page .match-admin-button.is-active{background:rgba(240,90,18,.2);border-color:var(--accent);color:#ffb18a}
-  .match-page .match-admin-contests{padding-top:12px}
-  .match-page .match-admin-section-label{color:#c3a894;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
-  .match-page .match-admin-feedback{color:#d3b9a7;font-size:12px}
-  .match-page .match-admin-exclude-row{margin-top:12px}
-  @media(min-width:681px){
-    #root{zoom:.75;width:100%}
-    .profile-dialog{width:840px;max-width:calc(100vw - 36px);max-height:calc(100vh - 36px);padding:48px;border-radius:32px}
-    .profile-heading{margin-bottom:36px;padding-bottom:30px}
-    .profile-title{font-size:52px}
-    .profile-subtitle{margin-top:14px;font-size:22px}
-    .profile-current{gap:24px;margin-bottom:36px;padding:24px;border-radius:20px}
-    .profile-avatar{width:84px;height:84px}
-    .profile-name{font-size:26px}
-    .profile-logs-link{margin-top:8px;font-size:22px}
-    .profile-unlink{padding:12px 18px;border-width:2px;border-radius:12px;font-size:22px}
-    .profile-label{margin-bottom:16px;font-size:22px}
-    .profile-input{min-height:88px;padding:22px 24px!important;font-size:26px!important}
-    .profile-hint{margin-top:16px;margin-bottom:24px;font-size:20px}
-    .profile-status{margin-bottom:24px;padding:18px 22px;border-radius:14px;font-size:22px}
-    .profile-actions{gap:20px}
-    .profile-save{min-height:88px;padding:20px 36px;font-size:26px}
-    .profile-close{width:88px;min-height:88px;border-radius:16px;font-size:34px}
-  }
-  @media(max-width:680px){
-    .app-shell{padding:0 14px 36px!important}
-    .app-header{min-height:110px;padding:18px 2px 14px!important}
-    .app-header>.preview-toggle{right:175px!important}
-    .brand-mark{width:54px;height:54px}
-    .brand-lockup{gap:8px}
-    .brand-name{font-size:37.6px}
-    .header-actions{gap:5px}
-    .header-actions>.header-icon{width:38px!important;height:38px!important;border-radius:9px!important}
-    .header-actions>.header-icon img{width:36px!important;height:36px!important}
-    .header-actions .header-icon svg{width:21px;height:21px}
-    .search-row input{min-height:54px;padding-left:62px!important;font-size:13px!important}
-    .search-row:before,.search-row:after{width:17px;height:10px}
-    .search-row:before{left:21px}
-    .search-row:after{left:31px}
-    .search-row .btn-go{min-width:0;min-height:54px;padding:10px 22px;border-radius:8px;font-size:14px}
-    .recent-section{padding:0 14px 9px!important}
-    .recent-title{font-size:20px!important}
-    .recent-title:before{font-size:30px}
-    .recent-more{font-size:11px}
-    .recent-row{min-height:43px}
-    .recent-row>span:first-child{min-width:90px;font-size:14px!important}
-    .recent-row>span:nth-child(2){font-size:12px!important}
-    .recent-row>span:last-child{font-size:11px!important}
-    .recent-empty,.map-empty-state{font-size:11px}
-    .home-dashboard{grid-template-columns:1fr}
-    .recent-section{grid-column:1}
-    .map-previous-card,.map-current-card{grid-column:1!important}
-    .map-current-card,.map-previous-card{padding:14px!important;min-height:0}
-    .poll-title{font-size:22px!important}
-    .poll-title:before{width:24px;height:28px}
-    .map-current-card .poll-title:before{width:24px;height:24px;font-size:18px}
-    .map-previous-card .poll-title:before{width:24px;height:24px;background:linear-gradient(var(--accent),var(--accent)) 0 15px/6px 9px no-repeat,linear-gradient(var(--accent),var(--accent)) 9px 5px/6px 19px no-repeat,linear-gradient(var(--accent),var(--accent)) 18px 0/6px 24px no-repeat}
-    .map-current-card .map-vote-row>span:nth-child(2),.map-previous-card .last-poll-row>span:nth-child(2){font-size:12px!important}
-    .map-current-card .map-mode-tag,.map-previous-card .map-mode-tag{min-width:62px!important;padding:7px 10px;font-size:10px!important}
-    .last-poll-row>span:last-of-type{font-size:16px!important}
-    .map-current-card .reroll-button{font-size:12px!important;padding:5px 9px!important}
-    .contest-tabs{padding:12px 9px}
-    .footer-trophy{width:23px;height:23px;margin-right:7px}
-    .contest-tabs button{padding:7px!important;font-size:10px!important}
-    .match-page .team-columns{gap:6px!important}
-    .match-page .team-column{padding:8px}
-    .match-page .match-summary{width:100%;padding:16px 10px}
-    .match-page .match-score{gap:8px!important}
-    .match-page .match-score .team-label{font-size:12px!important}
-    .match-page .match-score .team-score{font-size:42px!important}
-    .match-page .match-score .score-divider{font-size:26px!important}
-    .match-page .match-map-name{font-size:13px!important}
-    .match-page .match-share span{font-size:12px!important}
-    .match-page .match-vote-status{font-size:12px!important;padding:8px 10px}
-    .match-page .team-heading{font-size:13px!important}
-    .match-page .match-player-row{padding:9px 2px!important}
-    .match-page .match-player-name{font-size:19.5px!important}
-    .match-page .match-player-stats{font-size:15px!important}
-    .match-page .match-player-row{grid-template-columns:28% 42% minmax(22px,1fr) 28px}
-    .match-page .match-player-votes{width:22px;min-width:22px!important;font-size:16px!important}
-    .match-page .match-player-vote{width:28px;min-width:28px!important;font-size:11px!important;padding:6px 7px!important}
-    .match-page .class-icon{width:18px;height:18px}
-    .match-page .match-standings{padding:12px}
-    .match-page .match-standing-name{font-size:16px!important}
-    .match-page .match-standing-team{font-size:11px!important}
-    .match-page .match-standing-votes{font-size:16px!important}
-    .match-page .match-admin-panel{padding:14px!important}
-    .match-page .match-admin-controls,.match-page .match-admin-contests,.match-page .match-admin-exclude-row{gap:7px}
-    .match-page .match-admin-option{font-size:11px}
-    .profile-overlay{padding:14px}
-    .profile-dialog{padding:20px}
-  }
-  @media(max-width:380px){
-    .profile-dialog{padding:17px}
-    .profile-current{gap:9px;padding:10px}
-    .profile-avatar{width:36px;height:36px}
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17130f">
+  <meta name="description" content="Polish Highlander Tournament — turniej Team Fortress 2 dla graczy stawiających pierwsze kroki w competitive. Dołącz do społeczności i poznaj PHT Pick’Em.">
+  <title>PHT — Polish Highlander Tournament</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #17130f;
+      --ink-soft: #211a14;
+      --panel: rgba(25, 20, 16, .91);
+      --panel-light: rgba(40, 31, 23, .88);
+      --gold: #e4ad4b;
+      --gold-light: #f5d77f;
+      --cream: #f5e8c5;
+      --muted: #c2b49a;
+      --line: rgba(228, 173, 75, .48);
+      --red: #c74332;
+      --blue: #45a7c7;
+      --max: 1180px;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .35);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--cream);
+      background: var(--ink);
+      font-family: "Trebuchet MS", "Arial", sans-serif;
+      line-height: 1.58;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: url("assets/yard-background.png") center top / cover fixed no-repeat;
+      transform: scale(1.015);
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(17, 13, 10, .55), rgba(17, 13, 10, .78) 44%, rgba(17, 13, 10, .92));
+      pointer-events: none;
+    }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    .site-frame {
+      width: min(calc(100% - 24px), 1450px);
+      margin: 12px auto;
+      border: 1px solid var(--gold);
+      outline: 1px solid rgba(245, 215, 127, .35);
+      outline-offset: 4px;
+      background: rgba(18, 14, 11, .26);
+      box-shadow: var(--shadow);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: rgba(20, 16, 13, .92);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-wrap {
+      width: min(calc(100% - 40px), var(--max));
+      min-height: 78px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; flex: 0 0 auto; }
+    .brand img { width: 52px; height: 52px; object-fit: contain; }
+    .brand-copy { display: grid; line-height: 1.05; }
+    .brand-copy strong { color: var(--gold-light); font-size: 15px; letter-spacing: .13em; }
+    .brand-copy span { color: var(--muted); font-size: 10px; letter-spacing: .14em; margin-top: 5px; }
+    .nav-links { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 30px); }
+    .nav-links a:not(.button) {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .11em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color .18s ease;
+    }
+    .nav-links a:not(.button):hover, .nav-links a:not(.button):focus-visible { color: var(--gold-light); }
+    .menu-toggle {
+      display: none;
+      color: var(--cream);
+      border: 1px solid var(--line);
+      background: transparent;
+      padding: 8px 11px;
+      cursor: pointer;
+    }
+    .button {
+      min-height: 45px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 20px;
+      border: 1px solid var(--gold-light);
+      background: linear-gradient(180deg, #f3c35f, #d8922f);
+      color: #20170d;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-decoration: none;
+      text-transform: uppercase;
+      box-shadow: 0 7px 20px rgba(207, 135, 39, .2);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .button.secondary { background: rgba(22, 18, 14, .7); color: var(--gold-light); box-shadow: none; }
+    .button.small { min-height: 39px; padding: 8px 14px; font-size: 10px; }
+    .button:focus-visible, a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+    main { overflow: hidden; }
+    .hero {
+      min-height: min(810px, calc(100vh - 92px));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, .7fr);
+      align-items: center;
+      gap: clamp(24px, 5vw, 74px);
+      width: min(calc(100% - 64px), var(--max));
+      margin: 0 auto;
+      padding: 72px 0 54px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 32px; height: 1px; background: var(--gold); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: Impact, "Arial Narrow", "Trebuchet MS", sans-serif; font-weight: 700; }
+    h1 {
+      max-width: 760px;
+      margin: 19px 0 18px;
+      color: var(--gold-light);
+      font-size: clamp(46px, 7vw, 92px);
+      line-height: .96;
+      letter-spacing: .015em;
+      text-transform: uppercase;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, .45);
+    }
+    h1 span { color: var(--cream); display: block; font-size: .45em; line-height: 1.15; letter-spacing: .08em; margin-top: 15px; }
+    .hero-lead { max-width: 610px; margin-bottom: 27px; color: #f0e2c3; font-size: clamp(16px, 1.55vw, 20px); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-note { display: flex; align-items: center; gap: 11px; margin-top: 25px; color: var(--gold-light); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 5px rgba(228, 173, 75, .12); }
+    .poster-shell { position: relative; max-width: 430px; justify-self: end; padding: 12px; border: 1px solid var(--gold); background: rgba(15, 12, 10, .72); box-shadow: 18px 22px 0 rgba(10, 8, 7, .45), var(--shadow); transform: rotate(1deg); }
+    .poster-shell::before { content: "PHT · SEZON 03"; position: absolute; top: -13px; left: 21px; padding: 4px 11px; background: var(--gold); color: var(--ink); font-size: 9px; font-weight: 900; letter-spacing: .16em; }
+    .poster-shell img { display: block; width: 100%; height: auto; }
+    .poster-caption { margin: 10px 0 0; color: var(--muted); font-size: 10px; text-align: center; letter-spacing: .12em; text-transform: uppercase; }
+    .hero-stats { width: min(calc(100% - 64px), var(--max)); margin: 0 auto 42px; display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); background: rgba(20, 16, 13, .6); }
+    .stat { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 18px 12px; border-right: 1px solid var(--line); }
+    .stat:last-child { border-right: 0; }
+    .stat strong { color: var(--gold-light); font-family: Impact, "Arial Narrow", sans-serif; font-size: clamp(18px, 2vw, 23px); letter-spacing: .04em; white-space: nowrap; }
+    .stat:last-child strong { font-size: clamp(16px, 1.8vw, 22px); white-space: nowrap; }
+    .stat span { color: var(--muted); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+    .section { padding: clamp(66px, 9vw, 112px) 32px; }
+    .section-inner { width: min(100%, var(--max)); margin: 0 auto; }
+    .section-head { max-width: 720px; margin-bottom: 39px; }
+    .section-head.center { margin-inline: auto; text-align: center; }
+    .section-head.center .eyebrow { justify-content: center; }
+    h2 { margin: 12px 0 14px; color: var(--gold-light); font-size: clamp(35px, 5vw, 62px); line-height: .98; letter-spacing: .035em; text-transform: uppercase; }
+    .section-intro { max-width: 680px; color: #dfd1b4; font-size: 16px; }
+    .panel { border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .about-card { min-height: 250px; padding: clamp(24px, 4vw, 44px); }
+    .about-card h3 { margin: 0 0 14px; color: var(--gold-light); font-size: 25px; letter-spacing: .03em; text-transform: uppercase; }
+    .about-card p { margin-bottom: 0; color: #dfd1b4; }
+    .class-line { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 23px; }
+    .class-line span { padding: 5px 9px; border: 1px solid rgba(228, 173, 75, .26); color: var(--gold-light); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .recruitment-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .65fr); gap: 25px; align-items: stretch; }
+    .recruit-copy { padding: clamp(26px, 4vw, 46px); }
+    .recruit-copy h3 { margin: 0 0 12px; color: var(--gold-light); font-size: 28px; text-transform: uppercase; }
+    .recruit-copy p { color: #dfd1b4; }
+    .recruit-list { display: grid; gap: 13px; margin: 24px 0 28px; padding: 0; list-style: none; }
+    .recruit-list li { position: relative; padding-left: 25px; color: var(--cream); }
+    .recruit-list li::before { content: "✦"; position: absolute; left: 0; top: 1px; color: var(--gold); }
+    .recruit-status { display: flex; flex-direction: column; justify-content: space-between; padding: 30px; background: linear-gradient(145deg, rgba(228, 173, 75, .13), rgba(24, 19, 15, .95) 50%); }
+    .status-label { color: var(--muted); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+    .recruit-status strong { display: block; margin: 15px 0 8px; color: var(--gold-light); font-family: Impact, "Arial Narrow", sans-serif; font-size: clamp(34px, 4vw, 50px); line-height: .98; text-transform: uppercase; }
+    .recruit-status p { color: var(--muted); font-size: 13px; }
+    .tiny-note { margin: 17px 0 0; color: var(--muted); font-size: 11px; }
+    .trailer-wrap { display: grid; grid-template-columns: 1.4fr .8fr; gap: 25px; align-items: stretch; }
+    .trailer-placeholder { min-height: 335px; display: grid; place-items: center; text-align: center; padding: 32px; background: radial-gradient(ellipse at 50% 45%, rgba(228, 173, 75, .14), transparent 50%), rgba(14, 12, 10, .88); }
+    .play-mark { width: 72px; height: 72px; display: grid; place-items: center; margin: 0 auto 18px; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold-light); font-size: 25px; box-shadow: 0 0 0 10px rgba(228, 173, 75, .07); }
+    .trailer-placeholder h3 { margin-bottom: 5px; color: var(--cream); font-size: 22px; text-transform: uppercase; }
+    .trailer-placeholder p { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+    .trailer-copy { padding: 30px; display: flex; flex-direction: column; justify-content: center; }
+    .trailer-copy h3 { color: var(--gold-light); font-size: 24px; text-transform: uppercase; }
+    .trailer-copy p { color: #dfd1b4; }
+    .media-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+    .media-links span { border: 1px solid var(--line); padding: 7px 10px; color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+    .pickem-intro { display: grid; grid-template-columns: 1.2fr .8fr; gap: 20px; align-items: stretch; }
+    .pickem-main { padding: clamp(25px, 4vw, 43px); }
+    .pickem-main p { color: #dfd1b4; }
+    .pickem-owner { padding: 28px; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(145deg, rgba(199, 67, 50, .17), rgba(25, 20, 16, .96)); }
+    .pickem-owner span { color: var(--muted); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; }
+    .pickem-owner strong { margin-top: 7px; color: var(--gold-light); font-size: 25px; }
+    .pickem-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 16px; }
+    .pick-card { padding: 25px; }
+    .pick-card .number { display: inline-block; margin-bottom: 14px; color: var(--gold); font-family: Impact, "Arial Narrow", sans-serif; font-size: 30px; }
+    .pick-card h3 { margin: 0 0 8px; color: var(--gold-light); font-size: 20px; text-transform: uppercase; }
+    .pick-card p { margin-bottom: 0; color: #dfd1b4; font-size: 13px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 15px; }
+    details { padding: 20px 23px; }
+    summary { cursor: pointer; color: var(--gold-light); font-size: 13px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    details[open] summary { margin-bottom: 15px; }
+    details p, details li { color: #d7c8aa; font-size: 13px; }
+    details ul { padding-left: 19px; margin-bottom: 0; }
+    details li + li { margin-top: 7px; }
+    .pick-cta { margin-top: 16px; padding: 25px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: linear-gradient(110deg, rgba(199, 67, 50, .17), rgba(228, 173, 75, .1)); }
+    .pick-cta strong { display: block; color: var(--cream); font-size: 18px; }
+    .pick-cta span { color: var(--muted); font-size: 12px; }
+    .verify-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 22px; align-items: stretch; }
+    .verify-stamp { min-height: 225px; padding: 28px; display: grid; place-items: center; text-align: center; background: linear-gradient(145deg, rgba(69, 167, 199, .16), rgba(25, 20, 16, .95)); }
+    .verify-icon { width: 70px; height: 70px; display: grid; place-items: center; margin: 0 auto 14px; border: 1px solid rgba(69, 167, 199, .8); border-radius: 50%; color: #90d9ed; font-size: 25px; }
+    .verify-stamp strong { color: var(--cream); font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
+    .verify-copy { padding: clamp(25px, 4vw, 42px); }
+    .verify-copy h3 { margin-bottom: 9px; color: var(--gold-light); font-size: 25px; text-transform: uppercase; }
+    .verify-copy p { margin-bottom: 0; color: #dfd1b4; }
+    .verify-copy .tiny-note { margin-top: 17px; }
+    .patrons-list { position: relative; max-width: 850px; margin: 0 auto; }
+    .patrons-list::before { content: ""; position: absolute; top: 23px; bottom: 23px; left: 50%; width: 1px; background: linear-gradient(transparent, var(--line) 10%, var(--line) 90%, transparent); }
+    .patron-row { position: relative; width: 50%; min-height: 94px; display: flex; align-items: center; padding: 10px 42px 10px 0; }
+    .patron-row:nth-child(even) { margin-left: 50%; justify-content: flex-end; padding: 10px 0 10px 42px; }
+    .patron-card { width: min(100%, 340px); min-height: 68px; display: flex; align-items: center; gap: 14px; padding: 11px 16px; border: 1px solid var(--line); background: rgba(24, 19, 15, .91); text-decoration: none; transition: border-color .2s, transform .2s, background .2s; }
+    .patron-card:hover { border-color: var(--gold-light); transform: translateY(-2px); background: rgba(42, 32, 23, .95); }
+    .patron-row:nth-child(even) .patron-card { flex-direction: row-reverse; text-align: right; }
+    .patron-avatar { width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; border: 1px solid rgba(245, 215, 127, .65); border-radius: 50%; background: radial-gradient(circle at 30% 20%, #5e4d35, #211912 65%); color: var(--gold-light); font-family: Impact, "Arial Narrow", sans-serif; font-size: 15px; letter-spacing: .03em; }
+    .patron-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .patron-card strong { display: block; color: var(--cream); font-size: 15px; }
+    .patron-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .patron-row::after { content: ""; position: absolute; top: 50%; right: -4px; width: 8px; height: 8px; border: 1px solid var(--gold); border-radius: 50%; background: var(--ink); transform: translateY(-50%); }
+    .patron-row:nth-child(even)::after { right: auto; left: -4px; }
+    .editions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .edition-card { padding: 27px; min-height: 230px; display: flex; flex-direction: column; align-items: flex-start; }
+    .edition-card .edition-number { color: rgba(228, 173, 75, .52); font-family: Impact, "Arial Narrow", sans-serif; font-size: 54px; line-height: .9; }
+    .edition-card h3 { margin: 15px 0 8px; color: var(--gold-light); font-size: 20px; text-transform: uppercase; }
+    .edition-card p { margin-bottom: 18px; color: var(--muted); font-size: 13px; }
+    .edition-card a { margin-top: auto; color: var(--gold-light); font-size: 11px; letter-spacing: .09em; text-decoration-color: var(--line); text-transform: uppercase; }
+    .discord-band { padding: clamp(32px, 5vw, 56px); display: flex; align-items: center; justify-content: space-between; gap: 25px; border: 1px solid var(--gold); background: linear-gradient(110deg, rgba(33, 25, 18, .97), rgba(61, 38, 21, .94)); box-shadow: var(--shadow); }
+    .discord-band h2 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 42px); }
+    .discord-band p { margin: 0; color: var(--muted); }
+    footer { padding: 33px 32px; border-top: 1px solid var(--line); background: rgba(16, 13, 10, .88); }
+    .footer-inner { width: min(100%, var(--max)); margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .footer-brand { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; }
+    .footer-brand img { width: 35px; height: 35px; object-fit: contain; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 15px; }
+    .footer-links a { color: var(--muted); font-size: 10px; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
+    .footer-links a:hover { color: var(--gold-light); }
+    .noscript { width: min(calc(100% - 32px), var(--max)); margin: 10px auto; color: var(--gold-light); }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr .75fr; width: min(calc(100% - 42px), var(--max)); }
+      .nav-wrap { width: min(calc(100% - 28px), var(--max)); gap: 12px; }
+      .brand-copy span { display: none; }
+      .nav-links { gap: 13px; }
+      .nav-links a:not(.button) { font-size: 10px; }
+      .nav-links .button { min-height: 38px; padding: 8px 12px; font-size: 9px; }
+      .hero-stats { width: min(calc(100% - 42px), var(--max)); }
+      .trailer-wrap, .recruitment-grid { grid-template-columns: 1.1fr .9fr; }
+    }
+    @media (max-width: 700px) {
+      html { scroll-padding-top: 72px; }
+      .site-frame { width: calc(100% - 14px); margin: 7px auto; outline-offset: 3px; }
+      .nav-wrap { min-height: 68px; }
+      .brand img { width: 44px; height: 44px; }
+      .brand-copy strong { font-size: 12px; }
+      .menu-toggle { display: inline-flex; margin-left: auto; }
+      .nav-links { position: absolute; top: 68px; left: 0; right: 0; display: none; align-items: stretch; flex-direction: column; gap: 0; padding: 8px 20px 18px; border-bottom: 1px solid var(--line); background: rgba(20, 16, 13, .98); }
+      .nav-links.open { display: flex; }
+      .nav-links a:not(.button) { padding: 12px 4px; border-bottom: 1px solid rgba(228, 173, 75, .12); font-size: 11px; }
+      .nav-links .button { margin-top: 12px; }
+      .hero { min-height: auto; grid-template-columns: 1fr; gap: 38px; width: calc(100% - 38px); padding: 67px 0 38px; }
+      h1 { font-size: clamp(48px, 14vw, 72px); }
+      .hero-lead { font-size: 16px; }
+      .poster-shell { width: min(82%, 350px); justify-self: center; margin: 0 10px; }
+      .hero-stats { width: calc(100% - 38px); margin-bottom: 10px; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+      .stat { flex-direction: column; align-items: center; gap: 2px; padding: 14px 5px; text-align: center; }
+      .stat:nth-child(2) { border-right: 0; }
+      .stat:nth-child(3), .stat:nth-child(4) { border-top: 1px solid var(--line); }
+      .stat strong { font-size: 22px; }
+      .stat span { font-size: 8px; }
+      .section { padding: 66px 18px; }
+      .about-grid, .recruitment-grid, .trailer-wrap, .pickem-intro, .verify-grid { grid-template-columns: 1fr; }
+      .recruit-status { min-height: 240px; }
+      .trailer-placeholder { min-height: 250px; }
+      .pickem-grid, .detail-grid { grid-template-columns: 1fr; }
+      .pick-cta, .discord-band { align-items: flex-start; flex-direction: column; }
+      .patrons-list::before { left: 21px; }
+      .patron-row, .patron-row:nth-child(even) { width: 100%; min-height: 82px; margin-left: 0; justify-content: flex-start; padding: 8px 0 8px 42px; }
+      .patron-row:nth-child(even) .patron-card { flex-direction: row; text-align: left; }
+      .patron-row::after, .patron-row:nth-child(even)::after { left: 17px; right: auto; }
+      .editions-grid { grid-template-columns: 1fr; }
+      .edition-card { min-height: 190px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+      .footer-links { gap: 10px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<div id="root"></div>
-<script type="text/babel">
-const { useState, useCallback } = React;
-const MAX_VOTES = 3;
-// SESSION_ID persists across refreshes so the same browser can't vote twice
-function getSessionId() {
-  let sid = localStorage.getItem('sid');
-  if (!sid) { sid = Math.random().toString(36).slice(2, 18); localStorage.setItem('sid', sid); }
-  return sid;
-}
-const SESSION_ID = getSessionId();
-
-const CLASS_SHORT = {
-  scout:'Scout', soldier:'Solly', pyro:'Pyro', demoman:'Demo',
-  heavyweapons:'Heavy', engineer:'Engi', medic:'Medic', sniper:'Sniper', spy:'Spy'
-};
-const CLASS_ICON_KEY = {
-  Scout:'scout', Solly:'soldier', Medic:'medic', Pyro:'pyro', Heavy:'heavy',
-  Sniper:'sniper', Demo:'demoman', Engi:'engineer', Spy:'spy'
-};
-
-function parseLogId(s) {
-  const m = s.trim().match(/(\d{5,8})/);
-  return m ? m[1] : null;
-}
-
-// logs.tf API zwraca Steam3 [U:1:XXXXXXX] — konwertujemy do Steam64
-function toSteam64(id) {
-  if (/^\d{17}$/.test(id)) return id;
-  const m = String(id).match(/\[U:1:(\d+)\]/);
-  if (m) return (BigInt('76561197960265728') + BigInt(m[1])).toString();
-  return id;
-}
-
-function topClass(stats) {
-  if (!stats?.length) return '';
-  const t = stats.reduce((a,b) => a.total_time > b.total_time ? a : b);
-  return CLASS_SHORT[t.type] || t.type || '';
-}
-
-async function fetchLog(logId) {
-  // Proxy przez Vercel function — bez CORS problemów
-  const res = await fetch(`/api/log?id=${logId}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
-  if (!data.success) throw new Error('Log not found');
-  return data;
-}
-
-function storageGet(key) {
-  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch { return null; }
-}
-function storageSet(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-}
-function addRecentLog(id, info) {
-  const list = storageGet('recent') || [];
-  const filtered = list.filter(x => x.id !== id);
-  filtered.unshift({ id, map: info?.map || '', title: info?.title || '', ts: Date.now() });
-  storageSet('recent', filtered.slice(0, 5));
-}
-
-function timeAgo(ts) {
-  if (!ts) return '';
-  const min = Math.floor((Date.now() - ts) / 60000);
-  if (min < 1)  return 'just now';
-  if (min < 60) return `${min}m ago`;
-  const h = Math.floor(min / 60);
-  if (h < 24)   return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
-}
-
-// Toast — mały komunikat zamiast alert()
-function useToast() {
-  const [msg, setMsg] = useState('');
-  const show = (text, ms = 2000) => {
-    setMsg(text);
-    setTimeout(() => setMsg(''), ms);
-  };
-  const Toast = msg ? (
-    <div style={{position:'fixed', bottom:24, left:'50%', transform:'translateX(-50%)',
-      background:'#1a1a1a', border:'1px solid #2a2a2a', borderRadius:4,
-      color:'#e8e8e8', fontSize:12, padding:'8px 16px', pointerEvents:'none', zIndex:999}}>
-      {msg}
-    </div>
-  ) : null;
-  return { show, Toast };
-}
-
-function PlayerRow({ p, votes, myVotes, votesLeft, votingOpen, onVote, accent, isSelf, voteRank }) {
-  const voted = myVotes.includes(p.id);
-  const cnt = votes[p.id] || 0;
-  const can = votingOpen && votesLeft > 0 && !voted && !isSelf;
-  const classIcon = CLASS_ICON_KEY[p.cls];
-  const statValues = [`${p.k}/${p.d}`, ...(p.dpm ? [`${p.dpm}dpm`] : [])];
-  const voteRankClass = voteRank ? ` match-vote-count-rank-${voteRank}` : '';
-  return (
-    <div className="match-player-row" style={{
-      display:'grid', alignItems:'center',
-      padding:'7px 0 7px 8px',
-      borderBottom:'1px solid #1a1a1a',
-      borderLeft: voted ? `2px solid ${accent}` : '2px solid transparent'
-    }}>
-      <div className="match-player-info" style={{minWidth:0}}>
-        <a className="match-player-name" href={`https://logs.tf/profile/${toSteam64(p.id)}`} target="_blank" rel="noopener noreferrer"
-          style={{fontSize:13, fontWeight:500, color: isSelf ? '#666' : '#e8e8e8', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', display:'block', textDecoration:'none'}}
-          onMouseEnter={e=>e.target.style.textDecoration='underline'} onMouseLeave={e=>e.target.style.textDecoration='none'}
-        >{p.name}{isSelf && <span style={{fontSize:9, color:'#444', marginLeft:6, fontWeight:400}}>you</span>}</a>
-        <div className="match-player-stats" style={{fontSize:10, color:'#777', marginTop:2}}>
-          {p.cls && <span className="match-class-stat">
-            {classIcon && <ClassIcon icon={classIcon} team={p.team}/>}
-            <span>{p.cls}</span>
-          </span>}
-          {statValues.map((value, index) => <span className="match-stat-piece" key={index}>{value}</span>)}
-        </div>
-      </div>
-      <span className={`match-player-votes${voteRankClass}`} aria-label={`${cnt} votes`} style={{fontSize:13, fontWeight:500, color:'#e8e8e8', minWidth:16, textAlign:'right'}}>{cnt > 0 ? cnt : ''}</span>
-      <button className={`vbtn match-player-vote${voted ? ' voted' : ''}`} onClick={() => onVote(p.id, p.name)} disabled={!can}
-        title={isSelf ? 'cannot vote for yourself' : undefined}>
-        {voted ? '✓' : '+1'}
-      </button>
-    </div>
-  );
-}
-
-// Lucide icon paths; see assets/lucide-icons-LICENSE.txt.
-function ClassIcon({ icon, team }) {
-  let shape;
-  switch (icon) {
-    case 'scout':
-      shape = <><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4M4 13h4"/></>;
-      break;
-    case 'soldier':
-      shape = <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>;
-      break;
-    case 'medic':
-      shape = <path d="M4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4a1 1 0 0 1 1 1v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a1 1 0 0 1 1-1h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-4a1 1 0 0 1-1-1V4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4a1 1 0 0 1-1 1z"/>;
-      break;
-    case 'pyro':
-      shape = <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>;
-      break;
-    case 'heavy':
-      shape = <><path d="M12.035 17.012a3 3 0 0 0-3-3l-.311-.002a.72.72 0 0 1-.505-1.229l1.195-1.195A2 2 0 0 1 10.828 11H12a2 2 0 0 0 0-4H9.243a3 3 0 0 0-2.122.879l-2.707 2.707A4.83 4.83 0 0 0 3 14a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v2a2 2 0 1 0 4 0"/><path d="M13.888 9.662A2 2 0 0 0 17 8V5a2 2 0 1 0-4 0"/><path d="M9 5a2 2 0 1 0-4 0v5"/><path d="M9 7V4a2 2 0 1 1 4 0v3.268"/></>;
-      break;
-    case 'sniper':
-      shape = <><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></>;
-      break;
-    case 'demoman':
-      shape = <><circle cx="11" cy="13" r="9"/><path d="M14.35 4.65 16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95"/><path d="m22 2-1.5 1.5"/></>;
-      break;
-    case 'engineer':
-      shape = <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>;
-      break;
-    case 'spy':
-      shape = <><path d="m11 19-6-6"/><path d="m5 21-2-2"/><path d="m8 16-4 4"/><path d="M9.5 17.5 20.414 6.586A2 2 0 0 0 21 5.172V3h-2.172a2 2 0 0 0-1.414.586L6.5 14.5"/></>;
-      break;
-    default:
-      return null;
-  }
-  return <svg className={`class-icon class-icon-${team.toLowerCase()}`} viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {shape}
-  </svg>;
-}
-
-// Modal profilu — link profilu logs.tf → steam64
-function ProfileModal({ onClose, myProfile, onSave, onUnlink, steamName, steamAvatar }) {
-  const [url, setUrl]       = useState('');
-  const [status, setStatus] = useState('');
-  const [saving, setSaving] = useState(false);
-  const statusTone = status.startsWith('✓') ? 'is-success' : status.includes('…') ? 'is-pending' : 'is-error';
-
-  const parseSteamId = (input) => {
-    const m = input.trim().match(/\/profile\/(\d{17})/);
-    return m ? m[1] : null;
-  };
-
-  const save = async () => {
-    const steamId = parseSteamId(url);
-    if (!steamId) { setStatus('invalid URL — paste your logs.tf profile link'); return; }
-    setSaving(true); setStatus('saving…');
-    try {
-      const r = await fetch('/api/profile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: SESSION_ID, steamId }),
-      });
-      const j = await r.json();
-      if (j.ok) {
-        const profile = { steamId };
-        storageSet('profile', profile);
-        onSave(profile);
-        setStatus('✓ saved');
-        setTimeout(onClose, 700);
-      } else if (j.reason === 'already_claimed') {
-        setStatus('this profile is already linked to another session');
-      } else {
-        setStatus('error — try again');
-      }
-    } catch {
-      setStatus('network error');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const unlink = async () => {
-    if (!myProfile || saving) return;
-    setSaving(true); setStatus('unlinking…');
-    try {
-      const r = await fetch('/api/profile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'unlink', sessionId: SESSION_ID, steamId: myProfile.steamId }),
-      });
-      const j = await r.json();
-      if (!r.ok || !j.ok) {
-        setStatus('unlink failed — try again');
-        return;
-      }
-      onUnlink();
-      onClose();
-    } catch {
-      setStatus('network error');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <div className="profile-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-title">
-        <div className="profile-heading">
-          <div className="profile-title" id="profile-title">your profile</div>
-          <div className="profile-subtitle">manage your logs.tf profile link</div>
-        </div>
-
-        {myProfile && (
-          <div className="profile-current">
-            {steamAvatar && <img className="profile-avatar" src={steamAvatar} alt="" width="42" height="42"/>}
-            <div className="profile-current-info">
-                {steamName && <div className="profile-name">{steamName}</div>}
-                <a className="profile-logs-link" href={`https://logs.tf/profile/${myProfile.steamId}`} target="_blank" rel="noopener noreferrer">
-                  logs.tf ↗
-                </a>
-            </div>
-            <button className="profile-unlink" onClick={unlink} disabled={saving}>
-                {saving ? '…' : 'unlink'}
-            </button>
-          </div>
-        )}
-
-        <label className="profile-label" htmlFor="profile-url">
-          {myProfile ? 'change profile:' : 'paste your logs.tf profile URL:'}
-        </label>
-        <input
-          id="profile-url"
-          className="profile-input"
-          value={url}
-          onChange={e => { setUrl(e.target.value); setStatus(''); }}
-          placeholder="https://logs.tf/profile/76561198…"
-          onKeyDown={e => e.key === 'Enter' && !saving && save()}
-          autoFocus
-        />
-        <div className="profile-hint">
-          your Steam ID is extracted from the URL — we trust that it's you
-        </div>
-
-        {status && (
-          <div className={`profile-status ${statusTone}`} role="status" aria-live="polite">
-            {status}
-          </div>
-        )}
-
-        <div className="profile-actions">
-          <button className="btn-go profile-save" onClick={save} disabled={saving}>
-            {saving ? '···' : 'save'}
-          </button>
-          <button className="profile-close" onClick={onClose} aria-label="Close profile dialog">
-            ✕
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const _params = new URLSearchParams(window.location.search);
-// ?admin=SECRET — panel admina
-const ADMIN_SECRET = _params.get('admin') || '';
-// ?open — bypass limitu czasowego dla wszystkich (admin udostępnia link)
-const URL_OPEN = _params.has('open');
-// ?log=ID — bezpośredni link do lobby
-const URL_LOG = _params.get('log') || '';
-
-// Auth admina — URL secret LUB profil. Aktualizowane przez App po wykryciu profilu.
-let _adminAuth = ADMIN_SECRET ? { secret: ADMIN_SECRET } : {};
-function setAdminAuth(steamId) {
-  if (!ADMIN_SECRET) _adminAuth = { sessionId: SESSION_ID, adminSteamId: steamId };
-}
-
-async function adminFetch(action, extra = {}) {
-  const r = await fetch('/api/admin', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, ..._adminAuth, ...extra }),
-  });
-  return r.json();
-}
-
-const COLLAPSED_LIMIT = 10;
-
-// Zwijana lista — pokazuje N pozycji, reszta ukryta
-function CollapsibleList({ items, renderItem, label = 'player' }) {
-  const [expanded, setExpanded] = useState(false);
-  const visible = expanded ? items : items.slice(0, COLLAPSED_LIMIT);
-  const hidden  = items.length - COLLAPSED_LIMIT;
-  return (
-    <>
-      {visible.map(renderItem)}
-      {items.length > COLLAPSED_LIMIT && (
-        <div onClick={() => setExpanded(e => !e)}
-          style={{fontSize:10, color:'#555', padding:'6px 0', cursor:'pointer', userSelect:'none'}}
-          onMouseEnter={e=>e.target.style.color='#888'} onMouseLeave={e=>e.target.style.color='#555'}>
-          {expanded ? '↑ show less' : `↓ ${hidden} more ${label}s`}
-        </div>
-      )}
-    </>
-  );
-}
-
-// Subkomponent: lista graczy danego rankingu z przyciskami remove
-function AdminRankingPlayers({ rows, onRemove, onClearAll, actionLabel }) {
-  const [removed, setRemoved] = useState(new Set());
-  const [confirmClear, setConfirmClear] = useState(false);
-  const btnR = { background:'transparent', border:'1px solid #3a1a1a', color:'#f87171', borderRadius:3, fontSize:10, padding:'2px 7px', cursor:'pointer' };
-  const btnN = { background:'transparent', border:'1px solid #2a2a2a', color:'#555', borderRadius:3, fontSize:10, padding:'2px 7px', cursor:'pointer' };
-  const visible = rows.filter(r => !removed.has(r.steam_id));
-  return (
-    <div>
-      {visible.length === 0 && <div style={{fontSize:11, color:'#555', padding:'4px 0'}}>no players yet</div>}
-      <CollapsibleList
-        items={visible}
-        label="player"
-        renderItem={row => (
-          <div key={row.steam_id} style={{display:'flex', alignItems:'center', gap:8, padding:'4px 0', borderBottom:'1px solid #161616'}}>
-            <span style={{flex:1, fontSize:11, color:'#e8e8e8', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{row.name || row.steam_id}</span>
-            <span style={{fontSize:10, color:'#555'}}>{row.total_votes}pts</span>
-            <button style={btnR} onClick={() => { setRemoved(s => new Set([...s, row.steam_id])); onRemove(row.steam_id); }}>remove</button>
-          </div>
-        )}
-      />
-      {onClearAll && (
-        <div style={{marginTop:8}}>
-          {!confirmClear
-            ? <button style={btnR} onClick={() => setConfirmClear(true)}>{actionLabel || 'clear all'}</button>
-            : <><button style={{...btnR, background:'#7f1d1d'}} onClick={() => { onClearAll(); setConfirmClear(false); }}>confirm</button>
-               <button style={{...btnN, marginLeft:6}} onClick={() => setConfirmClear(false)}>cancel</button></>
-          }
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ─── Admin panel helpers ──────────────────────────────────────────────────────
-
-// Shared button styles for admin panel
-const A = {
-  // neutral small button
-  btn: (active) => ({
-    background: active ? '#e8e8e8' : '#1a1a1a',
-    color: active ? '#0f0f0f' : '#666',
-    border: `1px solid ${active ? '#e8e8e8' : '#2a2a2a'}`,
-    borderRadius: 3, fontSize: 11, padding: '4px 10px',
-    cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0,
-    transition: 'all .1s',
-  }),
-  // red danger button
-  danger: () => ({
-    background: 'transparent',
-    color: '#f87171',
-    border: '1px solid #3a1a1a',
-    borderRadius: 3, fontSize: 11, padding: '4px 10px',
-    cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0,
-  }),
-  // small inline tag-like button
-  tag: (active) => ({
-    background: active ? '#1f2d1f' : '#161616',
-    color: active ? '#4ade80' : '#444',
-    border: `1px solid ${active ? '#2d4a2d' : '#222'}`,
-    borderRadius: 3, fontSize: 10, padding: '2px 8px',
-    cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0,
-  }),
-  tagDanger: () => ({
-    background: '#161616',
-    color: '#f87171',
-    border: '1px solid #2a1a1a',
-    borderRadius: 3, fontSize: 10, padding: '2px 8px',
-    cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0,
-  }),
-};
-
-// Collapsible section header for admin panel
-function AdminSection({ title, badge, children, defaultOpen = true }) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div className="admin-section">
-      <button type="button" className="admin-section-toggle" aria-expanded={open}
-        onClick={() => setOpen(v => !v)}>
-        <span className="admin-section-chevron" aria-hidden="true">{open ? '▼' : '▶'}</span>
-        <span className="admin-section-title">{title}</span>
-        {badge != null && (
-          <span className="admin-section-badge">
-            {badge}
-          </span>
-        )}
-      </button>
-      {open && <div className="admin-section-content">{children}</div>}
-    </div>
-  );
-}
-
-// Mini input + button row
-function AdminInputRow({ value, onChange, onSubmit, placeholder, hint, submitLabel = 'add' }) {
-  return (
-    <div>
-      <div style={{display:'flex', gap:6, marginTop:4}}>
-        <input
-          value={value} onChange={e => onChange(e.target.value)}
-          placeholder={placeholder}
-          onKeyDown={e => e.key === 'Enter' && onSubmit()}
-          style={{flex:1, background:'#141414', border:'1px solid #222', borderRadius:3,
-            color:'#e8e8e8', fontSize:11, padding:'5px 8px', fontFamily:'inherit', outline:'none'}}
-        />
-        <button style={A.btn(false)} onClick={onSubmit}>{submitLabel}</button>
-      </div>
-      {hint && <div style={{fontSize:9, color:'#2a2a2a', marginTop:4}}>{hint}</div>}
-    </div>
-  );
-}
-
-function AdminProfilesSection({ act }) {
-  const [admins, setAdmins]   = useState([]);
-  const [profiles, setProfiles] = useState([]);
-  const [newSteam, setNewSteam] = useState('');
-  const [loaded, setLoaded]   = useState(false);
-
-  const load = () => {
-    adminFetch('list_admins').then(d => { if (d?.admins) { setAdmins(d.admins); setLoaded(true); } });
-    adminFetch('list_profiles').then(d => { if (d?.profiles) setProfiles(d.profiles); });
-  };
-
-  React.useEffect(() => { load(); }, []);
-
-  return (
-    <div>
-      {!loaded && <div style={{fontSize:11, color:'#333'}}>loading…</div>}
-      {admins.map(a => (
-        <div key={a.steam_id} style={{display:'flex', alignItems:'center', gap:8,
-          padding:'6px 8px', marginBottom:3, background:'#141414', borderRadius:3}}>
-          <a href={`https://logs.tf/profile/${a.steam_id}`} target="_blank" rel="noopener noreferrer"
-            style={{flex:1, fontSize:11, color:'#aaa', textDecoration:'none', fontFamily:'inherit'}}
-            onMouseEnter={e=>e.target.style.color='#e8e8e8'} onMouseLeave={e=>e.target.style.color='#aaa'}>
-            {a.steam_id}
-          </a>
-          {a.session_id
-            ? <span style={{fontSize:10, color:'#4ade80'}}>✓ linked</span>
-            : <span style={{fontSize:10, color:'#444'}}>not linked</span>}
-          <button style={A.tagDanger()}
-            onClick={() => act('remove_admin', {steamId: a.steam_id}).then(load)}>
-            remove
-          </button>
-        </div>
-      ))}
-      <AdminSection title="Zarejestrowani gracze" badge={profiles.length} defaultOpen={false}>
-        {profiles.length === 0
-          ? <div style={{fontSize:11, color:'#333'}}>brak przypisanych profili</div>
-          : (
-            <CollapsibleList
-              items={profiles}
-              label="player"
-              renderItem={profile => (
-                <div key={profile.steam_id} style={{display:'flex', alignItems:'center', gap:8,
-                  padding:'6px 8px', marginBottom:3, background:'#141414', borderRadius:3}}>
-                  <div style={{flex:1, minWidth:0}}>
-                    <div style={{fontSize:11, color:'#aaa', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>
-                      {profile.player_name || 'Nieznany gracz'}
-                    </div>
-                    <a href={`https://logs.tf/profile/${profile.steam_id}`} target="_blank" rel="noopener noreferrer"
-                      style={{fontSize:9, color:'#555', textDecoration:'none'}}
-                      onMouseEnter={e=>e.target.style.color='#888'} onMouseLeave={e=>e.target.style.color='#555'}>
-                      {profile.steam_id}
-                    </a>
-                  </div>
-                  <span style={{fontSize:9, color:'#444'}} title={profile.session_id}>
-                    sesja: {profile.session_id.slice(0, 8)}…
-                  </span>
-                  <button style={A.tagDanger()}
-                    onClick={() => {
-                      if (confirm(`Odłączyć profil ${profile.player_name || profile.steam_id} od tej sesji?`)) {
-                        act('unlink_profile', {steamId: profile.steam_id}).then(load);
-                      }
-                    }}>
-                    odłącz
-                  </button>
-                </div>
-              )}
-            />
-          )
-        }
-      </AdminSection>
-      <AdminInputRow
-        value={newSteam} onChange={setNewSteam}
-        placeholder="76561198… (17 digits)"
-        hint="user must also link their logs.tf profile on the site"
-        submitLabel="add admin"
-        onSubmit={() => {
-          if (!/^\d{17}$/.test(newSteam)) return;
-          act('add_admin', {steamId: newSteam}).then(() => { setNewSteam(''); load(); });
-        }}
-      />
-    </div>
-  );
-}
-
-const LOGI_PAGE_SIZE = 10;
-
-function AdminLogiSection({ globalRecent, contests, act, onLoadLog }) {
-  const [page, setPage] = useState(0);
-  const totalPages = Math.ceil(globalRecent.length / LOGI_PAGE_SIZE);
-  const pageItems  = globalRecent.slice(page * LOGI_PAGE_SIZE, (page + 1) * LOGI_PAGE_SIZE);
-
-  return (
-    <AdminSection title="Logi" badge={globalRecent.length} defaultOpen={false}>
-      {globalRecent.length === 0
-        ? <div style={{fontSize:11, color:'#555'}}>brak logów</div>
-        : pageItems.map(r => (
-          <div key={r.log_id} style={{display:'flex', alignItems:'center', gap:6,
-            padding:'6px 8px', marginBottom:3, background:'#141414', borderRadius:3, flexWrap:'wrap'}}>
-            <span onClick={() => onLoadLog(r.log_id)}
-              style={{fontSize:12, color:'#e8e8e8', cursor:'pointer', minWidth:64,
-                fontWeight:500, letterSpacing:'0.03em'}}
-              onMouseEnter={e=>e.target.style.textDecoration='underline'}
-              onMouseLeave={e=>e.target.style.textDecoration='none'}>
-              #{r.log_id}
-            </span>
-            <span style={{fontSize:11, color:'#555', flex:1, overflow:'hidden',
-              textOverflow:'ellipsis', whiteSpace:'nowrap'}} title={r.map}>{r.map}</span>
-            <span style={{fontSize:10, color:'#555', whiteSpace:'nowrap'}}>
-              {r.vote_sessions}p · {r.total_votes}v
-            </span>
-            <button style={A.tag(r.excluded)} onClick={() => act('toggle_excluded', {logId: r.log_id})}>
-              {r.excluded ? 'unexclude' : 'excl. HoF'}
-            </button>
-            {contests.map(c => {
-              const inContest = c.logs.some(l => l.log_id === r.log_id);
-              return (
-                <button key={c.id} style={A.tag(inContest)}
-                  onClick={() => act(inContest ? 'remove_log_from_contest' : 'add_log_to_contest', {contestId: c.id, logId: r.log_id})}>
-                  {inContest ? `✓ ${c.name}` : `+ ${c.name}`}
-                </button>
-              );
-            })}
-          </div>
-        ))
-      }
-      {totalPages > 1 && (
-        <div style={{display:'flex', alignItems:'center', gap:6, marginTop:8}}>
-          <button style={A.btn(false)} disabled={page === 0} onClick={() => setPage(p => p - 1)}>←</button>
-          <span style={{fontSize:11, color:'#555'}}>{page + 1} / {totalPages}</span>
-          <button style={A.btn(false)} disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>→</button>
-        </div>
-      )}
-    </AdminSection>
-  );
-}
-
-// Panel na stronie głównej: global recent + contests + rankingi z tabami
-function AdminHomePanel({ leaderboard, onRefreshLeaderboard, globalRecent, onRefreshRecent, contests, onRefreshContests, onLoadLog }) {
-  const [status, setStatus]         = useState('');   // '' | '…' | '✓' | '✗ msg'
-  const [newContestName, setNewContestName] = useState('');
-  const [editingContestId, setEditingContestId] = useState(null);
-  const [contestNameDraft, setContestNameDraft] = useState('');
-  const [expandedContestId, setExpandedContestId] = useState(null);
-  const [contestLogDrafts, setContestLogDrafts] = useState({});
-  const [playersTab, setPlayersTab] = useState('hof');
-  const [contestPlayers, setContestPlayers] = useState({});
-
-  const fetchContestPlayers = async (cid) => {
-    try {
-      const r = await fetch(`/api/leaderboard?limit=50&contest=${cid}`);
-      if (r.ok) { const data = await r.json(); setContestPlayers(p => ({ ...p, [cid]: data })); }
-    } catch {}
-  };
-
-  const act = async (action, extra = {}) => {
-    setStatus('…');
-    try {
-      const j = await adminFetch(action, extra);
-      if (j.ok || j.contest) {
-        setStatus('✓');
-        setTimeout(() => setStatus(''), 2000);
-        onRefreshLeaderboard(); onRefreshRecent(); onRefreshContests();
-        if (extra.contestId) fetchContestPlayers(extra.contestId);
-        return true;
-      } else setStatus('✗ ' + (j.error || 'err'));
-    } catch { setStatus('✗ network'); }
-    return false;
-  };
-
-  React.useEffect(() => {
-    if (playersTab !== 'hof') fetchContestPlayers(playersTab);
-  }, [playersTab]);
-
-  const rows = playersTab === 'hof' ? leaderboard : (contestPlayers[playersTab] || []);
-
-  const statusColor = status.startsWith('✓') ? '#4ade80' : status.startsWith('✗') ? '#f87171' : '#444';
-
-  return (
-    <div id="admin-panel" className="admin-panel">
-
-      {/* Header */}
-      <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:4,
-        padding:'10px 12px', background:'#141414', borderRadius:'4px 4px 0 0',
-        borderBottom:'2px solid #f87171'}}>
-        <span style={{fontSize:11, fontWeight:500, color:'#f87171', letterSpacing:'0.1em', textTransform:'uppercase', flex:1}}>
-          Admin Panel
-        </span>
-        {status && (
-          <span style={{fontSize:11, color: statusColor, transition:'color .2s'}}>{status}</span>
-        )}
-      </div>
-
-      <div style={{border:'1px solid #1e1e1e', borderTop:'none', borderRadius:'0 0 4px 4px', padding:'0 14px'}}>
-
-        {/* ── LOGI ── */}
-        <AdminLogiSection globalRecent={globalRecent} contests={contests} act={act} onLoadLog={onLoadLog} />
-
-        {/* ── ZAWODY ── */}
-        <AdminSection title="Zawody" badge={contests.length} defaultOpen={false}>
-          {contests.length === 0 && <div style={{fontSize:11, color:'#333', marginBottom:8}}>brak zawodów</div>}
-          {contests.map(c => (
-            <div key={c.id} style={{padding:'6px 8px', marginBottom:4, background:'#141414', borderRadius:3}}>
-              <div style={{display:'flex', alignItems:'center', gap:6, flexWrap:'wrap'}}>
-                {editingContestId === c.id ? (
-                  <>
-                    <input
-                      value={contestNameDraft}
-                      maxLength={100}
-                      onChange={e => setContestNameDraft(e.target.value)}
-                      onKeyDown={async e => {
-                        if (e.key === 'Enter' && contestNameDraft.trim()) {
-                          if (await act('update_contest_name', {contestId: c.id, contestName: contestNameDraft})) {
-                            setEditingContestId(null);
-                          }
-                        }
-                        if (e.key === 'Escape') setEditingContestId(null);
-                      }}
-                      autoFocus
-                      style={{flex:1, minWidth:140, background:'#101010', border:'1px solid #333',
-                        borderRadius:3, color:'#e8e8e8', fontSize:11, padding:'5px 7px', fontFamily:'inherit'}}
-                    />
-                    <button style={A.btn(false)} disabled={!contestNameDraft.trim()} onClick={async () => {
-                      if (await act('update_contest_name', {contestId: c.id, contestName: contestNameDraft})) {
-                        setEditingContestId(null);
-                      }
-                    }}>zapisz</button>
-                    <button style={A.btn(false)} onClick={() => setEditingContestId(null)}>anuluj</button>
-                  </>
-                ) : (
-                  <>
-                    <span style={{flex:1, minWidth:100, fontSize:12, color:'#e8e8e8', fontWeight:500}}>{c.name}</span>
-                    <span style={{fontSize:10, color:'#444'}}>{c.logs.length} logów</span>
-                    <button style={A.btn(false)} onClick={() => {
-                      setContestNameDraft(c.name);
-                      setEditingContestId(c.id);
-                    }}>zmień nazwę</button>
-                    <button style={A.btn(expandedContestId === c.id)}
-                      onClick={() => setExpandedContestId(expandedContestId === c.id ? null : c.id)}>
-                      {expandedContestId === c.id ? 'ukryj logi' : 'pokaż logi'}
-                    </button>
-                    <button style={A.tagDanger()} onClick={() => {
-                      if (confirm(`Usuń zawody "${c.name}"?`)) act('delete_contest', {contestId: c.id});
-                    }}>usuń</button>
-                  </>
-                )}
-              </div>
-              {expandedContestId === c.id && (
-                <div style={{marginTop:6, paddingTop:5, borderTop:'1px solid #222'}}>
-                  <div style={{display:'flex', gap:6, marginBottom:6}}>
-                    <input
-                      value={contestLogDrafts[c.id] || ''}
-                      onChange={e => setContestLogDrafts(d => ({...d, [c.id]: e.target.value}))}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          e.currentTarget.parentElement.querySelector('button').click();
-                        }
-                      }}
-                      list={`contest-log-suggestions-${c.id}`}
-                      inputMode="numeric"
-                      maxLength={8}
-                      placeholder="ID logu…"
-                      aria-label={`Dodaj ID logu do zawodów ${c.name}`}
-                      style={{flex:1, minWidth:0, background:'#101010', border:'1px solid #222',
-                        borderRadius:3, color:'#e8e8e8', fontSize:10, padding:'5px 8px', fontFamily:'inherit'}}
-                    />
-                    <datalist id={`contest-log-suggestions-${c.id}`}>
-                      {globalRecent.filter(r => !c.logs.some(l => String(l.log_id) === String(r.log_id)))
-                        .map(r => <option key={r.log_id} value={r.log_id}>{r.map || r.title || ''}</option>)}
-                    </datalist>
-                    <button
-                      style={A.btn(false)}
-                      disabled={!/^\d{4,8}$/.test((contestLogDrafts[c.id] || '').trim())
-                        || c.logs.some(l => String(l.log_id) === (contestLogDrafts[c.id] || '').trim())}
-                      onClick={async () => {
-                        const logId = (contestLogDrafts[c.id] || '').trim();
-                        if (!/^\d{4,8}$/.test(logId) || c.logs.some(l => String(l.log_id) === logId)) return;
-                        if (await act('add_log_to_contest', {contestId: c.id, logId})) {
-                          setContestLogDrafts(d => ({...d, [c.id]: ''}));
-                        }
-                      }}>
-                      dodaj log
-                    </button>
-                  </div>
-                  {c.logs.length === 0
-                    ? <div style={{fontSize:10, color:'#555'}}>Brak logów.</div>
-                    : c.logs.map(log => (
-                      <div key={log.log_id} style={{display:'flex', alignItems:'center', gap:8, padding:'4px 0'}}>
-                        <button onClick={() => onLoadLog(log.log_id)}
-                          style={{background:'transparent', border:0, color:'#aaa', fontSize:10,
-                            cursor:'pointer', fontFamily:'inherit', padding:0}}>
-                          #{log.log_id}
-                        </button>
-                        <span style={{flex:1, minWidth:0, fontSize:10, color:'#555',
-                          overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>
-                          {log.map || log.title || 'mapa nieznana'}
-                        </span>
-                        <button style={A.tagDanger()} onClick={() =>
-                          act('remove_log_from_contest', {contestId: c.id, logId: log.log_id})
-                        }>odłącz log</button>
-                      </div>
-                    ))
-                  }
-                </div>
-              )}
-            </div>
-          ))}
-          <AdminInputRow
-            value={newContestName} onChange={setNewContestName}
-            placeholder="nazwa zawodów…"
-            submitLabel="utwórz"
-            onSubmit={async () => {
-              if (!newContestName.trim()) return;
-              await act('create_contest', {contestName: newContestName});
-              setNewContestName('');
-            }}
-          />
-        </AdminSection>
-
-        {/* ── RANKING ── */}
-        <AdminSection title="Ranking" defaultOpen={false}>
-          <div style={{display:'flex', gap:4, flexWrap:'wrap', marginBottom:10}}>
-            {[{id:'hof', name:'Hall of Fame'}, ...contests].map(tab => (
-              <button key={tab.id} onClick={() => setPlayersTab(String(tab.id))}
-                style={A.btn(playersTab === String(tab.id))}>
-                {tab.name}
-              </button>
-            ))}
-          </div>
-          <AdminRankingPlayers
-            rows={rows}
-            onRemove={steamId => {
-              if (playersTab === 'hof') act('delete_player', {steamId});
-              else act('delete_player_from_contest', {steamId, contestId: parseInt(playersTab)});
-            }}
-            onClearAll={
-              playersTab === 'hof'
-                ? () => act('clear_all')
-                : () => act('clear_contest_players', {contestId: parseInt(playersTab)})
-            }
-            actionLabel={playersTab === 'hof' ? 'wyczyść HoF' : 'wyczyść zawody'}
-          />
-        </AdminSection>
-
-        {/* ── ADMINISTRATORZY ── */}
-        <AdminSection title="Administratorzy" defaultOpen={false}>
-          <AdminProfilesSection act={act} />
-        </AdminSection>
-
-        {/* ── NARZĘDZIA ── */}
-        <AdminSection title="Narzędzia" defaultOpen={false}>
-          <div style={{display:'flex', gap:8, flexWrap:'wrap'}}>
-            <button style={A.btn(false)} onClick={() => act('fix_missing_names')}
-              title="Uzupełnij brakujące nazwy graczy">
-              fix missing names
-            </button>
-            <button style={A.btn(false)} onClick={() => act('sync_log_players')}
-              title="Backfill log_players — poprawia licznik gier w rankingu">
-              sync game participants
-            </button>
-          </div>
-        </AdminSection>
-
-      </div>
-    </div>
-  );
-}
-
-function MapPool({ mapPool, mapPoolAll, disabledMaps, recentWinners, isAdmin, adminSteamId, onMapVisibilityChanged }) {
-  const [open, setOpen] = useState(false);
-  if (!mapPool || !mapPoolAll) return null;
-  const mode = m => m.startsWith('pl_') ? 'PL' : m.startsWith('koth_') ? 'KOTH' : 'CP';
-  const cats = [
-    { key: 'payload', label: 'Payload', maps: isAdmin ? (mapPoolAll.payload || []) : (mapPool.payload || []) },
-    { key: 'koth',    label: 'KOTH',    maps: isAdmin ? (mapPoolAll.koth || []) : (mapPool.koth || []) },
-    { key: 'cp',      label: 'CP',      maps: isAdmin ? (mapPoolAll.cp || []) : (mapPool.cp || []) },
-  ];
-  const disabled = new Set(disabledMaps || []);
-  const toggleMap = async (mapName) => {
-    const nextVisible = disabled.has(mapName);
-    const r = await fetch('/api/admin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'set_map_visible',
-        mapName,
-        visible: nextVisible,
-        ...(ADMIN_SECRET ? { secret: ADMIN_SECRET } : { sessionId: SESSION_ID, adminSteamId }),
-      }),
-    }).catch(() => null);
-    if (r?.ok) onMapVisibilityChanged();
-  };
-  return (
-    <span className="map-pool-control">
-    <button type="button" className="map-pool-toggle" aria-label="Show map pool"
-      aria-expanded={open} aria-controls="map-pool-panel" onClick={() => setOpen(v => !v)}>
-        ?
-    </button>
-      {open && (
-      <div className="map-pool-panel" id="map-pool-panel" role="region" aria-label="Map pool">
-          <div className="map-pool-heading">
-            <span className="map-pool-title">map pool</span>
-            <span className="map-pool-subtitle">current rotation</span>
-          </div>
-          {cats.map(cat => (
-            <section className="map-pool-category" key={cat.key} aria-label={`${cat.label} maps`}>
-              <div className="map-pool-category-heading">
-                <span>{cat.label}</span>
-                <span className="map-pool-count">{cat.maps.length}</span>
-              </div>
-              <div className="map-pool-list">
-              {cat.maps.map(m => {
-                const played = recentWinners?.includes(m);
-                return (
-                  <div key={m} className={`map-pool-row${played ? ' is-played' : ''}${isAdmin && disabled.has(m) ? ' is-disabled' : ''}`}>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        className="map-pool-visibility"
-                        onClick={() => toggleMap(m)}
-                        title={disabled.has(m) ? 'pokaż mapę' : 'ukryj mapę'}
-                        aria-label={`${disabled.has(m) ? 'Show' : 'Hide'} ${m}`}
-                        aria-pressed={!disabled.has(m)}>
-                        {disabled.has(m) ? '' : '✓'}
-                      </button>
-                    )}
-                    <span className="map-pool-map-name">{m}</span>
-                    {played && <span className="map-pool-played">played</span>}
-                  </div>
-                );
-              })}
-              </div>
-            </section>
-          ))}
-          <div className="map-pool-note">Crossed-out maps were played in the last 12 hours.</div>
-        </div>
-      )}
-    </span>
-  );
-}
-
-function MapPoll({ isAdmin, profileSteamId }) {
-  const [poll, setPoll]               = useState(null);
-  const [votes, setVotes]             = useState({});
-  const [prevPoll, setPrevPoll]       = useState(null);
-  const [prevVotes, setPrevVotes]     = useState({});
-  const [myVote, setMyVote]           = useState(null);
-  const [ready, setReady]             = useState(false);
-  const [loadError, setLoadError]     = useState(false);
-  const [recentWinners, setRecent]    = useState([]);
-  const [rerollCount, setRerollCount] = useState(0);
-  const [myReroll, setMyReroll]       = useState(false);
-  const [mapPool, setMapPool]         = useState(null);
-  const [mapPoolAll, setMapPoolAll]   = useState(null);
-  const [disabledMaps, setDisabledMaps] = useState([]);
-  const [rerollThreshold, setThresh]  = useState(9);
-  const [swapping, setSwapping]       = useState(false);
-
-  const load = React.useCallback(() => {
-    fetch(`/api/map-poll?sessionId=${SESSION_ID}`)
-      .then(r => {
-        if (!r.ok) throw new Error('Map poll request failed');
-        return r.json();
-      })
-      .then(d => {
-        if (d) {
-          setPoll(d.poll); setVotes(d.votes || {});
-          setPrevPoll(d.prevPoll || null); setPrevVotes(d.prevVotes || {});
-          setRecent(d.recentWinners || []);
-          setRerollCount(d.rerollCount || 0);
-          setMyReroll(d.myReroll || false);
-          if (d.mapPool) setMapPool(d.mapPool);
-          if (d.mapPoolAll) setMapPoolAll(d.mapPoolAll);
-          setDisabledMaps(d.disabledMaps || []);
-          if (d.rerollThreshold) setThresh(d.rerollThreshold);
-        }
-        setLoadError(false);
-        setReady(true);
-      })
-      .catch(() => {
-        setLoadError(true);
-        setReady(true);
-      });
-  }, []);
-
-  React.useEffect(() => {
-    load();
-    const id = setInterval(load, 15_000);
-    return () => clearInterval(id);
-  }, []);
-
-  React.useEffect(() => {
-    if (poll?.id) setMyVote(storageGet(`mv:${poll.id}`) || null);
-  }, [poll?.id]);
-
-  const castVote = async (mapName) => {
-    if (myVote || !poll) return;
-    const r = await fetch('/api/map-poll', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionId: SESSION_ID, mapName }),
-    }).catch(() => null);
-    if (r?.ok) {
-      const d = await r.json();
-      if (d.votes) setVotes(d.votes);
-      setMyVote(mapName);
-      storageSet(`mv:${poll.id}`, mapName);
-    }
-  };
-
-  const castReroll = async () => {
-    if (myReroll || !poll) return;
-    const r = await fetch('/api/map-poll', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionId: SESSION_ID, action: 'reroll' }),
-    }).catch(() => null);
-    if (!r?.ok) return;
-    const d = await r.json();
-    setMyReroll(true);
-    if (d.rerolled) {
-      setPoll(d.poll); setVotes({}); setMyVote(null);
-      setRerollCount(0); setMyReroll(false);
-      setRecent(d.recentWinners || []);
-    } else {
-      setRerollCount(d.rerollCount || rerollCount + 1);
-    }
-  };
-
-  const adminSwap = async () => {
-    if (swapping) return;
-    setSwapping(true);
-    await adminFetch('create_map_poll');
-    await load();
-    setSwapping(false);
-  };
-
-  if (!ready) return null;
-
-  const total = poll ? Object.values(votes).reduce((a, b) => a + b, 0) : 0;
-  const mode  = m => m.startsWith('pl_') ? 'pl' : m.startsWith('koth_') ? 'koth' : 'cp';
-
-  return (
-    <div id="map-poll" className="map-poll-layout">
-      {poll && <>
-      {/* Header: "next map · N votes" + ? tooltip + admin swap */}
-      <div className="map-current-card">
-      <div className="map-current-heading">
-        <div className="poll-title">
-          next map{total > 0 ? <span style={{fontWeight:400}}> · {total} {total===1?'vote':'votes'}</span> : ''}
-        </div>
-        <MapPool
-          mapPool={mapPool}
-          mapPoolAll={mapPoolAll}
-          disabledMaps={disabledMaps}
-          recentWinners={recentWinners}
-          isAdmin={isAdmin}
-          adminSteamId={profileSteamId}
-          onMapVisibilityChanged={load}
-        />
-        {isAdmin && (
-          <button className="map-swap-button" onClick={adminSwap} disabled={swapping}
-            title="generate new map poll">
-            {swapping ? '…' : 'swap'}
-          </button>
-        )}
-      </div>
-
-      {poll.maps.map(map => {
-        const cnt      = votes[map] || 0;
-        const pct      = total > 0 ? Math.round(cnt / total * 100) : 0;
-        const isMyVote = myVote === map;
-        const canVote  = !myVote;
-        return (
-          <div className="map-vote-row" key={map}
-            onClick={() => canVote && castVote(map)}
-            style={{display:'flex', alignItems:'center', gap:8, padding:'7px 0',
-              borderBottom:'1px solid #161616',
-              cursor: canVote ? 'pointer' : 'default',
-              opacity: myVote && !isMyVote ? 0.45 : 1,
-              borderLeft: isMyVote ? '2px solid #555' : '2px solid transparent',
-              paddingLeft: isMyVote ? 6 : 8,
-            }}>
-            <span className="map-mode-tag" style={{fontSize:10, color:'#555', minWidth:30}}>{mode(map)}</span>
-            <span style={{flex:1, fontSize:12, color: isMyVote ? '#e8e8e8' : '#888',
-              fontWeight: isMyVote ? 500 : 400}}>{map}</span>
-            {myVote && <span style={{fontSize:11, color: isMyVote ? '#ccc' : '#555', minWidth:30, textAlign:'right'}}>{pct}%</span>}
-            {!myVote && <span style={{fontSize:10, color:'#444'}}>→</span>}
-          </div>
-        );
-      })}
-
-      {/* Reroll button */}
-      <div style={{marginTop:8, display:'flex', alignItems:'center', gap:8}}>
-        <button className="reroll-button" onClick={castReroll} disabled={myReroll}
-          style={{background:'transparent', border:`1px solid ${myReroll ? '#252525' : '#333'}`,
-            borderRadius:3, color: myReroll ? '#444' : '#666', fontSize:10,
-            padding:'2px 8px', cursor: myReroll ? 'default' : 'pointer', fontFamily:'inherit'}}
-          title={myReroll ? 'you already voted for reroll' : `vote to change maps (${rerollThreshold} needed)`}>
-          reroll {rerollCount}/{rerollThreshold}
-        </button>
-        {myReroll && <span style={{fontSize:10, color:'#444'}}>✓ reroll requested</span>}
-      </div>
-      </div>
-      </>}
-      {!poll && (
-        <div className="map-current-card">
-          <div className="poll-title">next map</div>
-          <p className="map-empty-state" role="status">
-            {loadError ? 'map poll service unavailable' : 'no active map poll'}
-          </p>
-        </div>
-      )}
-
-      {/* Poprzedni poll */}
-      {prevPoll && (() => {
-        const prevTotal = Object.values(prevVotes).reduce((a,b) => a+b, 0);
-        const winner = prevTotal > 0
-          ? prevPoll.maps.reduce((a, b) => (prevVotes[b]||0) > (prevVotes[a]||0) ? b : a)
-          : null;
-        return (
-          <div className="map-previous-card">
-            <div className="poll-title">
-              last poll · {prevTotal} votes
-            </div>
-            {prevPoll.maps.map(map => {
-              const cnt  = prevVotes[map] || 0;
-              const pct  = prevTotal > 0 ? Math.round(cnt / prevTotal * 100) : 0;
-              const isWinner = map === winner;
-              return (
-                <div className="last-poll-row" key={map} style={{display:'flex', alignItems:'center', gap:8, padding:'4px 0',
-                  opacity: isWinner ? 1 : 0.4,
-                  borderLeft: isWinner ? '2px solid #555' : '2px solid transparent',
-                  paddingLeft: isWinner ? 6 : 8}}>
-                  <span className="map-mode-tag" style={{fontSize:10, color:'#555', minWidth:30}}>{mode(map)}</span>
-                  <span style={{flex:1, fontSize:11, color: isWinner ? '#aaa' : '#666'}}>{map}</span>
-                  <span style={{fontSize:10, color:'#666'}}>{pct}%</span>
-                  <div className="last-poll-track" aria-hidden="true">
-                    <div className="last-poll-fill" style={{width:`${pct}%`}}/>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        );
-      })()}
-      {!prevPoll && (
-        <div className="map-previous-card">
-          <div className="poll-title">last poll</div>
-          <p className="map-empty-state" role="status">
-            {loadError ? 'poll history unavailable' : 'no previous poll'}
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-const RECENT_LIMIT = 5;
-
-function RecentSection({ items, onLoad }) {
-  const [expanded, setExpanded] = useState(false);
-
-  // "NEW" = pierwszy log bez głosów, rozegrany nie dalej niż 30 minut temu
-  const NEW_WINDOW_MS = 30 * 60 * 1000;
-  const newGame = items.find(r => {
-    if ((r.vote_sessions ?? 1) !== 0) return false;
-    const ts = r.played_at ? new Date(r.played_at).getTime() : r.last_seen ? new Date(r.last_seen).getTime() : 0;
-    return ts > 0 && (Date.now() - ts) < NEW_WINDOW_MS;
-  });
-  const rest    = items.filter(r => r !== newGame);
-  const visible = expanded ? rest : rest.slice(0, Math.max(0, RECENT_LIMIT - (newGame ? 1 : 0)));
-  const hidden  = rest.length - visible.length;
-
-  const row = (r, highlight) => {
-    const id  = r.log_id || r.id;
-    const map = r.map    || '';
-    // played_at z bazy (data meczu) → fallback na last_seen → fallback na ts localStorage
-    const ts  = r.played_at
-      ? new Date(r.played_at).getTime()
-      : r.last_seen
-        ? new Date(r.last_seen).getTime()
-        : (r.ts || null);
-    return (
-      <div className="recent-row" key={id} onClick={() => onLoad(id)}
-        style={{display:'flex', alignItems:'center', gap:10, padding:'7px 0',
-          borderBottom:'1px solid #161616', cursor:'pointer',
-          borderLeft: highlight ? '2px solid #4ade80' : '2px solid transparent',
-          paddingLeft: highlight ? 6 : 0}}
-        onMouseEnter={e=>e.currentTarget.style.opacity='.7'}
-        onMouseLeave={e=>e.currentTarget.style.opacity='1'}>
-        <span style={{fontSize:12, color: highlight ? '#e8e8e8' : '#e8e8e8'}}>#{id}</span>
-        {map && <span style={{fontSize:11, color:'#555', flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{map}</span>}
-        {highlight && <span style={{fontSize:9, color:'#4ade80', fontWeight:500, letterSpacing:'0.08em', flexShrink:0}}>NEW</span>}
-        {ts && <span style={{fontSize:10, color:'#555', flexShrink:0}}>{timeAgo(ts)}</span>}
-      </div>
-    );
-  };
-
-  return (
-    <div id="recent" className="recent-section">
-      <div className="recent-header">
-        <div className="recent-title">recent</div>
-        {items.length > RECENT_LIMIT && (
-          <button className="recent-more" onClick={() => setExpanded(value => !value)}>
-            {expanded ? 'show less ↑' : `${hidden} more →`}
-          </button>
-        )}
-      </div>
-      {!items.length && <p className="recent-empty" role="status">no recent matches yet</p>}
-      {newGame && row(newGame, true)}
-      {visible.map(r => row(r, false))}
-    </div>
-  );
-}
-
-const DEFAULT_LIMIT_MIN = 30;
-
-function App() {
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [logData, setLogData] = useState(null);
-  const [logId, setLogId] = useState(null);
-  const [votes, setVotes] = useState({});
-  const [myVotes, setMyVotes] = useState([]);
-  const [leaderboard, setLeaderboard] = useState([]);
-  const [contests, setContests] = useState([]);
-  const [globalRecent, setGlobalRecent] = useState([]);
-  const [activeTab, setActiveTab] = useState('hof'); // 'hof' | contest ID
-  // Admin: reset lobby
-  const [resetStatus, setResetStatus] = useState('');
-  const [myProfile, setMyProfile] = useState(() => storageGet('profile') || null);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [navOpen, setNavOpen] = useState(false);
-  const [adminPanelOpen, setAdminPanelOpen] = useState(false);
-  const { show: showToast, Toast } = useToast();
-  // Admin: time limit controls
-  const [bypassTimeLimit, setBypassTimeLimit] = useState(false);
-  const [timeLimitMin, setTimeLimitMin] = useState(DEFAULT_LIMIT_MIN);
-  // Admin przez profil (bez URL param)
-  const [isAdminByProfile, setIsAdminByProfile] = useState(false);
-  const [playerView, setPlayerView] = useState(false); // admin tryb podglądu gracza
-  const isAdminReal = !!ADMIN_SECRET || isAdminByProfile;
-  const isAdmin = isAdminReal && !playerView;
-  // Steam profil — nick i avatar
-  const [steamName,   setSteamName]   = useState(() => storageGet('steamName')   || null);
-  const [steamAvatar, setSteamAvatar] = useState(() => storageGet('steamAvatar') || null);
-  const unlinkProfile = () => {
-    for (const key of ['profile', 'steamName', 'steamAvatar']) {
-      try { localStorage.removeItem(key); } catch {}
-    }
-    setMyProfile(null);
-    setSteamName(null);
-    setSteamAvatar(null);
-    setIsAdminByProfile(false);
-    if (!ADMIN_SECRET) _adminAuth = {};
-  };
-
-  const votesLeft = MAX_VOTES - myVotes.length;
-
-  // Czy głosowanie jest otwarte (limit czasowy)
-  const logAge = logData ? (Date.now() / 1000 - (logData.info?.date ?? 0)) : 0;
-  const timeLimitSec = timeLimitMin * 60;
-  const votingOpen = isAdmin
-    ? (bypassTimeLimit || logAge < timeLimitSec)
-    : (URL_OPEN || logAge < timeLimitSec);
-  const timeLeft = Math.max(0, Math.ceil((timeLimitSec - logAge) / 60));
-
-  const refreshLeaderboard = React.useCallback((tab = activeTab) => {
-    const url = tab === 'hof'
-      ? '/api/leaderboard?limit=20'
-      : `/api/leaderboard?limit=20&contest=${tab}`;
-    fetch(url)
-      .then(r => r.ok ? r.json() : [])
-      .then(data => setLeaderboard(Array.isArray(data) ? data : []))
-      .catch(() => {});
-  }, [activeTab]);
-
-  const refreshContests = React.useCallback(() => {
-    fetch('/api/contests')
-      .then(r => r.ok ? r.json() : [])
-      .then(data => setContests(Array.isArray(data) ? data : []))
-      .catch(() => {});
-  }, []);
-
-  const refreshGlobalRecent = React.useCallback(() => {
-    fetch('/api/recent-global?limit=20')
-      .then(r => r.ok ? r.json() : [])
-      .then(data => setGlobalRecent(Array.isArray(data) ? data : []))
-      .catch(() => {});
-  }, []);
-
-  // Sprawdź przy starcie czy profil jest adminem + załaduj nick/avatar
-  React.useEffect(() => {
-    fetch(`/api/profile?sessionId=${SESSION_ID}`)
-      .then(r => r.ok ? r.json() : null)
-      .then(d => {
-        if (!d) return;
-        if (d.steam_id) {
-          if (!myProfile || myProfile.steamId !== d.steam_id) {
-            const p = { steamId: d.steam_id };
-            setMyProfile(p);
-            storageSet('profile', p);
-          }
-        } else {
-          setMyProfile(null);
-          try { localStorage.removeItem('profile'); } catch {}
-        }
-        if (d.is_admin) {
-          setIsAdminByProfile(true);
-          const steamId = d.steam_id || myProfile?.steamId;
-          if (steamId) setAdminAuth(steamId);
-        }
-        if (d.name) {
-          setSteamName(d.name);
-          storageSet('steamName', d.name);
-        }
-        if (d.avatar) {
-          setSteamAvatar(d.avatar);
-          storageSet('steamAvatar', d.avatar);
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  React.useEffect(() => {
-    refreshLeaderboard();
-    refreshContests();
-    refreshGlobalRecent();
-  }, []);
-
-  // Odśwież leaderboard gdy zmienia się aktywna zakładka
-  React.useEffect(() => { refreshLeaderboard(activeTab); }, [activeTab]);
-
-  // Live polling standings — co 10s gdy lobby otwarte, co 30s po zagłosowaniu
-  React.useEffect(() => {
-    if (!logId) return;
-    const interval = votesLeft > 0 ? 10_000 : 30_000;
-    const id = setInterval(() => {
-      fetch(`/api/standings?id=${logId}`)
-        .then(r => r.ok ? r.json() : null)
-        .then(data => { if (data) setVotes(data); })
-        .catch(() => {});
-    }, interval);
-    return () => clearInterval(id);
-  }, [logId, votesLeft]);
-
-  // Sync-logs polling gdy admin otwarty (pobiera nowe gry z logs.tf automatycznie)
-  React.useEffect(() => {
-    if (!isAdmin) return;
-    const sync = () => {
-      fetch('/api/sync-logs').then(r => r.ok ? r.json() : null)
-        .then(d => { if (d?.synced > 0) refreshGlobalRecent(); })
-        .catch(() => {});
-    };
-    sync(); // od razu przy starcie
-    const id = setInterval(sync, 60_000);
-    return () => clearInterval(id);
-  }, [isAdmin]);
-
-  // Auto-load z URL ?log=ID przy starcie
-  React.useEffect(() => {
-    if (URL_LOG) { setInput(`https://logs.tf/${URL_LOG}`); loadId(URL_LOG); }
-  }, []);
-
-  const loadId = useCallback(async (id) => {
-    setLoading(true); setError(''); setLogData(null);
-    try {
-      const data = await fetchLog(id);
-      const sm = storageGet(`m:${id}`) || [];
-      setMyVotes(sm);
-      try {
-        const sr = await fetch(`/api/standings?id=${id}`);
-        setVotes(sr.ok ? await sr.json() : {});
-      } catch { setVotes({}); }
-      setLogData(data); setLogId(id);
-      addRecentLog(id, data.info);
-      document.title = `MVP · ${data.info?.map || id}`;
-      // Zaktualizuj URL — link do udostępnienia
-      const p = new URLSearchParams(window.location.search);
-      p.set('log', id);
-      window.history.replaceState(null, '', `/?${p.toString()}`);
-    } catch(e) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const load = useCallback(async () => {
-    const id = parseLogId(input);
-    if (!id) { setError('Enter a valid link or log ID (e.g. 4066082)'); return; }
-    await loadId(id);
-  }, [input, loadId]);
-
-  const vote = useCallback(async (steamId, playerName) => {
-    if (!votingOpen && !isAdmin) return;
-    if (!isAdmin && (votesLeft <= 0 || myVotes.includes(steamId))) return;
-    // Blokada self-vote po stronie klienta (serwer też sprawdza)
-    if (!isAdmin && myProfile && toSteam64(steamId) === myProfile.steamId) return;
-    if (!isAdmin) {
-      const nm = [...myVotes, steamId];
-      setMyVotes(nm);
-      storageSet(`m:${logId}`, nm);
-    }
-    // Admin auth: URL secret lub profil admin
-    const adminPayload = isAdmin
-      ? (ADMIN_SECRET ? { adminSecret: ADMIN_SECRET } : { adminSteamId: myProfile?.steamId })
-      : {};
-    try {
-      const res = await fetch('/api/vote', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          logId, steamId, sessionId: SESSION_ID, playerName: playerName || '',
-          ...adminPayload,
-        }),
-      });
-      const json = await res.json();
-      if (json.standings) setVotes(json.standings);
-    } catch {
-      setVotes(v => ({ ...v, [steamId]: (v[steamId]||0)+1 }));
-    }
-  }, [myVotes, votesLeft, logId, votingOpen, isAdmin, myProfile]);
-
-  const resetLobby = useCallback(async () => {
-    setResetStatus('…');
-    await fetch('/api/admin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'reset_session', secret: ADMIN_SECRET, logId, sessionId: SESSION_ID }),
-    }).catch(() => {});
-    storageSet(`m:${logId}`, []);
-    setMyVotes([]);
-    const sr = await fetch(`/api/standings?id=${logId}`).catch(() => null);
-    if (sr?.ok) setVotes(await sr.json());
-    setResetStatus('✓ reset');
-  }, [logId]);
-
-  // Auto-głos dla medyków przy załadowaniu logu
-  React.useEffect(() => {
-    if (!logData || !logId) return;
-    const medics = Object.entries(logData.players || {})
-      .filter(([, p]) => topClass(p.class_stats) === 'Medic')
-      .map(([id]) => ({ id, name: logData.names?.[id] || '' }));
-    if (!medics.length) return;
-    const autoSession = `auto:${logId}`;
-    medics.forEach(({ id, name }) => {
-      fetch('/api/vote', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ logId, steamId: id, sessionId: autoSession, playerName: name }),
-      })
-        .then(r => r.json())
-        .then(j => { if (j.standings) setVotes(j.standings); })
-        .catch(() => {});
-    });
-  }, [logId]);
-
-  const reset = () => {
-    setAdminPanelOpen(false);
-    setLogData(null); setLogId(null); setInput(''); setVotes({}); setMyVotes([]); setError(''); setResetStatus('');
-    document.title = 'MVP · mvp.tf';
-    const p = new URLSearchParams(window.location.search);
-    p.delete('log');
-    const qs = p.toString();
-    window.history.replaceState(null, '', qs ? `/?${qs}` : '/');
-  };
-
-  const goToSection = (id) => {
-    setNavOpen(false);
-    setAdminPanelOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const players = logData ? Object.entries(logData.players||{}).map(([id,p]) => ({
-    id, name: logData.names?.[id] || id,
-    team: p.team === 'Blue' ? 'BLU' : 'RED',
-    cls: topClass(p.class_stats), k: p.kills??0, d: p.deaths??0, dpm: p.dapm??0
-  })) : [];
-
-  const blu = players.filter(p => p.team==='BLU');
-  const red = players.filter(p => p.team==='RED');
-  const ranked = [...players].filter(p => (votes[p.id]||0)>0).sort((a,b) => (votes[b.id]||0)-(votes[a.id]||0));
-  const voteRanks = new Map(ranked.slice(0, 3).map((player, index) => [player.id, index + 1]));
-  const bScore = logData?.teams?.Blue?.score ?? 0;
-  const rScore = logData?.teams?.Red?.score ?? 0;
-
-  return (
-    <><div className="app-shell" style={{maxWidth:520, margin:'0 auto', paddingBottom:48}}>
-
-      <div className="app-header" style={{padding:'24px 20px 12px', borderBottom:'1px solid #1e1e1e', textAlign:'center', position:'relative'}}>
-        <div className="brand-lockup">
-          <img className="brand-mark" src="/assets/mvp-mark.png" alt="" aria-hidden="true"/>
-          <div>
-            <a className="brand-name" href="https://mvp.tf">MVP<b>.tf</b></a>
-          </div>
-        </div>
-        <div className="header-actions">
-        <button className="header-icon" type="button" aria-label="Focus log search"
-          onClick={() => {
-            const search = document.getElementById('log-input');
-            search?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            search?.focus();
-          }}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-            <circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>
-          </svg>
-        </button>
-        <button className="header-icon" type="button" aria-label={navOpen || adminPanelOpen ? 'Close navigation' : 'Open navigation'}
-          aria-expanded={navOpen || adminPanelOpen}
-          aria-controls={adminPanelOpen ? 'admin-drawer' : navOpen ? 'nav-menu' : undefined}
-          onClick={() => {
-            if (adminPanelOpen) {
-              setAdminPanelOpen(false);
-              return;
-            }
-            setNavOpen(open => !open);
-          }}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-            {navOpen || adminPanelOpen ? <path d="m6 6 12 12M18 6 6 18"/> : <path d="M4 6h16M4 12h16M4 18h16"/>}
-          </svg>
-        </button>
-        {navOpen && (
-          <nav className="nav-menu" id="nav-menu" aria-label="Page sections">
-            {logData
-              ? <button onClick={reset}>Back to home</button>
-              : <>
-                  <button onClick={() => goToSection('recent')}>Recent matches</button>
-                  <button onClick={() => goToSection('map-poll')}>Next map / last poll</button>
-                  <button onClick={() => goToSection('hall-of-fame')}>Hall of Fame & contests</button>
-                  {isAdmin && !loading && (
-                    <button aria-expanded={adminPanelOpen} aria-controls="admin-drawer"
-                      onClick={() => {
-                        setNavOpen(false);
-                        setAdminPanelOpen(open => !open);
-                      }}>
-                      Admin panel
-                    </button>
-                  )}
-                </>}
-          </nav>
-        )}
-        {isAdmin && !logData && !loading && (
-          <div className={`nav-admin-drawer${adminPanelOpen ? ' is-open' : ''}`}
-            id="admin-drawer" role="region" aria-label="Admin panel" aria-hidden={!adminPanelOpen}>
-            <AdminHomePanel
-              leaderboard={leaderboard}
-              onRefreshLeaderboard={refreshLeaderboard}
-              globalRecent={globalRecent}
-              onRefreshRecent={refreshGlobalRecent}
-              contests={contests}
-              onRefreshContests={refreshContests}
-              onLoadLog={id => {
-                setAdminPanelOpen(false);
-                setInput(`https://logs.tf/${id}`);
-                loadId(id);
-              }}
-            />
-          </div>
-        )}
-        <a className="header-icon version-switch"
-          href={`/legacy/index-v1.html${window.location.search}${window.location.hash}`}
-          title="Switch to Legacy 1.0" aria-label="Switch to Legacy 1.0">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M7 7h12l-3-3M19 7a7 7 0 0 1 0 10"/>
-            <path d="M17 17H5l3 3M5 17a7 7 0 0 1 0-10"/>
-          </svg>
+  <div class="site-frame">
+    <header class="topbar">
+      <nav class="nav-wrap" aria-label="Nawigacja główna">
+        <a class="brand" href="#start" aria-label="PHT — strona główna">
+          <img src="assets/pht-logo.png" alt="">
+          <span class="brand-copy"><strong>PHT</strong><span>POLISH HIGHLANDER TOURNAMENT</span></span>
         </a>
-        <button className="header-icon profile-trigger" type="button" onClick={() => setProfileOpen(true)}
-          title={myProfile ? (steamName || myProfile.steamId) : 'link your profile'}
-          aria-label={myProfile ? 'Open profile settings' : 'Link your profile'}>
-          {steamAvatar
-                ? <img src={steamAvatar} alt="" width="58" height="58"/>
-                : steamName
-                  ? <span style={{fontSize:14, fontWeight:500, color:'#fff'}}>{steamName.slice(0,2).toUpperCase()}</span>
-                  : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                      <circle cx="12" cy="8" r="4"/>
-                      <path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>
-                    </svg>
-          }
-        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">MENU</button>
+        <div class="nav-links" id="nav-links">
+          <a href="#turniej">Turniej</a>
+          <a href="#dolacz">Jak dołączyć</a>
+          <a href="#pickem">Pick’Em</a>
+          <a href="#patroni">Patroni</a>
+          <a href="#edycje">Edycje</a>
+          <a class="button small" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Discord ↗</a>
         </div>
-        {/* Ikonka trybu podglądu gracza (tylko dla adminów) */}
-        {isAdminReal && (
-          <button className="preview-toggle" onClick={() => setPlayerView(v => !v)}
-            title={playerView ? 'switch to admin view' : 'switch to player view (for screenshots)'}
-            style={{position:'absolute', right:302, top:'50%', transform:'translateY(-50%)',
-              background: playerView ? '#1a1a1a' : 'transparent',
-              border:`1px solid ${playerView ? '#555' : '#1e1e1e'}`,
-              borderRadius:'50%', width:28, height:28, cursor:'pointer',
-              color: playerView ? '#aaa' : '#2a2a2a', display:'flex', alignItems:'center',
-              justifyContent:'center', padding:0, transition:'all .15s'}}
-            onMouseEnter={e=>{e.currentTarget.style.borderColor='#555';e.currentTarget.style.color='#aaa'}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor=playerView?'#555':'#1e1e1e';e.currentTarget.style.color=playerView?'#aaa':'#2a2a2a'}}>
-            {/* Ikonka "oko" */}
-            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-              <ellipse cx="7" cy="7" rx="5.5" ry="3.5"/>
-              <circle cx="7" cy="7" r="1.5" fill="currentColor" stroke="none"/>
-              {playerView && <line x1="2" y1="2" x2="12" y2="12"/>}
-            </svg>
-          </button>
-        )}
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="start" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow">Sezon trzeci · społeczność TF2</div>
+          <h1 id="hero-title">Twój pierwszy krok<span>w competitive TF2</span></h1>
+          <p class="hero-lead">Polish Highlander Tournament to turniej Highlander 9 na 9 dla graczy, którzy chcą spróbować zorganizowanej rywalizacji, nauczyć się gry zespołowej i poznać competitive od środka.</p>
+          <div class="hero-actions">
+            <a class="button" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Dołącz na Discorda <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="#pickem">Poznaj PHT Pick’Em</a>
+          </div>
+          <p class="hero-note"><span class="status-dot" aria-hidden="true"></span><span id="recruitment-hero">Rekrutacja do PHT3 rusza 18 stycznia 2027</span></p>
+        </div>
+        <figure class="poster-shell">
+      <img src="assets/pht3-poster.jpg" alt="Plakat Polish Highlander Tournament — sezon 3">
+          <figcaption class="poster-caption">Polish Highlander Tournament · edycja 3</figcaption>
+        </figure>
+      </section>
+
+      <div class="hero-stats" aria-label="Szczegóły turnieju">
+        <div class="stat"><strong>9 v 9</strong><span>Highlander</span></div>
+        <div class="stat"><strong>2500 PLN</strong><span>Pula nagród turnieju</span></div>
+        <div class="stat"><strong>MEDAL</strong><span>Pamiątkowy dla każdego uczestnika</span></div>
+        <div class="stat"><strong>2019 → 2027</strong><span>Od pierwszej edycji do dziś</span></div>
       </div>
 
-      <div className="search-row" style={{display:'flex', gap:8, padding:'18px 20px 0'}}>
-        <input
-          id="log-input"
-          className="search-input"
-          placeholder="paste a link from logs.tf and press GO"
-          value={input}
-          onChange={e => { setInput(e.target.value); setError(''); }}
-          onKeyDown={e => e.key==='Enter' && !loading && !logData && load()}
-        />
-        <button className="btn-go" onClick={logData ? reset : load} disabled={loading}>
-          {loading ? '···' : logData ? '↩' : 'GO'}
-        </button>
+      <section class="section" id="turniej">
+        <div class="section-inner">
+          <div class="section-head">
+            <div class="eyebrow">O turnieju</div>
+            <h2>Dziewięć klas.<br>Jedna drużyna.</h2>
+            <p class="section-intro">Highlander stawia na współpracę, komunikację i dobre wykorzystanie możliwości każdej klasy. Wynik buduje cały zespół.</p>
+          </div>
+          <div class="about-grid">
+            <article class="panel about-card">
+              <h3>Czym jest Highlander?</h3>
+              <p>To format Team Fortress 2, w którym każda drużyna wystawia po jednym graczu na każdą z dziewięciu klas. Wspólnie planujecie, komunikujecie się i walczycie o każdy punkt.</p>
+              <div class="class-line" aria-label="Klasy w Highlanderze"><span>Scout</span><span>Soldier</span><span>Pyro</span><span>Demoman</span><span>Heavy</span><span>Engineer</span><span>Medic</span><span>Sniper</span><span>Spy</span></div>
+            </article>
+            <article class="panel about-card">
+              <h3>Turniej dla nowych graczy</h3>
+              <p>PHT tworzy polska społeczność TF2. Chcemy pokazać, że competitive może być przyjaznym miejscem na początek: można tu poznać podstawy gry turniejowej, znaleźć drużynę i zdobyć pierwsze doświadczenie.</p>
+              <p class="tiny-note">Pierwsza edycja PHT odbyła się w 2019 roku. Teraz wracamy z trzecią odsłoną turnieju.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="dolacz">
+        <div class="section-inner">
+          <div class="section-head">
+            <div class="eyebrow">Zostań częścią PHT</div>
+            <h2>Nie musisz znać sceny competitive</h2>
+            <p class="section-intro">Turniej jest skierowany przede wszystkim do osób, które nie grały wcześniej w zorganizowanych ligach i turniejach.</p>
+          </div>
+          <div class="recruitment-grid">
+            <article class="panel recruit-copy">
+              <h3>Co się przyda?</h3>
+              <ul class="recruit-list">
+                <li>Dobra znajomość swojej głównej klasy i mechanik TF2.</li>
+                <li>Chęć do nauki, współpracy i regularnej gry.</li>
+                <li>Czas i zaangażowanie potrzebne, by rozwijać się z drużyną.</li>
+              </ul>
+              <p>Około 500 godzin w TF2 to orientacyjna wskazówka, a nie automatyczny próg odrzucenia. Każde zgłoszenie rozpatrujemy indywidualnie.</p>
+              <p class="tiny-note">Szukasz pierwszych gier competitive już teraz? Na Discordzie polskiej społeczności TF2 znajdziesz informacje o mixach i pickupach.</p>
+              <a class="button secondary recruitment-cta" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Wejdź na Discorda ↗</a>
+            </article>
+            <aside class="panel recruit-status" aria-live="polite">
+              <div>
+                <span class="status-label">Status rekrutacji</span>
+                <strong id="recruitment-status">Startuje<br>18 stycznia 2027</strong>
+                <p id="recruitment-copy">Zapisy jeszcze się nie rozpoczęły. Dołącz do Discorda, żeby być na bieżąco z ogłoszeniami.</p>
+              </div>
+              <a class="button recruitment-cta" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Dołącz na Discorda ↗</a>
+            </aside>
+          </div>
+          <div class="detail-grid faq-grid" aria-label="Najczęstsze pytania">
+            <details class="panel">
+              <summary>Nie mam doświadczenia w competitive. Czy PHT jest dla mnie?</summary>
+              <p>Tak. PHT jest tworzone z myślą o osobach rozpoczynających grę w zorganizowanym competitive TF2. Wcześniejsze ligi i turnieje nie są wymagane. Jeśli masz wątpliwości, napisz do organizatorów na Discordzie.</p>
+            </details>
+            <details class="panel">
+              <summary>Jak znaleźć drużynę albo zawodników?</summary>
+              <p>Na Discordzie PHT znajdziesz kanały rekrutacyjne dla graczy i drużyn. Dołącz do serwera i sprawdź ogłoszenia przed wysłaniem zgłoszenia.</p>
+            </details>
+            <details class="panel">
+              <summary>Czy trzeba nagrywać dema POV?</summary>
+              <p>Tak. Nagrywanie dema POV jest wymagane podczas oficjalnych meczów. Możesz użyć konsoli TF2 — wpisz <code>record nazwa_demka</code>, a po meczu <code>stop</code> — albo włączyć nagrywanie w ustawieniach gry w sekcji Demo Support.</p>
+            </details>
+            <details class="panel">
+              <summary>Chcę zacząć grać przed kolejną edycją. Co dalej?</summary>
+              <p>Dołącz do polskiej społeczności TF2 na Discordzie i sprawdź informacje o mixach oraz pickupach. To dobry sposób, by poznać formaty competitive i pograć z innymi.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="media">
+        <div class="section-inner">
+          <div class="section-head">
+            <div class="eyebrow">Zobacz PHT w akcji</div>
+            <h2>Trailer sezonu trzeciego</h2>
+            <p class="section-intro">Przygotowujemy materiał o nadchodzącej edycji. Gdy trailer będzie gotowy, pojawi się tutaj.</p>
+          </div>
+          <div class="trailer-wrap">
+            <div class="panel trailer-placeholder" aria-label="Miejsce na trailer PHT3">
+              <div><span class="play-mark" aria-hidden="true">▶</span><h3>Trailer PHT3</h3><p>Materiał w przygotowaniu</p></div>
+            </div>
+            <aside class="panel trailer-copy">
+              <h3>Śledź relacje z turnieju</h3>
+              <p>Transmisje, materiały wideo i informacje o meczach będziemy publikować wraz z patronami medialnymi 3. edycji.</p>
+              <div class="media-links" aria-label="Kanały i materiały"><span>YouTube · wkrótce</span><span>Transmisje · Discord</span></div>
+              <p class="tiny-note">Linki do kanałów uzupełnimy, gdy zbierzemy komplet materiałów.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="mapy">
+        <div class="section-inner">
+          <div class="section-head">
+            <div class="eyebrow">Sezon trzeci</div>
+            <h2>Map pool PHT3</h2>
+            <p class="section-intro">Pięć map wybranych do trzeciej edycji turnieju.</p>
+          </div>
+          <div class="panel about-card">
+            <div class="class-line map-list" aria-label="Map pool PHT3"><span>pl_vigil_rc10</span><span>pl_upward_f12</span><span>cp_steel_f12</span><span>koth_product_final</span><span>koth_ashville_final2</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="pickem">
+        <div class="section-inner">
+          <div class="section-head">
+            <div class="eyebrow">Zabawa dla widzów</div>
+            <h2>PHT Pick’Em</h2>
+            <p class="section-intro">Oglądaj oficjalne transmisje, odpowiadaj na pytania na żywo, typuj zwycięzców meczów i zbieraj punkty w bocie na Discordzie.</p>
+          </div>
+          <div class="pickem-intro">
+            <article class="panel pickem-main">
+              <p>PHT Pick’Em to dodatkowa zabawa towarzysząca transmisjom trzeciej edycji. Wygodne przyciski bota prowadzą przez pytania, typowanie meczów i statystyki. Odpowiedzi są prywatne.</p>
+              <p class="tiny-note">Najpierw przeprowadzimy dwutygodniową fazę testową. Po niej wyzerujemy tabelę i ruszy właściwy ranking PHT3 Pick’Em.</p>
+            </article>
+            <aside class="panel pickem-owner"><span>Pomysłodawca i prowadzący</span><strong>PanEcho</strong><span class="tiny-note">Pick’Em jest otwarty dla widzów oficjalnych transmisji.</span></aside>
+          </div>
+          <div class="pickem-grid">
+            <article class="panel pick-card"><span class="number">01</span><h3>Odbierz rolę</h3><p>Obserwuj kanał <strong>#transmisje</strong>, przejdź do <strong>#pickem</strong> i kliknij „Odbierz rolę Pick’Em” w panelu bota.</p></article>
+            <article class="panel pick-card"><span class="number">02</span><h3>Odpowiadaj na żywo</h3><p>Pytania pojawią się przed mapą lub podczas przerw. Odpowiedz przed końcem odliczania; wybór możesz zmienić, dopóki pytanie jest otwarte.</p></article>
+            <article class="panel pick-card"><span class="number">03</span><h3>Typuj mecze</h3><p>Przed zamknięciem głosowania wskaż zwycięzców nadchodzących spotkań. Typy możesz poprawiać do końca.</p></article>
+            <article class="panel pick-card"><span class="number">04</span><h3>Sprawdzaj wyniki</h3><p>Punkty, ranking, passę i własne statystyki zobaczysz w panelu bota na Discordzie.</p></article>
+          </div>
+          <div class="detail-grid">
+            <details class="panel">
+              <summary>Faza testowa i główny ranking</summary>
+              <p>Przez pierwsze dwa tygodnie sprawdzimy działanie pytań, typowania, passy i odbioru nagród. Punkty oraz passa z testów nie liczą się do głównego rankingu. Po testach będzie można wymienić je na drobne upominki. Następnie wyzerujemy tabelę i uruchomimy właściwy PHT3 Pick’Em, w którym wyniki liczą się do końca turnieju.</p>
+            </details>
+            <details class="panel">
+              <summary>Passa za udział w transmisjach</summary>
+              <ul>
+                <li>Za każdą sesję pytań na żywo dostajesz +1 do passy, jeśli odpowiesz przynajmniej raz. Nie ma znaczenia, czy trafisz.</li>
+                <li>Dwa pytania podczas jednej przerwy to jedna sesja. Typowanie zwycięzców nie wpływa na passę.</li>
+                <li>Passa ma osobny ranking. Liderzy otrzymają rolę „Największa passa PHT”; na koniec turnieju przewidziane są też upominki.</li>
+                <li>Passę od 2 wzwyż możesz przywrócić maksymalnie dwa razy w całym turnieju.</li>
+              </ul>
+            </details>
+            <details class="panel">
+              <summary>Nagrody i katalog</summary>
+              <ul>
+                <li>Podium Pick’Em: pamiątkowe gadżety z sygnaturą PHT i bonusowe przedmioty do gry.</li>
+                <li>Po turnieju punkty będzie można wymienić w katalogu bota na przedmioty w TF2. Wymiana nie obniża wyniku w głównym rankingu.</li>
+                <li>Do odbioru wybranego przedmiotu podasz Steam Trade URL. Bot wyśle wiadomość prywatną, a status sprawdzisz w historii wymian.</li>
+              </ul>
+              <p class="tiny-note">Wstępna wartość nagród Pick’Em: 500–1000 PLN. Progi i dostępne przedmioty zostaną ogłoszone przed odbiorem.</p>
+            </details>
+            <details class="panel">
+              <summary>Jak odpowiadać na pytania?</summary>
+              <p>Pytania na żywo mogą zawierać wybór jednej z opcji, gracza ze składu lub odpowiedź wpisywaną przez uczestnika. Odpowiedzi wysyłasz przez przyciski bota i możesz zmieniać je do końca czasu.</p>
+            </details>
+          </div>
+          <div class="panel pick-cta"><div><strong>Dołącz do zabawy na Discordzie</strong><span>Panel Pick’Em będzie dostępny podczas transmisji PHT3.</span></div><a class="button" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Dołącz do PHT ↗</a></div>
+        </div>
+      </section>
+
+      <section class="section" id="weryfikacja">
+        <div class="section-inner">
+          <div class="section-head">
+            <div class="eyebrow">Prosto i przejrzyście</div>
+            <h2>Weryfikacja kont</h2>
+          </div>
+          <div class="verify-grid">
+            <div class="panel verify-stamp"><div><span class="verify-icon" aria-hidden="true">↔</span><strong>Discord + Steam</strong></div></div>
+            <article class="panel verify-copy">
+              <h3>Jedno konto, prosty proces</h3>
+              <p>Pracujemy nad prostym połączeniem konta Discord ze Steamem. Plan zakłada rozpoczęcie weryfikacji przyciskiem w bocie i potwierdzenie konta przez oficjalne logowanie Steam. PHT nie będzie prosić o hasło do Steam.</p>
+              <p class="tiny-note">Funkcja jest w przygotowaniu. Opublikujemy instrukcję i szczegóły, gdy zakończymy testy.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="patroni">
+        <div class="section-inner">
+          <div class="section-head center">
+            <div class="eyebrow">Tworzymy to razem</div>
+            <h2>Patroni medialni</h2>
+            <p class="section-intro">Dziękujemy twórcom, którzy pomagają opowiadać o trzeciej edycji PHT. Klikalne profile i avatary podmienimy, gdy będą gotowe linki i pliki.</p>
+          </div>
+          <div class="patrons-list" id="patrons-list" aria-label="Patroni medialni trzeciej edycji"></div>
+        </div>
+      </section>
+
+      <section class="section" id="edycje">
+        <div class="section-inner">
+          <div class="section-head">
+            <div class="eyebrow">Historia PHT</div>
+            <h2>Poprzednie edycje</h2>
+            <p class="section-intro">Każda edycja zostawia po sobie mecze, statystyki i wspomnienia. Zbieramy materiały, by udostępnić je w jednym miejscu.</p>
+          </div>
+          <div class="editions-grid">
+            <article class="panel edition-card"><span class="edition-number">01</span><h3>PHT · pierwsza edycja</h3><p>Początek projektu w 2019 roku.</p><a href="https://docs.google.com/spreadsheets/d/1if_uv3yXvoAdiA2m-rgnT7ApzKn09cX44Il1dHGqIII/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Otwórz statystyki ↗</a></article>
+            <article class="panel edition-card"><span class="edition-number">02</span><h3>PHT · druga edycja</h3><p>Drugi rozdział turnieju i polskiej społeczności Highlander.</p><a href="https://docs.google.com/spreadsheets/d/1fs9uInI9wSMFo6hHBEnaBSHklSptBig-VdySKF3k6B8/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Otwórz statystyki ↗</a></article>
+            <article class="panel edition-card"><span class="edition-number">03</span><h3>PHT · sezon trzeci</h3><p>Nowa edycja, nowe drużyny i Pick’Em dla widzów.</p><a href="#start">Zobacz aktualną edycję ↑</a></article>
+          </div>
+          <p class="tiny-note">Pełne archiwum meczów, transmisji, wyników i składów rozbudujemy po zebraniu materiałów.</p>
+        </div>
+      </section>
+
+      <section class="section" id="discord">
+        <div class="section-inner">
+          <div class="discord-band">
+            <div><h2>Masz pytanie? Wpadnij na Discorda.</h2><p>Tu znajdziesz ogłoszenia, rekrutację, transmisje i ludzi, z którymi zagrasz.</p></div>
+            <a class="button" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Dołącz na Discorda ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-brand"><img src="assets/pht-logo.png" alt=""><span>Polish Highlander Tournament<br>Polska społeczność Team Fortress 2</span></div>
+        <div class="footer-links"><a href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Discord PHT</a><a href="https://discord.gg/ahFP5jgWz8" target="_blank" rel="noopener noreferrer">Link zapasowy</a><a href="#pickem">PHT Pick’Em</a><a href="#start">Na górę ↑</a></div>
       </div>
+    </footer>
+  </div>
+  <noscript><p class="noscript">Włącz JavaScript, aby zobaczyć listę patronów.</p></noscript>
+  <script>
+    // Prosta konfiguracja do szybkiej zmiany statusu zapisów i uzupełnienia profili patronów.
+    const PHT_CONFIG = {
+      recruitmentOpen: false,
+      recruitmentDate: "18 stycznia 2027",
+      recruitmentUrl: "https://discord.gg/pht",
+      patrons: [
+        { name: "Kimo", url: "", avatar: "" },
+        { name: "ÄUTiBM", url: "", avatar: "" },
+        { name: "Ben CHart", url: "", avatar: "" },
+        { name: "Bochen", url: "", avatar: "" },
+        { name: "Fluff3w", url: "", avatar: "" },
+        { name: "GAWOR", url: "", avatar: "" },
+        { name: "Gibus", url: "", avatar: "" },
+        { name: "Kelesch", url: "", avatar: "" },
+        { name: "Lumikow", url: "", avatar: "" },
+        { name: "M_J_C", url: "", avatar: "" },
+        { name: "Marcin Buczyński", url: "", avatar: "" },
+        { name: "Pan Niespodziewany", url: "", avatar: "" },
+        { name: "Phoney", url: "", avatar: "" },
+        { name: "Puchar", url: "", avatar: "" },
+        { name: "Raisin", url: "", avatar: "" },
+        { name: "rakuna.", url: "", avatar: "" },
+        { name: "Rexis", url: "", avatar: "" },
+        { name: "Suchy", url: "", avatar: "" },
+        { name: "SzejkTiVi", url: "", avatar: "" },
+        { name: "Tirkum", url: "", avatar: "" },
+        { name: "Tribute", url: "", avatar: "" },
+        { name: "Tymo", url: "", avatar: "" },
+        { name: "Walverin", url: "", avatar: "" },
+        { name: "zyzziu", url: "", avatar: "" }
+      ]
+    };
 
-      {error && <p style={{margin:'10px 20px 0', fontSize:12, color:'#f87171'}}>{error}</p>}
-      {!logData && !loading && <div className="home-dashboard">
-      {!error && (() => {
-        // globalRecent = logi otwarte przez kogokolwiek + auto-sync gier admina
-        // Fallback na localStorage jeśli globalRecent jeszcze nie załadowany
-        const localRecent = storageGet('recent') || [];
-        const globalIds   = new Set(globalRecent.map(r => r.log_id));
-        const localOnly   = localRecent.filter(r => !globalIds.has(String(r.id)));
-        // Połącz: global (posortowany) + lokalne których nie ma w global
-        const combined = [
-          ...globalRecent,
-          ...localOnly.map(r => ({ log_id: String(r.id), map: r.map, last_seen: new Date(r.ts || 0).toISOString() })),
-        ];
-        return <RecentSection items={combined} onLoad={(id) => { setInput(`https://logs.tf/${id}`); loadId(id); }} />;
-      })()}
-      <MapPoll isAdmin={isAdmin} profileSteamId={myProfile?.steamId} />
-      </div>}
+    const heroStatus = document.getElementById("recruitment-hero");
+    const statusTitle = document.getElementById("recruitment-status");
+    const statusCopy = document.getElementById("recruitment-copy");
+    if (PHT_CONFIG.recruitmentOpen) {
+      heroStatus.textContent = "Rekrutacja do PHT3 jest otwarta";
+      statusTitle.innerHTML = "Rekrutacja<br>otwarta";
+      statusCopy.textContent = "Dołącz do Discorda i przejdź na kanał rekrutacyjny, aby zgłosić się do PHT3.";
+    } else {
+      heroStatus.textContent = `Rekrutacja do PHT3 rusza ${PHT_CONFIG.recruitmentDate}`;
+      statusTitle.innerHTML = `Startuje<br>${PHT_CONFIG.recruitmentDate}`;
+    }
+    document.querySelectorAll(".recruitment-cta").forEach(link => {
+      link.href = PHT_CONFIG.recruitmentUrl;
+      if (PHT_CONFIG.recruitmentOpen) link.textContent = "Zgłoś się do PHT3 ↗";
+    });
 
-      {!logData && !loading && (
-        <div id="hall-of-fame" className="main-content" style={{padding:'20px 20px 0'}}>
-          {/* Tabs: Hall of Fame + konkursy */}
-          <div className="contest-tabs" style={{display:'flex', gap:6, marginBottom:12, flexWrap:'wrap'}}>
-            <svg className="footer-trophy" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-              <path d="M9 4h14v5h5v3c0 4-2.6 6.7-6.2 7.3A8 8 0 0 1 17 23v3h7v3H8v-3h7v-3a8 8 0 0 1-4.8-3.7C6.6 18.7 4 16 4 12V9h5zm-2 8c0 1.8.8 3.2 2.2 4.1A12 12 0 0 1 9 12V12H7zm18 0v4.1c1.4-.9 2.2-2.3 2.2-4.1H25z"/>
-            </svg>
-            {[{id:'hof', name:'Hall of Fame'}, ...contests].map(tab => (
-              <button key={tab.id} className={activeTab===tab.id ? 'active' : ''} onClick={() => setActiveTab(tab.id)}
-                style={{background: activeTab===tab.id ? '#e8e8e8' : 'transparent',
-                  color: activeTab===tab.id ? '#0f0f0f' : '#555',
-                  border:'1px solid', borderColor: activeTab===tab.id ? '#e8e8e8' : '#2a2a2a',
-                  borderRadius:3, fontSize:11, padding:'3px 10px', cursor:'pointer', fontFamily:'inherit'}}>
-                {tab.name}
-              </button>
-            ))}
-          </div>
+    const patronList = document.getElementById("patrons-list");
+    PHT_CONFIG.patrons.forEach((patron, index) => {
+      const card = document.createElement(patron.url ? "a" : "div");
+      card.className = "patron-card";
+      if (patron.url) {
+        card.href = patron.url;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+        card.setAttribute("aria-label", `Kanał patrona ${patron.name}`);
+      } else {
+        card.setAttribute("aria-label", `${patron.name} — link do kanału zostanie dodany`);
+      }
+      const avatar = document.createElement("span");
+      avatar.className = "patron-avatar";
+      if (patron.avatar) {
+        const image = document.createElement("img");
+        image.src = patron.avatar;
+        image.alt = "";
+        avatar.appendChild(image);
+      } else {
+        avatar.textContent = patron.name.trim().slice(0, 2).toUpperCase();
+      }
+      const label = document.createElement("span");
+      const name = document.createElement("strong");
+      name.textContent = patron.name;
+      const note = document.createElement("small");
+      note.textContent = patron.url ? "Otwórz kanał ↗" : "Patron medialny · link wkrótce";
+      label.append(name, note);
+      card.append(avatar, label);
+      const row = document.createElement("div");
+      row.className = "patron-row";
+      row.style.setProperty("--patron-index", index);
+      row.appendChild(card);
+      patronList.appendChild(row);
+    });
 
-          {/* Leaderboard */}
-          {leaderboard.length > 0 ? (
-            <div className="leaderboard-panel">
-              <div style={{fontSize:10, fontWeight:500, letterSpacing:'0.12em', color:'#666', textTransform:'uppercase', marginBottom:8}}>
-                {activeTab === 'hof' ? 'hall of fame' : contests.find(c=>c.id==activeTab)?.name || ''}
-              </div>
-              <CollapsibleList
-                items={leaderboard}
-                label="player"
-                renderItem={(row, i) => (
-                  <div key={row.steam_id} style={{display:'flex', alignItems:'center', gap:10, padding:'7px 0', borderBottom:'1px solid #161616'}}>
-                    <span style={{fontSize:11, color:'#444', minWidth:18, textAlign:'right'}}>{leaderboard.indexOf(row)+1}</span>
-                    <a href={`https://logs.tf/profile/${toSteam64(row.steam_id)}`} target="_blank" rel="noopener noreferrer"
-                      style={{flex:1, fontSize:13, fontWeight:500, color:'#e8e8e8', textDecoration:'none', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}
-                      onMouseEnter={e=>e.target.style.textDecoration='underline'} onMouseLeave={e=>e.target.style.textDecoration='none'}>
-                      {row.name || row.steam_id}
-                    </a>
-                    <span style={{fontSize:10, color:'#666'}}>{row.games_voted_in}g</span>
-                    <span style={{fontSize:13, fontWeight:500, color:'#e8e8e8', minWidth:20, textAlign:'right'}}>{row.total_votes}</span>
-                  </div>
-                )}
-              />
-            </div>
-          ) : (
-            <p style={{textAlign:'center', color:'#444', fontSize:13, marginTop:20}}>no votes yet</p>
-          )}
-        </div>
-      )}
-
-      {loading && <p style={{textAlign:'center', color:'#555', fontSize:13, marginTop:56}}>loading…</p>}
-
-      {logData && (
-        <div className="match-page" style={{padding:'0 20px'}}>
-          <div className="match-summary">
-          <div className="match-score" style={{display:'flex', alignItems:'center', justifyContent:'center', gap:12, marginTop:28}}>
-            <span className="team-label" style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#378ADD'}}>BLU</span>
-            <span className="team-score" style={{fontSize:44, fontWeight:500, color:'#e8e8e8', lineHeight:1, letterSpacing:'-0.04em'}}>{bScore}</span>
-            <span className="score-divider" style={{fontSize:28, color:'#2a2a2a'}}>—</span>
-            <span className="team-score" style={{fontSize:44, fontWeight:500, color:'#e8e8e8', lineHeight:1, letterSpacing:'-0.04em'}}>{rScore}</span>
-            <span className="team-label" style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#E24B4A'}}>RED</span>
-          </div>
-          <p className="match-map-name" style={{textAlign:'center', fontSize:11, color:'#444', marginTop:4, letterSpacing:'0.05em'}}>{logData.info?.map||''}</p>
-          <div className="match-share" style={{display:'flex', flexDirection:'row', justifyContent:'center', alignItems:'flex-start', gap:10, flexWrap:'nowrap', marginTop:18}}>
-            <button onClick={async () => {
-              const url = `${window.location.origin}/?log=${encodeURIComponent(logId)}&open`;
-              try {
-                if (navigator.clipboard?.writeText) {
-                  await navigator.clipboard.writeText(url);
-                  showToast('✓ link copied');
-                  return;
-                }
-              } catch {}
-              const field = document.createElement('textarea');
-              field.value = url;
-              field.style.position = 'fixed';
-              field.style.opacity = '0';
-              document.body.appendChild(field);
-              field.select();
-              try {
-                showToast(document.execCommand('copy') ? '✓ link copied' : 'copy failed — select the link');
-              } catch {
-                showToast('copy failed — select the link');
-              } finally {
-                field.remove();
-              }
-            }}
-              style={{background:'transparent', border:'1px solid #2a2a2a', borderRadius:3,
-                color:'#777', fontSize:10, padding:'3px 8px', cursor:'pointer', fontFamily:'inherit'}}>
-              copy share link
-            </button>
-            <span style={{fontSize:10, color:'#444', userSelect:'all', wordBreak:'break-all'}}>
-              {window.location.origin}/?log={logId}&amp;open
-            </span>
-          </div>
-
-          <p className="match-vote-status" style={{textAlign:'center', fontSize:12, color:'#555', margin:'16px 0 20px'}}>
-            {!votingOpen && !isAdmin
-              ? <span style={{color:'#f87171'}}>voting closed — {timeLimitMin}min window expired</span>
-              : isAdmin
-                ? <span style={{color:'#f87171'}}>admin — unlimited votes</span>
-                : votesLeft > 0
-                  ? <><b style={{color:'#e8e8e8'}}>{votesLeft}</b> / {MAX_VOTES} votes left · {timeLeft}min remaining</>
-                  : <span style={{color:'#4ade80'}}>✓ voted</span>
-            }
-          </p>
-          </div>
-
-          <div className="team-columns" style={{display:'flex', gap:0}}>
-            <div className="team-column" style={{flex:1, minWidth:0}}>
-              <div className="team-heading" style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#378ADD', textAlign:'center', marginBottom:10}}>BLU</div>
-              {blu.map(p => <PlayerRow key={p.id} p={p} votes={votes} myVotes={myVotes} votesLeft={isAdmin ? 99 : votesLeft} votingOpen={votingOpen || isAdmin} onVote={vote} accent="#378ADD" isSelf={!isAdmin && !!myProfile && toSteam64(p.id) === myProfile.steamId} voteRank={voteRanks.get(p.id)}/>)}
-            </div>
-            <div className="team-divider" style={{width:1, background:'#1e1e1e', margin:'0 14px'}}/>
-            <div className="team-column" style={{flex:1, minWidth:0}}>
-              <div className="team-heading" style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#E24B4A', textAlign:'center', marginBottom:10}}>RED</div>
-              {red.map(p => <PlayerRow key={p.id} p={p} votes={votes} myVotes={myVotes} votesLeft={isAdmin ? 99 : votesLeft} votingOpen={votingOpen || isAdmin} onVote={vote} accent="#E24B4A" isSelf={!isAdmin && !!myProfile && toSteam64(p.id) === myProfile.steamId} voteRank={voteRanks.get(p.id)}/>)}
-            </div>
-          </div>
-
-          {ranked.length > 0 && (votesLeft === 0 || !votingOpen || isAdmin) && (
-            <div className="match-standings">
-              <div className="match-standings-title" style={{fontSize:11, fontWeight:500, letterSpacing:'0.12em', color:'#666', marginBottom:10, textTransform:'uppercase'}}>standings</div>
-              {ranked.map((p,i) => (
-                <div className="match-standing-row" key={p.id} style={{display:'flex', alignItems:'center', gap:12, padding:'7px 0', borderBottom:'1px solid #161616'}}>
-                  <span style={{fontSize:11, color:'#444', minWidth:14}}>{i+1}</span>
-                  <span className="match-standing-name" style={{flex:1, fontSize:13, fontWeight:500, color:'#e8e8e8'}}>{p.name}</span>
-                  <span className="match-standing-team" style={{fontSize:11, fontWeight:500, letterSpacing:'0.08em', color: p.team==='BLU'?'#378ADD':'#E24B4A'}}>{p.team}</span>
-                  <span className={`match-standing-votes${voteRanks.has(p.id) ? ` match-vote-count-rank-${voteRanks.get(p.id)}` : ''}`} style={{fontSize:14, fontWeight:500, color:'#e8e8e8'}}>{votes[p.id]}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {isAdmin && logId && (
-            <div className="match-admin-panel">
-              <div className="match-admin-title">admin · lobby</div>
-              <div className="match-admin-controls">
-                <button className="match-admin-button" onClick={resetLobby}>
-                  reset my votes
-                </button>
-                <label className="match-admin-option">
-                  <input type="checkbox" checked={bypassTimeLimit} onChange={e => setBypassTimeLimit(e.target.checked)}
-                  />
-                  bypass time limit (your view)
-                </label>
-                <label className="match-admin-option">
-                  window:
-                  <input type="number" className="match-admin-number" min="1" max="1440" value={timeLimitMin}
-                    onChange={e => setTimeLimitMin(Math.max(1, parseInt(e.target.value)||30))}
-                  />
-                  min
-                </label>
-                {resetStatus && <span className="match-admin-feedback">{resetStatus}</span>}
-              </div>
-              {/* Contest assignment dla tego lobby */}
-              {contests.length > 0 && (
-                <div className="match-admin-contests">
-                  <span className="match-admin-section-label">contests:</span>
-                  {contests.map(c => {
-                    const inContest = c.logs.some(l => l.log_id === logId);
-                    return (
-                      <button key={c.id} className={`match-admin-button${inContest ? ' is-active' : ''}`} aria-pressed={inContest}
-                        onClick={async () => {
-                          await adminFetch(inContest ? 'remove_log_from_contest' : 'add_log_to_contest',
-                            { contestId: c.id, logId });
-                          refreshContests();
-                        }}>
-                        {inContest ? `✓ ${c.name}` : `+ ${c.name}`}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              {/* Exclude z HoF */}
-              {(() => {
-                const setting = globalRecent.find(r => r.log_id === logId);
-                const excluded = setting?.excluded || false;
-                return (
-                  <div className="match-admin-exclude-row">
-                    <button className={`match-admin-button${excluded ? ' is-active' : ''}`} aria-pressed={excluded}
-                      onClick={async () => { await adminFetch('toggle_excluded', {logId}); refreshGlobalRecent(); }}>
-                      {excluded ? '✓ excluded from HoF' : 'exclude from HoF'}
-                    </button>
-                  </div>
-                );
-              })()}
-            </div>
-          )}
-        </div>
-      )}
-    </div>{Toast}
-    {profileOpen && <ProfileModal onClose={() => setProfileOpen(false)} myProfile={myProfile} onSave={setMyProfile} onUnlink={unlinkProfile} steamName={steamName} steamAvatar={steamAvatar}/>}
-    </>
-  );
-}
-
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
-</script>
+    const menuToggle = document.getElementById("menu-toggle");
+    const navLinks = document.getElementById("nav-links");
+    menuToggle.addEventListener("click", () => {
+      const open = navLinks.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(open));
+    });
+    navLinks.addEventListener("click", event => {
+      if (event.target.closest("a")) {
+        navLinks.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+  </script>
 </body>
 </html>
+

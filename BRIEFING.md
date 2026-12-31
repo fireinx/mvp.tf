@@ -1,82 +1,25 @@
-# TF2 MVP Voting — Project Briefing
+# PHT — Project Briefing
 
-## Co robimy
-Aplikacja do głosowania na MVP po meczu Team Fortress 2.
-Użytkownik wkleja link z logs.tf → apka pobiera graczy → można głosować +1 (3 głosy per sesja).
+## Current work
+The root `index.html` is being converted from the MVP voting interface into the public landing page for Polish Highlander Tournament. This is a working draft on `fireinx-usprawnienia-mvp`; it has not been merged into `main` or deployed.
 
-## Domena
-- `mvp.tf` kupiona na OVHcloud (27,99 zł/rok)
-- Deploy: Vercel (darmowy plan)
+## Site content
+- PHT3 hero, poster, recruitment status, and Discord calls to action.
+- Short introduction to Highlander and onboarding for newer competitive players.
+- Current PHT3 map pool, trailer placeholder, patron roster, and past edition statistics links.
+- PHT Pick’Em overview and expandable rules for test phase, live questions, match picks, streaks, and prizes.
+- Draft account verification explanation. The verification flow is not implemented.
 
-## Wersje UI
-- `index.html` — Modern 2.0, domyślny interfejs.
-- `legacy/index-v1.html` — zachowany snapshot Legacy 1.0.
-- Modern 2.0 zmienia warstwę wizualną; logika i funkcje aplikacji pozostają wspólne.
+Recruitment date and link are configured in `PHT_CONFIG` in `index.html`. Patron names, links, and avatar paths are configured in the same object. Current patron links and avatars are placeholders until their assets and URLs are supplied.
 
-## Legacy 1.0
-- Dark mode: tło #0f0f0f, tekst #e8e8e8
-- Font: DM Mono
-- Kolory drużyn: BLU #378ADD / RED #E24B4A
-- Minimalistyczny: zero gradientów, płaskie przyciski, cienkie bordery
-- Wynik meczu centralnie, lista graczy w dwóch kolumnach, ranking na dole
-- 3 głosy per sesja (localStorage), max 1 głos na gracza
+## Assets
+- `assets/yard-background.png` remains the page background.
+- `assets/pht-logo.png` is the supplied PHT logo.
+- `assets/pht3-poster.jpg` is the supplied season 3 poster, optimized for web display.
 
-## Problem do rozwiązania
-logs.tf API blokuje CORS — przeglądarka nie może bezpośrednio fetchować
-`https://logs.tf/api/v1/log/{id}`.
+## Existing MVP project
+The current production application is preserved unchanged on `main` at commit `3b38b01860cde9ba842e6060b22a86c5674227aa`. The same snapshot is preserved in the `mvp.tf-archive` branch. Keep the existing API Functions, database integration, `vendor/`, and `legacy/` files intact while the PHT page is being developed.
 
-Rozwiązanie: **Vercel Serverless Function** jako proxy.
+## Deployment
+Do not deploy or change domain settings as part of this draft. `main` and the production domain remain unchanged. Domain and archive routing need a separate decision before launch.
 
-## Architektura (do zbudowania)
-
-```
-przeglądarka
-    ↓ fetch("/api/log?id=4066082")
-Vercel Function (api/log.js)
-    ↓ fetch("https://logs.tf/api/v1/log/4066082")  ← serwer nie ma CORS
-logs.tf API
-    ↑ zwraca JSON
-Vercel Function
-    ↑ zwraca JSON z nagłówkiem Access-Control-Allow-Origin: *
-przeglądarka → renderuje graczy
-```
-
-## Struktura projektu do stworzenia
-
-```
-tf2-mvp/
-├── api/
-│   └── log.js          ← Vercel serverless function (proxy do logs.tf)
-├── public/
-│   └── index.html      ← cała apka (React z CDN, bez buildu)
-├── package.json        ← minimalny, tylko dla Vercel
-└── vercel.json         ← routing
-```
-
-## Głosowanie / storage
-- Głosy są **per mecz** (key: logId)
-- Limit per sesja w localStorage (nie współdzielony między użytkownikami)
-- Na przyszłość: można podpiąć Vercel KV (darmowe 256MB) żeby głosy były shared
-
-## Kroki wdrożenia
-1. Zbudować strukturę plików (patrz niżej)
-2. `git init && git push` do nowego repo GitHub
-3. Vercel → Import project → deploy automatyczny
-4. Vercel → Settings → Domains → dodać `mvp.tf`
-5. OVHcloud → DNS → dodać rekordy od Vercel
-
-## API logs.tf — format odpowiedzi
-GET `https://logs.tf/api/v1/log/{id}`
-
-Klucze których używamy:
-- `info.map` — nazwa mapy
-- `info.title` — tytuł meczu
-- `info.date` — timestamp
-- `teams.Blue.score` / `teams.Red.score` — wyniki
-- `teams.Blue.players` / `teams.Red.players` — tablice SteamID
-- `players.{steamId}.kills/deaths/dapm/class_stats` — statystyki
-- `names.{steamId}` — nick gracza
-- `success` — czy log istnieje
-
-## UI — aktualny kod
-Patrz plik: `index.html` (w tym samym folderze)
