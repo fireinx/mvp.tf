@@ -127,7 +127,7 @@
     .hero {
       min-height: min(810px, calc(100vh - 92px));
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(300px, .7fr);
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
       align-items: center;
       gap: clamp(24px, 5vw, 74px);
       width: min(calc(100% - 64px), var(--max));
@@ -162,16 +162,25 @@
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
     .hero-note { display: flex; align-items: center; gap: 11px; margin-top: 25px; color: var(--gold-light); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 5px rgba(228, 173, 75, .12); }
-    .poster-shell { position: relative; max-width: 430px; justify-self: end; padding: 12px; border: 1px solid var(--gold); background: rgba(15, 12, 10, .72); box-shadow: 18px 22px 0 rgba(10, 8, 7, .45), var(--shadow); transform: rotate(1deg); }
-    .poster-shell::before { content: "PHT · SEZON 03"; position: absolute; top: -13px; left: 21px; padding: 4px 11px; background: var(--gold); color: var(--ink); font-size: 9px; font-weight: 900; letter-spacing: .16em; }
+    .poster-shell { position: relative; width: min(100%, 620px); justify-self: center; padding: 14px; border: 1px solid var(--gold); background: rgba(15, 12, 10, .78); box-shadow: 18px 22px 0 rgba(10, 8, 7, .45), var(--shadow); }
+    .poster-shell::before { content: "PLAKAT PROMOCYJNY"; position: absolute; top: -14px; left: 50%; padding: 5px 13px; background: var(--gold); color: var(--ink); font-size: 10px; font-weight: 900; letter-spacing: .16em; white-space: nowrap; transform: translateX(-50%); }
     .poster-shell img { display: block; width: 100%; height: auto; }
     .poster-caption { margin: 10px 0 0; color: var(--muted); font-size: 10px; text-align: center; letter-spacing: .12em; text-transform: uppercase; }
     .hero-stats { width: min(calc(100% - 64px), var(--max)); margin: 0 auto 42px; display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); background: rgba(20, 16, 13, .6); }
-    .stat { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 18px 12px; border-right: 1px solid var(--line); }
+    .stat { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; padding: 22px 13px 20px; border-right: 1px solid var(--line); text-align: center; }
     .stat:last-child { border-right: 0; }
-    .stat strong { color: var(--gold-light); font-family: Impact, "Arial Narrow", sans-serif; font-size: clamp(18px, 2vw, 23px); letter-spacing: .04em; white-space: nowrap; }
+    .stat strong { color: var(--gold-light); font-family: Impact, "Arial Narrow", sans-serif; font-size: clamp(20px, 2.2vw, 27px); letter-spacing: .04em; white-space: nowrap; }
     .stat:last-child strong { font-size: clamp(16px, 1.8vw, 22px); white-space: nowrap; }
-    .stat span { color: var(--muted); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+    .stat span { color: var(--muted); font-size: 10px; letter-spacing: .12em; line-height: 1.5; text-transform: uppercase; }
+    .medal-thumbs { width: min(100%, 245px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
+    .medal-thumb { padding: 3px; border: 1px solid rgba(228,173,75,.38); background: rgba(255,255,255,.035); cursor: zoom-in; transition: transform .18s, border-color .18s, background .18s; }
+    .medal-thumb:hover { transform: translateY(-2px); border-color: var(--gold-light); background: rgba(228,173,75,.1); }
+    .medal-thumb img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: contain; }
+    .medal-dialog { width: min(92vw, 660px); max-width: none; max-height: 92vh; padding: 18px; border: 1px solid var(--gold); background: rgba(20,16,13,.98); color: var(--cream); box-shadow: 0 24px 80px #000b; }
+    .medal-dialog::backdrop { background: rgba(0,0,0,.82); backdrop-filter: blur(5px); }
+    .medal-dialog img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(92vh - 82px); margin: 0 auto; object-fit: contain; }
+    .medal-dialog-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--gold-light); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .medal-dialog-close { padding: 6px 10px; border: 1px solid var(--line); background: transparent; color: var(--cream); cursor: pointer; }
     .section { padding: clamp(66px, 9vw, 112px) 32px; }
     .section-inner { width: min(100%, var(--max)); margin: 0 auto; }
     .section-head { max-width: 720px; margin-bottom: 39px; }
@@ -180,10 +189,25 @@
     h2 { margin: 12px 0 14px; color: var(--gold-light); font-size: clamp(35px, 5vw, 62px); line-height: .98; letter-spacing: .035em; text-transform: uppercase; }
     .section-intro { max-width: 680px; color: #dfd1b4; font-size: 16px; }
     .panel { border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); }
-    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     .about-card { min-height: 250px; padding: clamp(24px, 4vw, 44px); }
     .about-card h3 { margin: 0 0 14px; color: var(--gold-light); font-size: 25px; letter-spacing: .03em; text-transform: uppercase; }
     .about-card p { margin-bottom: 0; color: #dfd1b4; }
+    .role-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; transition: transform .18s, border-color .18s, background .18s; }
+    .role-card:hover { transform: translateY(-3px); }
+    .role-card .role-tag { margin-top: auto; padding-top: 25px; font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .role-patrons { border-color: rgba(164, 221, 80, .55); background: linear-gradient(140deg, rgba(164,221,80,.11), rgba(25,20,16,.91) 58%); }
+    .role-patrons h3, .role-patrons .role-tag { color: #c4ee78; }
+    .role-patrons:hover { border-color: #c4ee78; }
+    .role-mentors { border-color: rgba(174, 122, 255, .54); background: linear-gradient(140deg, rgba(174,122,255,.12), rgba(25,20,16,.91) 58%); }
+    .role-mentors h3, .role-mentors .role-tag { color: #c9a7ff; }
+    .role-mentors:hover { border-color: #c9a7ff; }
+    .map-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .map-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); background: rgba(25,20,16,.93); color: var(--cream); text-decoration: none; transition: transform .18s, border-color .18s; }
+    .map-card:hover { transform: translateY(-3px); border-color: var(--gold-light); }
+    .map-card img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; background: #211a14; }
+    .map-card strong { display: block; padding: 11px 12px 12px; font-family: Impact, "Arial Narrow", sans-serif; font-size: clamp(13px, 1.25vw, 17px); letter-spacing: .035em; overflow-wrap: anywhere; }
+    .map-card small { display: block; padding: 0 12px 12px; color: var(--gold-light); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
     .class-line { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 23px; }
     .class-line span { padding: 5px 9px; border: 1px solid rgba(228, 173, 75, .26); color: var(--gold-light); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
     .recruitment-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .65fr); gap: 25px; align-items: stretch; }
@@ -250,6 +274,10 @@
     .patron-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
     .patron-row::after { content: ""; position: absolute; top: 50%; right: -4px; width: 8px; height: 8px; border: 1px solid var(--gold); border-radius: 50%; background: var(--ink); transform: translateY(-50%); }
     .patron-row:nth-child(even)::after { right: auto; left: -4px; }
+    .mentor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .mentor-card { display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 11px 14px; border: 1px solid rgba(174,122,255,.42); background: linear-gradient(120deg, rgba(174,122,255,.1), rgba(24,19,15,.94)); }
+    .mentor-avatar { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border: 1px solid rgba(201,167,255,.65); border-radius: 50%; background: rgba(174,122,255,.16); color: #d7beff; font-family: Impact, "Arial Narrow", sans-serif; font-size: 13px; }
+    .mentor-card strong { overflow-wrap: anywhere; color: var(--cream); font-size: 13px; }
     .editions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
     .edition-card { padding: 27px; min-height: 230px; display: flex; flex-direction: column; align-items: flex-start; }
     .edition-card .edition-number { color: rgba(228, 173, 75, .52); font-family: Impact, "Arial Narrow", sans-serif; font-size: 54px; line-height: .9; }
@@ -268,13 +296,14 @@
     .footer-links a:hover { color: var(--gold-light); }
     .noscript { width: min(calc(100% - 32px), var(--max)); margin: 10px auto; color: var(--gold-light); }
     @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr .75fr; width: min(calc(100% - 42px), var(--max)); }
+      .hero { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); width: min(calc(100% - 42px), var(--max)); }
       .nav-wrap { width: min(calc(100% - 28px), var(--max)); gap: 12px; }
       .brand-copy span { display: none; }
       .nav-links { gap: 13px; }
       .nav-links a:not(.button) { font-size: 10px; }
       .nav-links .button { min-height: 38px; padding: 8px 12px; font-size: 9px; }
       .hero-stats { width: min(calc(100% - 42px), var(--max)); }
+      .map-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .trailer-wrap, .recruitment-grid { grid-template-columns: 1.1fr .9fr; }
     }
     @media (max-width: 700px) {
@@ -291,7 +320,7 @@
       .hero { min-height: auto; grid-template-columns: 1fr; gap: 38px; width: calc(100% - 38px); padding: 67px 0 38px; }
       h1 { font-size: clamp(48px, 14vw, 72px); }
       .hero-lead { font-size: 16px; }
-      .poster-shell { width: min(82%, 350px); justify-self: center; margin: 0 10px; }
+      .poster-shell { width: min(100%, 500px); justify-self: center; margin: 0; padding: 10px; }
       .hero-stats { width: calc(100% - 38px); margin-bottom: 10px; }
       .hero-stats { grid-template-columns: repeat(2, 1fr); }
       .stat { flex-direction: column; align-items: center; gap: 2px; padding: 14px 5px; text-align: center; }
@@ -301,6 +330,11 @@
       .stat span { font-size: 8px; }
       .section { padding: 66px 18px; }
       .about-grid, .recruitment-grid, .trailer-wrap, .pickem-intro, .verify-grid { grid-template-columns: 1fr; }
+      .map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .map-card:last-child { grid-column: 1/-1; }
+      .mentor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .mentor-card { gap: 8px; padding: 9px; }
+      .mentor-avatar { width: 34px; height: 34px; flex-basis: 34px; }
       .recruit-status { min-height: 240px; }
       .trailer-placeholder { min-height: 250px; }
       .pickem-grid, .detail-grid { grid-template-columns: 1fr; }
@@ -344,7 +378,7 @@
         <div class="hero-copy">
           <div class="eyebrow">Sezon trzeci · społeczność TF2</div>
           <h1 id="hero-title">Twój pierwszy krok<span>w competitive TF2</span></h1>
-          <p class="hero-lead">Polish Highlander Tournament to turniej Highlander 9 na 9 dla graczy, którzy chcą spróbować zorganizowanej rywalizacji, nauczyć się gry zespołowej i poznać competitive od środka.</p>
+          <p class="hero-lead">Polish Highlander Tournament to turniej Highlandera w formacie 9 na 9 dla graczy, którzy chcą spróbować zorganizowanej rywalizacji, nauczyć się gry zespołowej i poznać competitive od środka.</p>
           <div class="hero-actions">
             <a class="button" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Dołącz na Discorda <span aria-hidden="true">↗</span></a>
             <a class="button secondary" href="#pickem">Poznaj PHT Pick’Em</a>
@@ -353,14 +387,28 @@
         </div>
         <figure class="poster-shell">
       <img src="assets/pht3-poster.jpg" alt="Plakat Polish Highlander Tournament — sezon 3">
-          <figcaption class="poster-caption">Polish Highlander Tournament · edycja 3</figcaption>
+          <figcaption class="poster-caption">Polish Highlander Tournament · sezon trzeci</figcaption>
         </figure>
       </section>
 
       <div class="hero-stats" aria-label="Szczegóły turnieju">
-        <div class="stat"><strong>9 v 9</strong><span>Highlander</span></div>
+        <div class="stat"><strong>9 vs 9</strong><span>Tryb Highlander</span></div>
         <div class="stat"><strong>2500 PLN</strong><span>Pula nagród turnieju</span></div>
-        <div class="stat"><strong>MEDAL</strong><span>Pamiątkowy dla każdego uczestnika</span></div>
+        <div class="stat stat-medals">
+          <strong>Pamiątkowy medal</strong><span>Dla każdego uczestnika</span>
+          <div class="medal-thumbs" aria-label="Podgląd pamiątkowych medali">
+            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-01.webp" aria-label="Powiększ medal PHT 1"><img src="assets/medals/medal-01.webp" alt="Medal PHT 1"></button>
+            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-02.webp" aria-label="Powiększ medal PHT 2"><img src="assets/medals/medal-02.webp" alt="Medal PHT 2"></button>
+            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-03.webp" aria-label="Powiększ medal PHT 3"><img src="assets/medals/medal-03.webp" alt="Medal PHT 3"></button>
+            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-04.webp" aria-label="Powiększ medal PHT 4"><img src="assets/medals/medal-04.webp" alt="Medal PHT 4"></button>
+            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-05.webp" aria-label="Powiększ medal PHT 5"><img src="assets/medals/medal-05.webp" alt="Medal PHT 5"></button>
+            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-06.webp" aria-label="Powiększ medal PHT 6"><img src="assets/medals/medal-06.webp" alt="Medal PHT 6"></button>
+            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-07.webp" aria-label="Powiększ medal PHT 7"><img src="assets/medals/medal-07.webp" alt="Medal PHT 7"></button>
+            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-08.webp" aria-label="Powiększ medal PHT 8"><img src="assets/medals/medal-08.webp" alt="Medal PHT 8"></button>
+            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-09.webp" aria-label="Powiększ medal PHT 9"><img src="assets/medals/medal-09.webp" alt="Medal PHT 9"></button>
+            <button class="medal-thumb" type="button" data-medal-src="assets/medals/medal-10.webp" aria-label="Powiększ medal PHT 10"><img src="assets/medals/medal-10.webp" alt="Medal PHT 10"></button>
+          </div>
+        </div>
         <div class="stat"><strong>2019 → 2027</strong><span>Od pierwszej edycji do dziś</span></div>
       </div>
 
@@ -382,6 +430,16 @@
               <p>PHT tworzy polska społeczność TF2. Chcemy pokazać, że competitive może być przyjaznym miejscem na początek: można tu poznać podstawy gry turniejowej, znaleźć drużynę i zdobyć pierwsze doświadczenie.</p>
               <p class="tiny-note">Pierwsza edycja PHT odbyła się w 2019 roku. Teraz wracamy z trzecią odsłoną turnieju.</p>
             </article>
+            <a class="panel about-card role-card role-patrons" href="#patroni">
+              <h3>Patroni medialni</h3>
+              <p>Twórcy i kanały, które pokazują mecze, publikują materiały i pomagają dotrzeć z PHT do widzów. Zobacz, kto wspiera trzecią edycję.</p>
+              <span class="role-tag">Poznaj patronów ↗</span>
+            </a>
+            <a class="panel about-card role-card role-mentors" href="#mentorzy">
+              <h3>Mentorzy</h3>
+              <p>Doświadczeni gracze pomogą drużynom przygotować się od podstaw: od wspólnej gry i komunikacji po turniejowe decyzje.</p>
+              <span class="role-tag">Zobacz mentorów ↗</span>
+            </a>
           </div>
         </div>
       </section>
@@ -460,11 +518,15 @@
         <div class="section-inner">
           <div class="section-head">
             <div class="eyebrow">Sezon trzeci</div>
-            <h2>Map pool PHT3</h2>
+            <h2>Lista map PHT3</h2>
             <p class="section-intro">Pięć map wybranych do trzeciej edycji turnieju.</p>
           </div>
-          <div class="panel about-card">
-            <div class="class-line map-list" aria-label="Map pool PHT3"><span>pl_vigil_rc10</span><span>pl_upward_f12</span><span>cp_steel_f12</span><span>koth_product_final</span><span>koth_ashville_final2</span></div>
+          <div class="map-grid" aria-label="Mapy PHT3">
+            <a class="map-card" href="https://tf2maps.net/downloads/vigil.1232/" target="_blank" rel="noopener noreferrer"><img src="assets/maps/pl-vigil.webp" alt="Widok mapy Vigil"><strong>pl_vigil_rc10</strong><small>Otwórz mapę ↗</small></a>
+            <a class="map-card" href="https://tf2maps.net/downloads/refresh-upward.11836/" target="_blank" rel="noopener noreferrer"><img src="assets/maps/pl-upward.webp" alt="Widok mapy Upward"><strong>pl_upward_f12</strong><small>Otwórz mapę ↗</small></a>
+            <a class="map-card" href="https://tf2maps.net/downloads/refresh-cp_steel.10850/" target="_blank" rel="noopener noreferrer"><img src="assets/maps/cp-steel.webp" alt="Widok mapy Steel"><strong>cp_steel_f12</strong><small>Otwórz mapę ↗</small></a>
+            <a class="map-card" href="https://tf2maps.net/downloads/product.1063/" target="_blank" rel="noopener noreferrer"><img src="assets/maps/koth-product.webp" alt="Widok mapy Product"><strong>koth_product_final</strong><small>Otwórz mapę ↗</small></a>
+            <a class="map-card" href="https://tf2maps.net/search/?q=koth_ashville_final2" target="_blank" rel="noopener noreferrer"><img src="assets/maps/koth-ashville.webp" alt="Widok mapy Ashville"><strong>koth_ashville_final2</strong><small>Znajdź mapę ↗</small></a>
           </div>
         </div>
       </section>
@@ -549,6 +611,30 @@
         </div>
       </section>
 
+      <section class="section" id="mentorzy">
+        <div class="section-inner">
+          <div class="section-head center">
+            <div class="eyebrow">Wsparcie dla drużyn</div>
+            <h2>Mentorzy PHT3</h2>
+            <p class="section-intro">Doświadczeni gracze, którzy pomogą każdej drużynie przygotować się do turnieju. Więcej informacji o tym, jak będzie wyglądać współpraca, dodamy później.</p>
+          </div>
+          <div class="mentor-grid" aria-label="Lista mentorów PHT3">
+            <div class="mentor-card"><span class="mentor-avatar">DS</span><strong>dsaf .xio</strong></div>
+            <div class="mentor-card"><span class="mentor-avatar">EL</span><strong>Elysioner</strong></div>
+            <div class="mentor-card"><span class="mentor-avatar">KE</span><strong>keicam</strong></div>
+            <div class="mentor-card"><span class="mentor-avatar">LI</span><strong>lit</strong></div>
+            <div class="mentor-card"><span class="mentor-avatar">NA</span><strong>Nady</strong></div>
+            <div class="mentor-card"><span class="mentor-avatar">NO</span><strong>Norbiii</strong></div>
+            <div class="mentor-card"><span class="mentor-avatar">PI</span><strong>piquu &gt;.&lt;</strong></div>
+            <div class="mentor-card"><span class="mentor-avatar">SS</span><strong>sslony</strong></div>
+            <div class="mentor-card"><span class="mentor-avatar">ST</span><strong>stan</strong></div>
+            <div class="mentor-card"><span class="mentor-avatar">ST</span><strong>STiNGHAN</strong></div>
+            <div class="mentor-card"><span class="mentor-avatar">SU</span><strong>Sunflower</strong></div>
+            <div class="mentor-card"><span class="mentor-avatar">UN</span><strong>Un4given</strong></div>
+          </div>
+        </div>
+      </section>
+
       <section class="section" id="edycje">
         <div class="section-inner">
           <div class="section-head">
@@ -583,6 +669,10 @@
     </footer>
   </div>
   <noscript><p class="noscript">Włącz JavaScript, aby zobaczyć listę patronów.</p></noscript>
+  <dialog class="medal-dialog" id="medal-dialog" aria-labelledby="medal-dialog-title">
+    <div class="medal-dialog-top"><strong id="medal-dialog-title">Podgląd medalu</strong><button class="medal-dialog-close" type="button" aria-label="Zamknij podgląd">Zamknij ✕</button></div>
+    <img id="medal-dialog-image" src="" alt="Powiększony medal PHT">
+  </dialog>
   <script>
     // Prosta konfiguracja do szybkiej zmiany statusu zapisów i uzupełnienia profili patronów.
     const PHT_CONFIG = {
@@ -667,6 +757,20 @@
       row.style.setProperty("--patron-index", index);
       row.appendChild(card);
       patronList.appendChild(row);
+    });
+
+    const medalDialog = document.getElementById("medal-dialog");
+    const medalDialogImage = document.getElementById("medal-dialog-image");
+    document.querySelectorAll(".medal-thumb").forEach((button, index) => {
+      button.addEventListener("click", () => {
+        medalDialogImage.src = button.dataset.medalSrc;
+        medalDialogImage.alt = `Powiększony medal PHT ${index + 1}`;
+        medalDialog.showModal();
+      });
+    });
+    medalDialog.querySelector(".medal-dialog-close").addEventListener("click", () => medalDialog.close());
+    medalDialog.addEventListener("click", event => {
+      if (event.target === medalDialog) medalDialog.close();
     });
 
     const menuToggle = document.getElementById("menu-toggle");
