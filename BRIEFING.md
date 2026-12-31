@@ -18,7 +18,7 @@ Recruitment date and link are configured in `PHT_CONFIG` in `index.html`. Patron
 - `assets/pht3-poster.jpg` is the supplied season 3 poster, optimized for web display.
 
 ## Existing MVP project
-The current production application is preserved unchanged on `main` at commit `3b38b01860cde9ba842e6060b22a86c5674227aa`. It can also be found in the local `mvp.tf-archive` branch created from that commit. Keep the existing API Functions, database integration, `vendor/`, and `legacy/` files intact while the PHT page is being developed.
+The current production application is preserved unchanged on `main` at commit `3b38b01860cde9ba842e6060b22a86c5674227aa`. The same snapshot is preserved in the `mvp.tf-archive` branch. Keep the existing API Functions, database integration, `vendor/`, and `legacy/` files intact while the PHT page is being developed.
 
 ## Deployment
 Do not deploy or change domain settings as part of this draft. `main` and the production domain remain unchanged. Domain and archive routing need a separate decision before launch.
