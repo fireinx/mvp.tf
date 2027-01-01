@@ -173,15 +173,6 @@
     .poster-shell::before { content: "PLAKAT PROMOCYJNY"; position: absolute; top: -14px; left: 50%; padding: 5px 13px; background: var(--gold); color: var(--ink); font-size: 10px; font-weight: 900; letter-spacing: .16em; white-space: nowrap; transform: translateX(-50%); }
     .poster-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
     .poster-open img { display: block; width: 100%; height: auto; }
-    .creator-signature { position: absolute; z-index: 3; top: -8px; right: -32px; display: block; width: 176px; height: 64px; overflow: visible; color: inherit; text-decoration: none; transform: rotate(-30deg); transform-origin: 50% 50%; filter: drop-shadow(0 3px 3px rgba(0,0,0,.9)); }
-    .creator-signature svg { display: block; width: 100%; height: 100%; overflow: visible; }
-    .creator-signature text { font-family: "Segoe Script", "Brush Script MT", "URW Chancery L", cursive; font-size: 36px; font-style: italic; font-weight: 600; letter-spacing: -2px; paint-order: stroke fill; text-anchor: middle; }
-    .creator-signature .signature-outline { fill: url(#signature-gold); stroke: #080706; stroke-width: 6px; stroke-linejoin: round; }
-    .creator-signature .signature-bevel { fill: url(#signature-gold); stroke: #24170d; stroke-width: 1.6px; stroke-linejoin: round; }
-    .creator-signature .signature-swoosh { fill: none; stroke: #080706; stroke-width: 7px; stroke-linecap: round; stroke-linejoin: round; }
-    .creator-signature .signature-swoosh-highlight { fill: none; stroke: url(#signature-gold); stroke-width: 3px; stroke-linecap: round; }
-    
-    .creator-signature:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
     .poster-caption { margin: 10px 0 0; color: var(--muted); font-size: 10px; text-align: center; letter-spacing: .12em; text-transform: uppercase; }
     .poster-caption { margin: 10px 0 0; color: var(--muted); font-size: 10px; text-align: center; letter-spacing: .12em; text-transform: uppercase; }
     .hero-stats { width: min(calc(100% - 64px), var(--max)); margin: 0 auto 42px; display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); background: rgba(20, 16, 13, .6); }
@@ -385,8 +376,7 @@
       h1 { font-size: clamp(48px, 14vw, 72px); }
       .hero-lead { font-size: 16px; }
       .poster-shell { width: min(100%, 500px); justify-self: center; margin: 0; padding: 10px; }
-      .creator-signature { top: -5px; right: -22px; width: 144px; height: 52px; }
-      .creator-signature text { font-size: 30px; }
+
       .hero-stats { width: calc(100% - 38px); margin-bottom: 10px; }
       .ambient-leaf:nth-child(n+9) { display: none; }
       .hero-stats { grid-template-columns: repeat(2, 1fr); }
@@ -479,19 +469,7 @@
           <button class="poster-open" id="poster-open" type="button" aria-label="Otwórz pełny plakat PHT3">
             <img src="assets/pht3-poster.jpg" alt="Plakat Polish Highlander Tournament — sezon 3. Kliknij, aby zobaczyć pełną wersję.">
           </button>
-          <a class="creator-signature" href="https://steamcommunity.com/id/Tagoz" target="_blank" rel="noopener noreferrer" aria-label="Tagoz — profil twórcy na Steam" title="Tagoz — profil twórcy na Steam">
-            <svg viewBox="0 0 220 80" role="img" aria-hidden="true">
-              <defs>
-                <linearGradient id="signature-gold" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#fff9e8"/><stop offset=".2" stop-color="#fff0b2"/><stop offset=".48" stop-color="#ffd04f"/><stop offset=".76" stop-color="#f59b22"/><stop offset="1" stop-color="#c65d0b"/>
-                </linearGradient>
-              </defs>
-              <path class="signature-swoosh" d="M 86 72 Q 145 78 198 54"/><path class="signature-swoosh-highlight" d="M 86 72 Q 145 78 198 54"/>
-              <text class="signature-outline" x="110" y="56">By Tagoz</text>
-              <text class="signature-bevel" x="110" y="56">By Tagoz</text>
-            </svg>
-          </a>
-          <figcaption class="poster-caption">Kliknij plakat, aby zobaczyć pełną wersję · autor: Tagoz</figcaption>
+          <figcaption class="poster-caption">Kliknij plakat, aby zobaczyć pełną wersję · autor: Tagoz &amp; Chocolate</figcaption>
         </figure>
       </section>
 
