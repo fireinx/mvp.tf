@@ -49,10 +49,17 @@
       background: linear-gradient(180deg, rgba(17, 13, 10, .55), rgba(17, 13, 10, .78) 44%, rgba(17, 13, 10, .92));
       pointer-events: none;
     }
+    .leaf-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .ambient-leaf { position: absolute; top: var(--leaf-top); left: var(--leaf-left); width: var(--leaf-size); height: var(--leaf-size); color: var(--leaf-color); opacity: .3; filter: drop-shadow(0 2px 5px rgba(0,0,0,.4)); transform: translate3d(0,0,0) rotate(var(--leaf-rotation)); transition: transform .22s ease-out; }
+    .ambient-leaf svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .ambient-leaf path:first-child { fill: currentColor; }
+    .ambient-leaf path:last-child { fill: none; stroke: rgba(31,20,12,.64); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
     a { color: inherit; }
     button, a { -webkit-tap-highlight-color: transparent; }
     button { font: inherit; }
     .site-frame {
+      position: relative;
+      z-index: 1;
       width: min(calc(100% - 24px), 1450px);
       margin: 12px auto;
       border: 1px solid var(--gold);
@@ -368,6 +375,7 @@
       .creator-signature { top: -5px; right: -22px; width: 144px; height: 52px; }
       .creator-signature text { font-size: 30px; }
       .hero-stats { width: calc(100% - 38px); margin-bottom: 10px; }
+      .ambient-leaf:nth-child(n+5) { display: none; }
       .hero-stats { grid-template-columns: repeat(2, 1fr); }
       .stat { flex-direction: column; align-items: center; gap: 2px; padding: 14px 5px; text-align: center; }
       .medal-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -405,6 +413,14 @@
   </style>
 </head>
 <body>
+  <div class="leaf-layer" id="leaf-layer" aria-hidden="true">
+    <span class="ambient-leaf" data-depth="0.016" data-phase="0.4" style="--leaf-top:12%;--leaf-left:8%;--leaf-size:25px;--leaf-color:#bf7440;--leaf-rotation:-24deg"><svg viewBox="0 0 48 48"><path d="M24 3l3 9 8-5-1 10 10-1-6 8 8 4-10 3 2 9-9-5-5 10-5-10-9 5 2-9-10-3 8-4-6-8 10 1-1-10 8 5z"/><path d="M24 44V24m0 9-8-7m8 2 8-8m-8 18 8-4"/></svg></span>
+    <span class="ambient-leaf" data-depth="0.024" data-phase="1.7" style="--leaf-top:25%;--leaf-left:87%;--leaf-size:20px;--leaf-color:#d09a4d;--leaf-rotation:18deg"><svg viewBox="0 0 48 48"><path d="M24 3l3 9 8-5-1 10 10-1-6 8 8 4-10 3 2 9-9-5-5 10-5-10-9 5 2-9-10-3 8-4-6-8 10 1-1-10 8 5z"/><path d="M24 44V24m0 9-8-7m8 2 8-8m-8 18 8-4"/></svg></span>
+    <span class="ambient-leaf" data-depth="0.012" data-phase="2.8" style="--leaf-top:44%;--leaf-left:5%;--leaf-size:17px;--leaf-color:#b96538;--leaf-rotation:42deg"><svg viewBox="0 0 48 48"><path d="M24 3l3 9 8-5-1 10 10-1-6 8 8 4-10 3 2 9-9-5-5 10-5-10-9 5 2-9-10-3 8-4-6-8 10 1-1-10 8 5z"/><path d="M24 44V24m0 9-8-7m8 2 8-8m-8 18 8-4"/></svg></span>
+    <span class="ambient-leaf" data-depth="0.02" data-phase="4.1" style="--leaf-top:58%;--leaf-left:91%;--leaf-size:27px;--leaf-color:#c78b45;--leaf-rotation:-12deg"><svg viewBox="0 0 48 48"><path d="M24 3l3 9 8-5-1 10 10-1-6 8 8 4-10 3 2 9-9-5-5 10-5-10-9 5 2-9-10-3 8-4-6-8 10 1-1-10 8 5z"/><path d="M24 44V24m0 9-8-7m8 2 8-8m-8 18 8-4"/></svg></span>
+    <span class="ambient-leaf" data-depth="0.014" data-phase="5.2" style="--leaf-top:73%;--leaf-left:12%;--leaf-size:21px;--leaf-color:#d2a35a;--leaf-rotation:28deg"><svg viewBox="0 0 48 48"><path d="M24 3l3 9 8-5-1 10 10-1-6 8 8 4-10 3 2 9-9-5-5 10-5-10-9 5 2-9-10-3 8-4-6-8 10 1-1-10 8 5z"/><path d="M24 44V24m0 9-8-7m8 2 8-8m-8 18 8-4"/></svg></span>
+    <span class="ambient-leaf" data-depth="0.022" data-phase="6.4" style="--leaf-top:83%;--leaf-left:83%;--leaf-size:18px;--leaf-color:#a95a37;--leaf-rotation:-35deg"><svg viewBox="0 0 48 48"><path d="M24 3l3 9 8-5-1 10 10-1-6 8 8 4-10 3 2 9-9-5-5 10-5-10-9 5 2-9-10-3 8-4-6-8 10 1-1-10 8 5z"/><path d="M24 44V24m0 9-8-7m8 2 8-8m-8 18 8-4"/></svg></span>
+  </div>
   <div class="site-frame">
     <header class="topbar">
       <nav class="nav-wrap" aria-label="Nawigacja główna">
@@ -907,6 +923,27 @@
       if (event.target === staffDialog) staffDialog.close();
     });
 
+    const ambientLeaves = [...document.querySelectorAll(".ambient-leaf")];
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let leafScrollFrame = 0;
+      const moveLeavesWithScroll = () => {
+        const scrollY = window.scrollY || window.pageYOffset;
+        ambientLeaves.forEach(leaf => {
+          const phase = Number(leaf.dataset.phase);
+          const depth = Number(leaf.dataset.depth);
+          const sway = Math.sin(scrollY * .003 + phase) * 17;
+          const drift = Math.cos(scrollY * .0018 + phase) * 12 + scrollY * depth;
+          const rotation = Math.sin(scrollY * .0024 + phase) * 13;
+          leaf.style.transform = `translate3d(${sway.toFixed(1)}px, ${drift.toFixed(1)}px, 0) rotate(calc(var(--leaf-rotation) + ${rotation.toFixed(1)}deg))`;
+        });
+        leafScrollFrame = 0;
+      };
+      window.addEventListener("scroll", () => {
+        if (!leafScrollFrame) leafScrollFrame = requestAnimationFrame(moveLeavesWithScroll);
+      }, { passive: true });
+      moveLeavesWithScroll();
+    }
+
     const menuToggle = document.getElementById("menu-toggle");
     const navLinks = document.getElementById("nav-links");
     menuToggle.addEventListener("click", () => {
@@ -922,4 +959,5 @@
   </script>
 </body>
 </html>
+
 
