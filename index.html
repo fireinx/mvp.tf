@@ -235,7 +235,7 @@
     .staff-group a { color: var(--cream); text-decoration: underline; text-decoration-color: rgba(240,190,75,.45); text-underline-offset: 3px; }
     .staff-open-link { color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(240,190,75,.55); text-underline-offset: 3px; }
     .staff-open-link { display: inline; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-    .section { padding: clamp(66px, 9vw, 112px) 32px; }
+    .section { scroll-margin-top: 78px; padding: clamp(66px, 9vw, 112px) 32px; }
     .section-inner { width: min(100%, var(--max)); margin: 0 auto; }
     .section-head { max-width: 720px; margin-bottom: 39px; }
     .section-head.center { margin-inline: auto; text-align: center; }
@@ -315,20 +315,26 @@
     .verify-copy h3 { margin-bottom: 9px; color: var(--gold-light); font-size: 25px; text-transform: uppercase; }
     .verify-copy p { margin-bottom: 0; color: #dfd1b4; }
     .verify-copy .tiny-note { margin-top: 17px; }
-    .patrons-list { position: relative; max-width: 850px; margin: 0 auto; }
+    .patrons-list { position: relative; max-width: 1120px; margin: 0 auto; }
     .patrons-list::before { content: ""; position: absolute; top: 23px; bottom: 23px; left: 50%; width: 1px; background: linear-gradient(transparent, var(--line) 10%, var(--line) 90%, transparent); }
-    .patron-row { position: relative; width: 50%; min-height: 94px; display: flex; align-items: center; padding: 10px 42px 10px 0; }
-    .patron-row:nth-child(even) { margin-left: 50%; justify-content: flex-end; padding: 10px 0 10px 42px; }
-    .patron-card { width: min(100%, 340px); min-height: 68px; display: flex; align-items: center; justify-content: center; padding: 11px 16px; border: 1px solid rgba(164, 221, 80, .62); background: linear-gradient(120deg, rgba(164,221,80,.09), rgba(24,19,15,.93)); text-align: center; text-decoration: none; transition: border-color .2s, transform .2s, background .2s; }
+    .patron-row { position: relative; width: 50%; min-height: 106px; display: flex; align-items: center; gap: 12px; padding: 10px 42px 10px 0; }
+    .patron-row--left { flex-direction: row-reverse; }
+    .patron-row--right { margin-left: 50%; padding: 10px 0 10px 42px; }
+    .patron-card { width: min(100%, 300px); max-width: 300px; min-width: 0; min-height: 68px; flex: 1 1 0; display: flex; align-items: center; justify-content: center; padding: 11px 16px; border: 1px solid rgba(164, 221, 80, .62); background: linear-gradient(120deg, rgba(164,221,80,.09), rgba(24,19,15,.93)); text-align: center; text-decoration: none; transition: border-color .2s, transform .2s, background .2s; }
     .patron-card:hover, .patron-card:focus-visible { border-color: #c4ee78; transform: translateY(-2px); background: linear-gradient(120deg, rgba(164,221,80,.17), rgba(30,27,19,.96)); }
     .patron-content { display: inline-flex; align-items: center; justify-content: center; gap: 12px; max-width: 100%; }
-    .patron-row:nth-child(even) .patron-content { flex-direction: row-reverse; }
+    .patron-row--right .patron-content { flex-direction: row-reverse; }
     .patron-avatar { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; overflow: hidden; border: 1px solid rgba(245, 215, 127, .65); border-radius: 50%; background: radial-gradient(circle at 30% 20%, #5e4d35, #211912 65%); color: var(--gold-light); font-family: Impact, "Arial Narrow", sans-serif; font-size: 15px; letter-spacing: .03em; }
     .patron-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .patron-card strong { display: block; color: var(--cream); font-size: 15px; }
     .patron-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .patron-video { position: relative; width: clamp(112px, 14vw, 154px); flex: 0 0 clamp(112px, 14vw, 154px); aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); background: #100d0b; transition: border-color .2s, transform .2s; }
+    .patron-video:hover { border-color: var(--gold-light); transform: translateY(-2px); }
+    .patron-video:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+    .patron-video img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .patron-video::after { content: "▶"; position: absolute; top: 50%; left: 50%; display: grid; width: 30px; height: 30px; place-items: center; padding-left: 2px; border-radius: 50%; background: rgba(0, 0, 0, .76); color: #fff; font-size: 12px; transform: translate(-50%, -50%); }
     .patron-row::after { content: ""; position: absolute; top: 50%; left: 100%; width: 8px; height: 8px; border: 1px solid var(--gold); border-radius: 50%; background: var(--ink); transform: translate(-50%, -50%); }
-    .patron-row:nth-child(even)::after { left: 0; }
+    .patron-row--right::after { left: 0; }
     .mentor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .mentor-card { display: grid; place-items: center; min-height: 88px; padding: 12px; border: 1px solid rgba(174,122,255,.42); background: linear-gradient(120deg, rgba(174,122,255,.1), rgba(24,19,15,.94)); text-decoration: none; transition: border-color .18s, transform .18s, background .18s; }
     .mentor-card:hover, .mentor-card:focus-visible { transform: translateY(-2px); border-color: #c9a7ff; background: linear-gradient(120deg, rgba(174,122,255,.17), rgba(24,19,15,.96)); }
@@ -406,9 +412,12 @@
       .pickem-grid, .detail-grid { grid-template-columns: 1fr; }
       .pick-cta, .discord-band { align-items: flex-start; flex-direction: column; }
       .patrons-list::before { left: 21px; }
-      .patron-row, .patron-row:nth-child(even) { width: 100%; min-height: 82px; margin-left: 0; justify-content: flex-start; padding: 8px 0 8px 42px; }
-      .patron-row::after, .patron-row:nth-child(even)::after { left: 21px; right: auto; }
-      .patron-row:nth-child(even) .patron-content { flex-direction: row; }
+      .patron-row--left, .patron-row--right { width: 100%; min-height: 82px; margin-left: 0; justify-content: flex-start; padding: 8px 0 8px 42px; flex-direction: row; }
+      .patron-card { width: auto; max-width: none; gap: 8px; padding: 9px 10px; }
+      .patron-row--right .patron-card { flex-direction: row; text-align: left; }
+      .patron-video { width: 108px; flex-basis: 108px; }
+      .patron-row::after, .patron-row--right::after { left: 21px; right: auto; }
+      .patron-row--right .patron-content { flex-direction: row; }
       .editions-grid { grid-template-columns: 1fr; }
       .edition-card { min-height: 190px; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
@@ -615,7 +624,7 @@
               <h3>Śledź relacje z turnieju</h3>
               <p>Transmisje, materiały wideo i informacje o meczach będziemy publikować wraz z patronami medialnymi 3. edycji.</p>
               <div class="media-links" aria-label="Kanały i materiały"><span>YouTube · wkrótce</span><span>Transmisje · Discord</span></div>
-              <p class="tiny-note">Linki do kanałów uzupełnimy, gdy zbierzemy komplet materiałów.</p>
+              <p class="tiny-note">Kanały i wybrane filmy patronów znajdziesz w sekcji poniżej.</p>
             </aside>
           </div>
         </div>
@@ -712,7 +721,7 @@
           <div class="section-head center">
             <div class="eyebrow">Tworzymy to razem</div>
             <h2>Patroni medialni</h2>
-            <p class="section-intro">Twórcy polskich treści związanych z tematyką Team Fortress 2 na YouTube. Z ich pomocą jesteśmy w stanie dotrzeć do graczy spełniających wymagania turnieju.</p>
+            <p class="section-intro">Dziękujemy twórcom, którzy pomagają opowiadać o trzeciej edycji PHT. Profile prowadzą do kanałów, a miniatury do wybranych filmów TF2.</p>
           </div>
           <div class="patrons-list" id="patrons-list" aria-label="Patroni medialni trzeciej edycji"></div>
         </div>
@@ -800,35 +809,31 @@
       recruitmentDate: "18 stycznia 2027",
       recruitmentUrl: "https://discord.gg/pht",
       patrons: [
-        { name: "Kimo", channel: "@mckimo2003", avatarKey: "mckimo2003" },
-        { name: "ÄUTiBM", channel: "@autissm", avatarKey: "autissm" },
-        { name: "Ben CHart", channel: "@ben_chart", avatarKey: "ben_chart" },
-        { name: "Bochen", channel: "@b0ochenn", avatarKey: "b0ochenn" },
-        { name: "Fluff3w", channel: "@fluff3w", avatarKey: "fluff3w" },
-        { name: "GAWOR", channel: "@gaworpl", avatarKey: "gaworpl" },
-        { name: "Gibus", channel: "@gibuskeen8524", avatarKey: "gibuskeen8524" },
-        { name: "Kelesch", channel: "/user/thekelesch", avatarKey: "thekelesch" },
-        { name: "Lumikow", channel: "@panlumikow", avatarKey: "panlumikow" },
-        { name: "M_J_C", channel: "@mjcyt", avatarKey: "mjcyt" },
-        { name: "Marcin Buczyński", channel: "@marcinbuczynsky", avatarKey: "marcinbuczynsky" },
-        { name: "Pan Niespodziewany", channel: "@pan_niespodziewany", avatarKey: "pan_niespodziewany" },
-        { name: "Phoney", channel: "@mrphoney", avatarKey: "mrphoney" },
-        { name: "Puchar", channel: "@puchar", avatarKey: "puchar" },
-        { name: "Raisin", channel: "@raisin98", avatarKey: "raisin98" },
-        { name: "rakuna.", channel: "@rakunka", avatarKey: "rakunka" },
-        { name: "Rexis", channel: "@rexiss", avatarKey: "rexiss" },
-        { name: "Suchy", channel: "@suchytf2", avatarKey: "suchytf2" },
-        { name: "SzejkTiVi", channel: "/user/szejktivi", avatarKey: "szejktivi" },
-        { name: "Tirkum", channel: "@tirkum", avatarKey: "tirkum" },
-        { name: "Tribute", channel: "@tobaj7410", avatarKey: "tobaj7410" },
-        { name: "Tymo", channel: "@postrzelonytf", avatarKey: "postrzelonytf" },
-        { name: "Walverin", channel: "/channel/UC8rJzBHhZS8uoaO19pH9Oxw", avatarKey: "UC8rJzBHhZS8uoaO19pH9Oxw" },
-        { name: "zyzziu", channel: "@zyzziutf2", avatarKey: "zyzziutf2" }
-      ].map(patron => ({
-        ...patron,
-        url: `https://www.youtube.com/${patron.channel.replace(/^\//, "")}`,
-        avatar: `https://unavatar.io/youtube/${encodeURIComponent(patron.avatarKey)}`
-      }))
+        { name: "Kimo", url: "https://www.youtube.com/@mckimo2003", avatar: "https://yt3.ggpht.com/9H2mT2MnQ0ioBFKW8S-W2pjfqGos1sSSesxj33878oFZ2AzjI-Z-Vze_6xSlB1V630n-Te7tPw=s88-c-k-c0x00ffffff-no-rj", videoId: "rfWUYXP9hbM" },
+        { name: "ÄUTiBM", url: "https://www.youtube.com/@autissm", avatar: "https://yt3.ggpht.com/ytc/AIdro_nsYRDkJspLuKVy5O6Xk12CRE_DB1eQRSSGDdVuOgXTvRg=s88-c-k-c0x00ffffff-no-rj", videoId: "LYRcZIlxXZI" },
+        { name: "Ben CHart", url: "https://www.youtube.com/@ben_chart", avatar: "https://yt3.ggpht.com/FnFADbOtIXHHSSWc6P_wyUB1YQOjwRuonJrBnS9YJ9dE-WG5MeAPjwhfutD6RuTippLU3Vsn6mI=s88-c-k-c0x00ffffff-no-rj", videoId: "VN2D2TsUZMQ" },
+        { name: "Bochen", url: "https://www.youtube.com/@b0ochenn", avatar: "https://yt3.ggpht.com/-DSVZRNox9cmkY20mvunFGs0eTgyurvUDjhzfYf0ULgzF3AQbSNijtEoHG1S1eupir3KALXsvg=s88-c-k-c0x00ffffff-no-rj", videoId: "EbS7Rc1kIVU" },
+        { name: "Fluff3w", url: "https://www.youtube.com/@fluff3w", avatar: "https://yt3.ggpht.com/vZQwRfoWNvCZZ3Gk3IrJR3k3Jv7RXCqvgWFdlwFpJAvED8IusGAWl48XcczInAxMIUr_yqidoA=s88-c-k-c0x00ffffff-no-rj", videoId: "LGh6UNF3VSU" },
+        { name: "GAWOR", url: "https://www.youtube.com/@gaworpl", avatar: "https://yt3.ggpht.com/ytc/AIdro_l8mpmZg9UuiUVuYQGsxQ_1AumE7blNLjJ1VOJxh2QAyWA=s88-c-k-c0x00ffffff-no-rj", videoId: "2HNYjBYRlqs" },
+        { name: "Gibus", url: "https://www.youtube.com/@gibuskeen8524", avatar: "https://yt3.ggpht.com/uX2dSHvqu0FC-6wYaI2a8FL_IGO_JVE-HC7EO2krMm4TIJouDX0nAw_hp-aZSuXedeWaLxkO=s88-c-k-c0x00ffffff-no-rj", videoId: "Msr52dNlvS4" },
+        { name: "Kelesch", url: "https://www.youtube.com/user/thekelesch", avatar: "https://yt3.ggpht.com/ytc/AIdro_ljlJ_EDpjJb_47rGCIH07H2SCvKttRlJJCXF-hY6vwtks=s88-c-k-c0x00ffffff-no-rj", videoId: "eI4Xnb_Imvg" },
+        { name: "Lumikow", url: "https://www.youtube.com/@panlumikow", avatar: "https://yt3.ggpht.com/0dqasMCB2dbbJG5Yl8jmwg0K5tPSmD-5rEKB9MMjjn4MwSLS5-o980Zz2BLuVFal4MC-wc0IVA=s88-c-k-c0x00ffffff-no-rj", videoId: "L5TUbQhc6X0" },
+        { name: "M_J_C", url: "https://www.youtube.com/@mjcyt", avatar: "https://yt3.ggpht.com/GREcn-enhgS2E0RVZ4FDdH3LvSgdlQmdt747k7s1LGqiVFE1k7oazzfQAEsAFQpubhHQgS-q0g=s88-c-k-c0x00ffffff-no-rj", videoId: "L0gz9SS8ZhM" },
+        { name: "Marcin Buczyński", url: "https://www.youtube.com/@marcinbuczynsky", avatar: "https://yt3.ggpht.com/XiY0CW0aZiSkyni7AmS7S_OH1_gd7sBvztvQ0mBfY_ax9w8mqRH4X63Ayaw8KaL2i5N49h6rBg=s88-c-k-c0x00ffffff-no-rj", videoId: "IJVR9qK7s9g" },
+        { name: "Pan Niespodziewany", url: "https://www.youtube.com/@pan_niespodziewany", avatar: "https://yt3.ggpht.com/mg-EP1FD9fWi070wYYySPbSg19zZKRHu90n68uNLCdQQVVMxC3eZ45Wrmsn9fYLZeEpOPKkvMnw=s88-c-k-c0x00ffffff-no-rj", videoId: "E3DQjmPAFdE" },
+        { name: "Phoney", url: "https://www.youtube.com/@Phoney_TF2", avatar: "https://yt3.ggpht.com/MebgnhOQ7fL6pT1lS9KysmXrXc8rIFFnAAk3aciSjp5h75tAbGLYka0ruIZ3_uljPVmQkxzeEpA=s88-c-k-c0x00ffffff-no-rj", videoId: "dQbcaSRIefI" },
+        { name: "Puchaty", url: "https://www.youtube.com/@puchatyy__tf2", avatar: "https://yt3.ggpht.com/cbRFgDkVmu7DIOHvDgzyImaQ8EN1wmo4bhOdiYYt4hj3UQbLB-Eg4aRkW0UlyP2KkFqH79JA=s88-c-k-c0x00ffffff-no-rj", videoId: "4l9x-UHSBN4" },
+        { name: "Raisin", url: "https://www.youtube.com/@raisin98", avatar: "https://yt3.ggpht.com/z-WR2caiFqSEaDOQoDGE1Egzml_qCMfFUBHyKC_QAqAnZpVkjbqL1TGRJyC8UQMyFPecZMWW=s88-c-k-c0x00ffffff-no-rj", videoId: "dMOjVW8dn9Y" },
+        { name: "rakuna.", url: "https://www.youtube.com/@rakunka", avatar: "https://yt3.ggpht.com/wm-wjfinM8qQVz9AIEWnlY7irjAgIcl80aNRGB8rWb_QpMTYNQJCpwaJqaFCi4flX-xxHaDi=s88-c-k-c0x00ffffff-no-rj", videoId: "i2s-3weR21A" },
+        { name: "Rexis", url: "https://www.youtube.com/@rexiss", avatar: "https://yt3.ggpht.com/rh4up8TffVx7QCnGl5N1fKn6AqWJd29xAyCcnr_Vzp5BFZiz5YY6EPDjmWri4WYPbNLl7TnxU0k=s88-c-k-c0x00ffffff-no-rj", videoId: "PiNoRaVkftg" },
+        { name: "Suchy", url: "https://www.youtube.com/@Suchytf2", avatar: "https://yt3.ggpht.com/VKJhLBjlJBGFQtB85RDNKMZABCMz3Cqqu7c3eH1NdxtgmtSGCtqx5Ec__GL7gmqVJ7kA3s5Q=s88-c-k-c0x00ffffff-no-rj", videoId: "VkVh5qW6-VA" },
+        { name: "SzejkTiVi", url: "https://www.youtube.com/@SzejkTiVi", avatar: "https://yt3.ggpht.com/uKbx7Fdd14DMjYw4ipEunOaaWkb6Yy-S3jCxPwylpZcc8O5mj1yzbd5KT96a5y6VOCg9nexq=s88-c-k-c0x00ffffff-no-rj", videoId: "rfKbltoIXEU" },
+        { name: "Tirkum", url: "https://www.youtube.com/@TheZiomal441", avatar: "https://yt3.ggpht.com/6x4e9c3ooAM1jARfMtlm3TYH0fS50GO9SC0EUCLm9l4vTMJSeGwY-m6D36IezWGkzNB7DoMnt9o=s88-c-k-c0x00ffffff-no-rj", videoId: "XMk4NF-x2WI" },
+        { name: "Tobaj", url: "https://www.youtube.com/@tobaj7410", avatar: "https://yt3.ggpht.com/us8FXEc6d4o98ThULPiHEqykNEcuvrUtel1dTEFQwSTDdfJQThaow_R9MbY69Rh8Ty-z9v2eCg=s88-c-k-c0x00ffffff-no-rj", videoId: "XquEOaUH0J0" },
+        { name: "PostrzelonyTF", url: "https://www.youtube.com/@postrzelonytf", avatar: "https://yt3.ggpht.com/lr4Sh12RgC2Z_Zqin6BRmy9pohS6Kjs0oLmDlVSdYVQniSy1EU5b8EuQIB3XPDltSzjE7X_W=s88-c-k-c0x00ffffff-no-rj", videoId: "N4ZcaP-eojA" },
+        { name: "Walverin", url: "https://www.youtube.com/@Walverin", avatar: "https://yt3.ggpht.com/dgNev7ERqcnsn-n8LizzaybCACFACD0rMfZm1sUaA1yEI7d-F1fKF0TnT6H3LRXPbZry7wjx0A=s88-c-k-c0x00ffffff-no-rj", videoId: "1DrddeNINrg", videoUrl: "https://www.youtube.com/shorts/1DrddeNINrg" },
+        { name: "zyzziu", url: "https://www.youtube.com/@zyzziutf2", avatar: "https://yt3.ggpht.com/76BRXPaA0_uVOKQV7cjBoH6fo3_4uHy0bDqBfCovebedkpJvxPnMMnbSdzgPN5qvaRRYTXHT=s88-c-k-c0x00ffffff-no-rj", videoId: "LJb4YrxBGU4" }
+      ]
     };
 
     const heroStatus = document.getElementById("recruitment-hero");
@@ -874,9 +879,30 @@
       content.append(avatar, name);
       card.appendChild(content);
       const row = document.createElement("div");
-      row.className = "patron-row";
+      row.className = `patron-row ${index % 2 === 0 ? "patron-row--left" : "patron-row--right"}`;
       row.style.setProperty("--patron-index", index);
-      row.appendChild(card);
+
+      const video = document.createElement("a");
+      video.className = "patron-video";
+      video.href = patron.videoUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(patron.videoId)}`;
+      video.target = "_blank";
+      video.rel = "noopener noreferrer";
+      video.setAttribute("aria-label", `Oglądaj film patrona ${patron.name} na YouTube`);
+      const thumbnail = document.createElement("img");
+      thumbnail.src = `https://i.ytimg.com/vi/${encodeURIComponent(patron.videoId)}/mqdefault.jpg`;
+      thumbnail.alt = "";
+      thumbnail.loading = "lazy";
+      thumbnail.decoding = "async";
+      thumbnail.addEventListener("error", () => {
+        if (thumbnail.dataset.fallbackApplied) {
+          video.hidden = true;
+          return;
+        }
+        thumbnail.dataset.fallbackApplied = "true";
+        thumbnail.src = `https://i.ytimg.com/vi/${encodeURIComponent(patron.videoId)}/hqdefault.jpg`;
+      });
+      video.appendChild(thumbnail);
+      row.append(card, video);
       patronList.appendChild(row);
     });
 
@@ -921,7 +947,7 @@
 
     const posterDialog = document.getElementById("poster-dialog");
     document.getElementById("poster-open").addEventListener("click", () => {
-      document.getElementById("poster-dialog-image").src = "assets/pht3-poster-full.jpg";
+      document.getElementById("poster-dialog-image").src = "assets/pht3-poster-full.png";
       posterDialog.showModal();
     });
     posterDialog.querySelector(".poster-dialog-close").addEventListener("click", () => posterDialog.close());
@@ -963,6 +989,25 @@
         menuToggle.setAttribute("aria-expanded", "false");
       }
     });
+
+    const sectionRoutes = {
+      "/turniej": "turniej",
+      "/dolacz": "dolacz",
+      "/jak-dolaczyc": "dolacz",
+      "/media": "media",
+      "/mapy": "mapy",
+      "/pickem": "pickem",
+      "/weryfikacja": "weryfikacja",
+      "/patroni": "patroni",
+      "/mentorzy": "mentorzy",
+      "/medale": "medale",
+      "/edycje": "edycje",
+      "/discord": "discord"
+    };
+    const routePath = window.location.pathname.replace(/\/+$/, "").toLowerCase();
+    const routeId = sectionRoutes[routePath];
+    const routeTarget = routeId ? document.getElementById(routeId) : null;
+    if (routeTarget) requestAnimationFrame(() => routeTarget.scrollIntoView());
   </script>
 </body>
 </html>
