@@ -206,8 +206,15 @@
     .medal-team-button[aria-pressed="true"][data-team="red"] { border-color: #ff7468; background: linear-gradient(135deg, #591e1b, #9d332a); color: #fff6f1; box-shadow: inset 0 0 20px #ff8b7426, 0 0 20px #e13c3333; }
     .medal-team-label { margin: 0 0 18px; color: var(--muted); font-size: 10px; letter-spacing: .16em; text-align: center; text-transform: uppercase; }
     .medal-gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-    .medal-gallery-item { min-width: 0; padding: 9px 9px 12px; border: 1px solid rgba(228,173,75,.36); background: linear-gradient(155deg, rgba(255,255,255,.07), rgba(0,0,0,.2)); color: var(--gold-light); cursor: zoom-in; transition: transform .18s, border-color .18s, background .18s; }
+    .medal-gallery-item { position: relative; min-width: 0; overflow: hidden; padding: 9px 9px 12px; border: 1px solid rgba(228,173,75,.36); background: linear-gradient(155deg, rgba(255,255,255,.07), rgba(0,0,0,.2)); color: var(--gold-light); cursor: zoom-in; transition: transform .18s, border-color .18s, background .18s; }
     .medal-gallery-item:hover { transform: translateY(-3px); border-color: var(--gold-light); background: rgba(228,173,75,.1); }
+    .medal-gallery-item::after { content: ""; position: absolute; top: 7%; bottom: 23%; left: -30%; width: 24%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.36), rgba(255,245,210,.18), transparent); filter: blur(2px); opacity: 0; pointer-events: none; transform: skewX(-18deg); animation: medal-glint 8s ease-in-out infinite; }
+    .medal-gallery-item:nth-child(2)::after { animation-delay: 1.2s; }
+    .medal-gallery-item:nth-child(3)::after { animation-delay: 2.4s; }
+    .medal-gallery-item:nth-child(4)::after { animation-delay: 3.6s; }
+    .medal-gallery-item:nth-child(5)::after { animation-delay: 4.8s; }
+    @keyframes medal-glint { 0%, 8% { opacity: 0; transform: translateX(0) skewX(-18deg); } 10% { opacity: .7; } 20%, 100% { opacity: 0; transform: translateX(550%) skewX(-18deg); } }
+    @media (prefers-reduced-motion: reduce) { .medal-gallery-item::after { animation: none; left: 72%; opacity: .12; } }
     .medal-gallery-item img { display: block; width: 100%; height: clamp(150px, 26vh, 255px); object-fit: contain; }
     .medal-gallery-item span { display: block; margin-top: 8px; min-height: 2.8em; font-size: 10px; font-weight: 800; line-height: 1.4; letter-spacing: .02em; text-align: center; }
     .medals-faq { width: min(100%, 780px); margin: 52px auto 0; text-align: left; }
