@@ -924,25 +924,25 @@
     });
 
     const ambientLeaves = [...document.querySelectorAll(".ambient-leaf")];
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      let leafScrollFrame = 0;
-      const moveLeavesWithScroll = () => {
-        const scrollY = window.scrollY || window.pageYOffset;
-        ambientLeaves.forEach(leaf => {
-          const phase = Number(leaf.dataset.phase);
-          const depth = Number(leaf.dataset.depth);
-          const sway = Math.sin(scrollY * .003 + phase) * 17;
-          const drift = Math.cos(scrollY * .0018 + phase) * 12 + scrollY * depth;
-          const rotation = Math.sin(scrollY * .0024 + phase) * 13;
-          leaf.style.transform = `translate3d(${sway.toFixed(1)}px, ${drift.toFixed(1)}px, 0) rotate(calc(var(--leaf-rotation) + ${rotation.toFixed(1)}deg))`;
-        });
-        leafScrollFrame = 0;
-      };
-      window.addEventListener("scroll", () => {
-        if (!leafScrollFrame) leafScrollFrame = requestAnimationFrame(moveLeavesWithScroll);
-      }, { passive: true });
-      moveLeavesWithScroll();
-    }
+    let leafScrollY = window.scrollY || window.pageYOffset;
+    window.addEventListener("scroll", () => {
+      leafScrollY = window.scrollY || window.pageYOffset;
+    }, { passive: true });
+
+    // Keep leaves gently drifting while idle; scrolling adds a little lift.
+    const animateLeaves = now => {
+      const seconds = now / 1000;
+      ambientLeaves.forEach((leaf, index) => {
+        const depth = Number(leaf.dataset.depth || 0.01);
+        const phase = Number(leaf.dataset.phase || index);
+        const sway = Math.sin(seconds * .34 + phase) * 18 + Math.sin(seconds * .17 + phase * 1.7) * 7;
+        const drift = Math.sin(seconds * .24 + phase * 1.3) * 16 + leafScrollY * depth;
+        const rotation = Math.sin(seconds * .3 + phase) * 16;
+        leaf.style.transform = `translate3d(${sway.toFixed(1)}px, ${drift.toFixed(1)}px, 0) rotate(calc(var(--leaf-rotation) + ${rotation.toFixed(1)}deg))`;
+      });
+      requestAnimationFrame(animateLeaves);
+    };
+    if (ambientLeaves.length) requestAnimationFrame(animateLeaves);
 
     const menuToggle = document.getElementById("menu-toggle");
     const navLinks = document.getElementById("nav-links");
