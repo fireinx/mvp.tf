@@ -924,19 +924,13 @@
     });
 
     const ambientLeaves = [...document.querySelectorAll(".ambient-leaf")];
-    let leafScrollY = window.scrollY || window.pageYOffset;
-    window.addEventListener("scroll", () => {
-      leafScrollY = window.scrollY || window.pageYOffset;
-    }, { passive: true });
-
-    // Keep leaves gently drifting while idle; scrolling adds a little lift.
+    // Keep leaves gently drifting while idle, independently of page scrolling.
     const animateLeaves = now => {
       const seconds = now / 1000;
       ambientLeaves.forEach((leaf, index) => {
-        const depth = Number(leaf.dataset.depth || 0.01);
         const phase = Number(leaf.dataset.phase || index);
-        const sway = Math.sin(seconds * .34 + phase) * 18 + Math.sin(seconds * .17 + phase * 1.7) * 7;
-        const drift = Math.sin(seconds * .24 + phase * 1.3) * 16 + leafScrollY * depth;
+        const sway = Math.sin(seconds * .34 + phase) * 54 + Math.sin(seconds * .17 + phase * 1.7) * 21;
+        const drift = Math.sin(seconds * .24 + phase * 1.3) * 16;
         const rotation = Math.sin(seconds * .3 + phase) * 16;
         leaf.style.transform = `translate3d(${sway.toFixed(1)}px, ${drift.toFixed(1)}px, 0) rotate(calc(var(--leaf-rotation) + ${rotation.toFixed(1)}deg))`;
       });
