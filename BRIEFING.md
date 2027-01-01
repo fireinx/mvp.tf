@@ -18,7 +18,7 @@ Recruitment status and date, plus patron channel, avatar, and video links, are c
 ## Assets
 
 - `assets/yard-background.png` remains the page background.
-- `assets/pht-logo.png` is the supplied PHT logo. `assets/pht3-poster.jpg` is the lightweight page preview; the full-resolution poster opens from `assets/pht3-poster-full.png`.
+- `assets/pht-logo.png` is the supplied PHT logo. The full-resolution `assets/pht3-poster-full.png` is used both in the page preview and in the poster dialog.
 - `assets/medals/` contains the provided medal previews converted to WebP. Thumbnails open a larger dialog preview.
 - `assets/maps/` contains local map preview images. The map cards link to TF2Maps pages or search results.
 
