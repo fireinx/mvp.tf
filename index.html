@@ -126,6 +126,8 @@
       box-shadow: 0 7px 20px rgba(207, 135, 39, .2);
       transition: transform .18s ease, filter .18s ease;
     }
+    .discord-button-icon { width: 21px; height: 16px; flex: 0 0 auto; color: #5865f2; }
+    .nav-links .discord-button-icon { width: 17px; height: 13px; color: #20170d; }
     .button:hover { transform: translateY(-2px); filter: brightness(1.08); }
     .button.secondary { background: rgba(22, 18, 14, .7); color: var(--gold-light); box-shadow: none; }
     .button.small { min-height: 39px; padding: 8px 14px; font-size: 10px; }
@@ -330,13 +332,16 @@
     .discord-band { padding: clamp(32px, 5vw, 56px); display: flex; align-items: center; justify-content: space-between; gap: 25px; border: 1px solid var(--gold); background: linear-gradient(110deg, rgba(33, 25, 18, .97), rgba(61, 38, 21, .94)); box-shadow: var(--shadow); }
     .discord-band h2 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 42px); }
     .discord-band p { margin: 0; color: var(--muted); }
+    .discord-band .button { flex: 0 0 auto; white-space: nowrap; }
     #kontakt { position: relative; isolation: isolate; overflow: hidden; border-top: 1px solid var(--line); background: radial-gradient(ellipse at 82% 12%, rgba(199, 67, 50, .17), transparent 36%), linear-gradient(145deg, rgba(17, 15, 13, .98), rgba(40, 27, 19, .97)); }
     .contact-heading { max-width: none; }
     .contact-heading h2 { max-width: 700px; }
     .staff-hierarchy { display: grid; gap: 14px; }
     .staff-leads { display: grid; grid-template-columns: 1.15fr .85fr; align-items: stretch; gap: 14px; }
-    .staff-lead-card { position: relative; min-height: 205px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; overflow: hidden; padding: clamp(24px, 4vw, 42px); border: 1px solid rgba(245, 215, 127, .58); background: linear-gradient(125deg, rgba(228, 173, 75, .2), rgba(25, 20, 16, .95) 74%); text-decoration: none; clip-path: polygon(0 0, 100% 0, 97% 100%, 0 95%); transition: transform .18s, border-color .18s, filter .18s; }
-    .staff-lead-card:nth-child(2) { margin-top: 27px; background: linear-gradient(135deg, rgba(69, 167, 199, .17), rgba(25, 20, 16, .96) 72%); clip-path: polygon(3% 0, 100% 5%, 100% 100%, 0 100%); }
+    .staff-lead-card { position: relative; min-height: 205px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; overflow: hidden; padding: clamp(24px, 4vw, 42px); border: 1px solid rgba(245, 215, 127, .58); background: #191410; text-decoration: none; transition: transform .18s, border-color .18s, filter .18s; }
+    .staff-lead-card::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(125deg, rgba(228, 173, 75, .2), rgba(25, 20, 16, .95) 74%); pointer-events: none; }
+    .staff-lead-card:nth-child(2) { margin-top: 27px; }
+    .staff-lead-card:nth-child(2)::before { background: linear-gradient(135deg, rgba(69, 167, 199, .34), rgba(38, 77, 89, .22) 52%, rgba(25, 20, 16, .65)); }
     .staff-lead-card:hover { transform: translateY(-4px); filter: brightness(1.12); }
     .staff-lead-card::after { content: attr(data-number); position: absolute; top: -25px; right: 12px; color: rgba(245, 232, 197, .06); font: clamp(130px, 18vw, 230px)/.9 Impact, "Arial Narrow", sans-serif; pointer-events: none; }
     .staff-role { position: relative; z-index: 1; color: var(--gold-light); font-size: 10px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
@@ -351,9 +356,9 @@
     .staff-divider::before, .staff-divider::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--line)); }
     .staff-divider::after { transform: scaleX(-1); }
     .staff-teams { display: grid; grid-template-columns: .72fr 1.28fr; gap: 14px; }
-    .staff-team { position: relative; min-height: 180px; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); background: rgba(17, 15, 13, .82); }
-    .staff-team--admin { border-top: 3px solid var(--red); }
-    .staff-team--moderation { border-top: 3px solid #e67e22; }
+    .staff-team { position: relative; min-height: 180px; overflow: hidden; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); }
+    .staff-team--admin { border-top: 3px solid var(--red); background: linear-gradient(125deg, rgba(190, 53, 47, .2), rgba(17, 15, 13, .96) 74%); }
+    .staff-team--moderation { border-top: 3px solid #e67e22; background: linear-gradient(135deg, rgba(230, 126, 34, .2), rgba(17, 15, 13, .96) 74%); }
     .staff-team-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
     .staff-team-head h3 { margin: 0; color: var(--cream); font-size: clamp(19px, 2.4vw, 27px); letter-spacing: .06em; text-transform: uppercase; }
     .staff-team--admin .staff-team-head h3 { color: #ee8276; }
@@ -416,7 +421,7 @@
       .section { padding: 66px 18px; }
       .about-grid, .recruitment-grid, .trailer-wrap, .pickem-intro, .verify-grid { grid-template-columns: 1fr; }
       .map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .map-card:last-child { grid-column: 1/-1; }
+      .map-card:last-child { grid-column: 1/-1; width: calc((100% - 10px) / 2); justify-self: center; }
       .mentor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .mentor-card { min-height: 76px; padding: 9px 6px; }
       .mentor-person { gap: 7px; }
@@ -435,7 +440,7 @@
       .editions-grid { grid-template-columns: 1fr; }
       .edition-card { min-height: 190px; }
       .staff-leads, .staff-teams { grid-template-columns: 1fr; }
-      .staff-lead-card, .staff-lead-card:nth-child(2) { min-height: 175px; margin: 0; clip-path: polygon(0 0, 100% 0, 98% 100%, 0 97%); }
+      .staff-lead-card, .staff-lead-card:nth-child(2) { min-height: 175px; margin: 0; }
       .staff-team { min-height: 0; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
       .footer-links { gap: 10px 16px; }
@@ -476,7 +481,7 @@
           <a href="#medale">Medale</a>
           <a href="#edycje">Edycje</a>
           <a href="#kontakt">Kontakt</a>
-          <a class="button small" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Discord ↗</a>
+          <a class="button small" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer"><svg class="discord-button-icon" viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M19.7 2.2A18.8 18.8 0 0 0 15.1.8l-.6 1.2a17 17 0 0 0-5 0L8.9.8a18.8 18.8 0 0 0-4.6 1.4C1.4 6.5.6 10.7 1 14.8a18.5 18.5 0 0 0 5.7 2.9l1.2-2a11.8 11.8 0 0 1-1.9-.9l.5-.4a13.4 13.4 0 0 0 11 0l.5.4a11.8 11.8 0 0 1-1.9.9l1.2 2a18.5 18.5 0 0 0 5.7-2.9c.5-4.8-.8-8.9-3.3-12.6ZM8.7 12.3c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/></svg>Discord ↗</a>
         </div>
       </nav>
     </header>
@@ -776,7 +781,7 @@
         <div class="section-inner">
           <div class="discord-band">
             <div><h2>Masz pytanie? Wpadnij na Discorda.</h2><p>Tu znajdziesz ogłoszenia, rekrutację, transmisje i ludzi, z którymi zagrasz.</p></div>
-            <a class="button" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Dołącz na Discorda ↗</a>
+            <a class="button" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer"><svg class="discord-button-icon" viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M19.7 2.2A18.8 18.8 0 0 0 15.1.8l-.6 1.2a17 17 0 0 0-5 0L8.9.8a18.8 18.8 0 0 0-4.6 1.4C1.4 6.5.6 10.7 1 14.8a18.5 18.5 0 0 0 5.7 2.9l1.2-2a11.8 11.8 0 0 1-1.9-.9l.5-.4a13.4 13.4 0 0 0 11 0l.5.4a11.8 11.8 0 0 1-1.9.9l1.2 2a18.5 18.5 0 0 0 5.7-2.9c.5-4.8-.8-8.9-3.3-12.6ZM8.7 12.3c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/></svg>Dołącz na Discorda <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </section>
