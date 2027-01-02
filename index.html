@@ -214,18 +214,6 @@
     .medal-zoom-dialog { width: min(92vw, 660px); }
     .medal-dialog-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--gold-light); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
     .medal-dialog-close { padding: 6px 10px; border: 1px solid var(--line); background: transparent; color: var(--cream); cursor: pointer; }
-    .staff-dialog { width: min(92vw, 680px); }
-    .staff-dialog-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .staff-group { padding: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.025); text-align: center; }
-    .staff-group h3 { margin: 0 0 10px; color: var(--gold-light); font-size: 12px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }
-    .staff-group.staff-lead h3 { color: #f1c40f; }
-    .staff-group.staff-admin h3 { color: #e74c3c; }
-    .staff-group.staff-moderation h3 { color: #e67e22; }
-    .staff-group ul { margin: 0; padding: 0; list-style: none; }
-    .staff-group li + li { margin-top: 7px; }
-    .staff-group a { color: var(--cream); text-decoration: underline; text-decoration-color: rgba(240,190,75,.45); text-underline-offset: 3px; }
-    .staff-open-link { color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(240,190,75,.55); text-underline-offset: 3px; }
-    .staff-open-link { display: inline; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
     .section { scroll-margin-top: 78px; padding: clamp(66px, 9vw, 112px) 32px; }
     .section-inner { width: min(100%, var(--max)); margin: 0 auto; }
     .section-head { max-width: 720px; margin-bottom: 39px; }
@@ -342,6 +330,41 @@
     .discord-band { padding: clamp(32px, 5vw, 56px); display: flex; align-items: center; justify-content: space-between; gap: 25px; border: 1px solid var(--gold); background: linear-gradient(110deg, rgba(33, 25, 18, .97), rgba(61, 38, 21, .94)); box-shadow: var(--shadow); }
     .discord-band h2 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 42px); }
     .discord-band p { margin: 0; color: var(--muted); }
+    #kontakt { position: relative; isolation: isolate; overflow: hidden; border-top: 1px solid var(--line); background: radial-gradient(ellipse at 82% 12%, rgba(199, 67, 50, .17), transparent 36%), linear-gradient(145deg, rgba(17, 15, 13, .98), rgba(40, 27, 19, .97)); }
+    .contact-heading { max-width: none; }
+    .contact-heading h2 { max-width: 700px; }
+    .staff-hierarchy { display: grid; gap: 14px; }
+    .staff-leads { display: grid; grid-template-columns: 1.15fr .85fr; align-items: stretch; gap: 14px; }
+    .staff-lead-card { position: relative; min-height: 205px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; overflow: hidden; padding: clamp(24px, 4vw, 42px); border: 1px solid rgba(245, 215, 127, .58); background: linear-gradient(125deg, rgba(228, 173, 75, .2), rgba(25, 20, 16, .95) 74%); text-decoration: none; clip-path: polygon(0 0, 100% 0, 97% 100%, 0 95%); transition: transform .18s, border-color .18s, filter .18s; }
+    .staff-lead-card:nth-child(2) { margin-top: 27px; background: linear-gradient(135deg, rgba(69, 167, 199, .17), rgba(25, 20, 16, .96) 72%); clip-path: polygon(3% 0, 100% 5%, 100% 100%, 0 100%); }
+    .staff-lead-card:hover { transform: translateY(-4px); filter: brightness(1.12); }
+    .staff-lead-card::after { content: attr(data-number); position: absolute; top: -25px; right: 12px; color: rgba(245, 232, 197, .06); font: clamp(130px, 18vw, 230px)/.9 Impact, "Arial Narrow", sans-serif; pointer-events: none; }
+    .staff-role { position: relative; z-index: 1; color: var(--gold-light); font-size: 10px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
+    .staff-lead-card:nth-child(2) .staff-role { color: #91d7ef; }
+    .staff-lead-card strong { position: relative; z-index: 1; margin-top: 9px; color: var(--cream); font: clamp(36px, 5vw, 58px)/.95 Impact, "Arial Narrow", sans-serif; letter-spacing: .025em; text-transform: uppercase; }
+    .staff-lead-card small { position: relative; z-index: 1; max-width: 420px; margin-top: 11px; color: #d7c8aa; font-size: 12px; }
+    .staff-avatar { position: absolute; z-index: 2; top: 20px; right: 22px; width: 66px; height: 66px; display: grid; place-items: center; overflow: hidden; border: 2px solid rgba(245, 215, 127, .8); border-radius: 50%; background: #231b13; color: var(--gold-light); font: 20px/1 Impact, "Arial Narrow", sans-serif; box-shadow: 0 5px 16px rgba(0, 0, 0, .45); }
+    .staff-lead-card:nth-child(2) .staff-avatar { border-color: rgba(145, 215, 239, .8); color: #91d7ef; }
+    .staff-avatar img, .staff-person-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; opacity: 0; transition: opacity .2s; }
+    .staff-avatar img.is-loaded, .staff-person-avatar img.is-loaded { opacity: 1; }
+    .staff-divider { display: flex; align-items: center; gap: 15px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    .staff-divider::before, .staff-divider::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--line)); }
+    .staff-divider::after { transform: scaleX(-1); }
+    .staff-teams { display: grid; grid-template-columns: .72fr 1.28fr; gap: 14px; }
+    .staff-team { position: relative; min-height: 180px; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); background: rgba(17, 15, 13, .82); }
+    .staff-team--admin { border-top: 3px solid var(--red); }
+    .staff-team--moderation { border-top: 3px solid #e67e22; }
+    .staff-team-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+    .staff-team-head h3 { margin: 0; color: var(--cream); font-size: clamp(19px, 2.4vw, 27px); letter-spacing: .06em; text-transform: uppercase; }
+    .staff-team--admin .staff-team-head h3 { color: #ee8276; }
+    .staff-team--moderation .staff-team-head h3 { color: #f0a04c; }
+    .staff-team-head span { color: var(--muted); font: 20px/1 Impact, "Arial Narrow", sans-serif; }
+    .staff-people { display: flex; flex-wrap: wrap; gap: 9px; }
+    .staff-person { display: inline-flex; min-height: 42px; align-items: center; gap: 9px; padding: 5px 12px 5px 5px; border: 1px solid rgba(245, 232, 197, .18); background: rgba(255, 255, 255, .035); color: var(--cream); font-size: 13px; font-weight: 700; text-decoration: none; transition: background .18s, border-color .18s, transform .18s; }
+    .staff-person-avatar { position: relative; width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; overflow: hidden; border: 1px solid rgba(245, 215, 127, .55); border-radius: 50%; background: #231b13; color: var(--gold-light); font: 10px/1 Impact, "Arial Narrow", sans-serif; }
+    .staff-person::after { content: "↗"; color: var(--gold); font-size: 11px; }
+    .staff-person:hover { transform: translateY(-2px); border-color: var(--gold); background: rgba(228, 173, 75, .1); }
+    .staff-contact-note { margin: 17px 0 0; color: var(--muted); font-size: 10px; letter-spacing: .06em; text-align: center; }
     footer { padding: 33px 32px; border-top: 1px solid var(--line); background: rgba(16, 13, 10, .88); }
     .footer-inner { width: min(100%, var(--max)); margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .footer-brand { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; }
@@ -411,6 +434,9 @@
       .patron-row--right .patron-content { flex-direction: row; }
       .editions-grid { grid-template-columns: 1fr; }
       .edition-card { min-height: 190px; }
+      .staff-leads, .staff-teams { grid-template-columns: 1fr; }
+      .staff-lead-card, .staff-lead-card:nth-child(2) { min-height: 175px; margin: 0; clip-path: polygon(0 0, 100% 0, 98% 100%, 0 97%); }
+      .staff-team { min-height: 0; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
       .footer-links { gap: 10px 16px; }
     }
@@ -449,6 +475,7 @@
           <a href="#patroni">Patroni</a>
           <a href="#medale">Medale</a>
           <a href="#edycje">Edycje</a>
+          <a href="#kontakt">Kontakt</a>
           <a class="button small" href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Discord ↗</a>
         </div>
       </nav>
@@ -523,7 +550,6 @@
             <article class="panel about-card">
               <h3>Turniej dla nowych graczy</h3>
               <p>PHT tworzy polska społeczność TF2. Chcemy pokazać, że competitive może być przyjaznym miejscem na początek: można tu poznać podstawy gry turniejowej, znaleźć drużynę i zdobyć pierwsze doświadczenie.</p>
-              <p class="tiny-note">Głównym pomysłodawcą PHT jest <a href="https://steamcommunity.com/id/firein/" target="_blank" rel="noopener noreferrer">firein</a>, a on i <a href="https://steamcommunity.com/id/roquet/" target="_blank" rel="noopener noreferrer">Roquet</a> odpowiadają za organizację turnieju od 2019 roku. <button class="staff-open-link" id="staff-open" type="button">Pełny staff tutaj</button></p>
             </article>
             <a class="panel about-card role-card role-patrons" href="#patroni">
               <h3>Patroni medialni</h3>
@@ -754,12 +780,59 @@
           </div>
         </div>
       </section>
+      <section class="section" id="kontakt" aria-labelledby="contact-title">
+        <div class="section-inner">
+          <div class="section-head contact-heading">
+            <div>
+              <div class="eyebrow">Ludzie za kulisami</div>
+              <h2 id="contact-title">Kontakt<br>z ekipą PHT.</h2>
+            </div>
+          </div>
+          <div class="staff-hierarchy">
+            <div class="staff-leads" aria-label="Kierownictwo PHT">
+              <a class="staff-lead-card" data-number="01" href="https://steamcommunity.com/id/firein/" target="_blank" rel="noopener noreferrer" aria-label="Otwórz profil Steam firein, organizator PHT">
+                <span class="staff-avatar" aria-hidden="true">FI<img src="https://avatars.akamai.steamstatic.com/5e64a8e20e45798b5ba06710caa5146c2ccf6f11_full.jpg" alt="" loading="lazy"></span>
+                <span class="staff-role">Organizator</span>
+                <strong>firein</strong>
+                <small>Główny pomysłodawca PHT i organizator turnieju.</small>
+              </a>
+              <a class="staff-lead-card" data-number="02" href="https://steamcommunity.com/id/roquet/" target="_blank" rel="noopener noreferrer" aria-label="Otwórz profil Steam Roquet, główny administrator PHT">
+                <span class="staff-avatar" aria-hidden="true">RO<img src="https://avatars.akamai.steamstatic.com/612eb7cae5f69b8fe45f329f441a0a9cbf1e7e60_full.jpg" alt="" loading="lazy"></span>
+                <span class="staff-role">Główny Administrator</span>
+                <strong>Roquet</strong>
+                <small>Współorganizator PHT od pierwszej edycji w 2019 roku. Odpowiada za oprawę medialną projektu i produkcję transmisji turniejowych.</small>
+              </a>
+            </div>
+            <div class="staff-divider"><span>Staff</span></div>
+            <div class="staff-teams">
+              <section class="staff-team staff-team--admin" aria-labelledby="staff-admin-title">
+                <div class="staff-team-head"><h3 id="staff-admin-title">Administracja</h3><span>03</span></div>
+                <div class="staff-people">
+                  <a class="staff-person" href="https://steamcommunity.com/id/Lysypoileirysy/" target="_blank" rel="noopener noreferrer"><span class="staff-person-avatar" aria-hidden="true">MA<img src="https://avatars.akamai.steamstatic.com/aa807dce6932632afdcd0910c38f78909e4cc1e4_full.jpg" alt="" loading="lazy"></span>Masuj</a>
+                  <a class="staff-person" href="https://steamcommunity.com/id/Tagoz/" target="_blank" rel="noopener noreferrer"><span class="staff-person-avatar" aria-hidden="true">TA<img src="https://avatars.akamai.steamstatic.com/a8c75b91b64cea468b633f6313986705c6feffc2_full.jpg" alt="" loading="lazy"></span>Tagoz</a>
+                </div>
+              </section>
+              <section class="staff-team staff-team--moderation" aria-labelledby="staff-moderation-title">
+                <div class="staff-team-head"><h3 id="staff-moderation-title">Moderacja</h3><span>04</span></div>
+                <div class="staff-people">
+                  <a class="staff-person" href="https://steamcommunity.com/profiles/76561198052048289/" target="_blank" rel="noopener noreferrer"><span class="staff-person-avatar" aria-hidden="true">LE<img src="https://avatars.akamai.steamstatic.com/cef41ae79740d2c491b1880e185770278506d394_full.jpg" alt="" loading="lazy"></span>Leon</a>
+                  <a class="staff-person" href="https://steamcommunity.com/id/ogulemklawy/" target="_blank" rel="noopener noreferrer"><span class="staff-person-avatar" aria-hidden="true">LI<img src="https://avatars.akamai.steamstatic.com/0c5e71b56a1d0965a1c7115f2ddf35915ec5d17d_full.jpg" alt="" loading="lazy"></span>Lith</a>
+                  <a class="staff-person" href="https://steamcommunity.com/profiles/76561198056038625/" target="_blank" rel="noopener noreferrer"><span class="staff-person-avatar" aria-hidden="true">M13<img src="https://avatars.akamai.steamstatic.com/0227a240393e6d62f539ee7b306dd048b0830eeb_full.jpg" alt="" loading="lazy"></span>Mortar13</a>
+                  <a class="staff-person" href="https://steamcommunity.com/profiles/76561198324811914" target="_blank" rel="noopener noreferrer"><span class="staff-person-avatar" aria-hidden="true">P223<img src="https://avatars.akamai.steamstatic.com/be458d103d784091f3d1e6eb6933eb6986a6af80_full.jpg" alt="" loading="lazy"></span>Paweł223</a>
+                  <a class="staff-person" href="https://steamcommunity.com/id/wannaadiee/" target="_blank" rel="noopener noreferrer"><span class="staff-person-avatar" aria-hidden="true">PY<img src="https://avatars.akamai.steamstatic.com/66dc1a5edc821caf43debafbea5107fd2f57ab1a_full.jpg" alt="" loading="lazy"></span>Pysio</a>
+                </div>
+              </section>
+            </div>
+            <p class="staff-contact-note">Profile Steam otwierają się w nowej karcie. W sprawach organizacyjnych możesz też napisać na Discordzie PHT.</p>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer>
       <div class="footer-inner">
         <div class="footer-brand"><img src="assets/pht-logo.png" alt=""><span>Polish Highlander Tournament<br>Polska społeczność Team Fortress 2</span></div>
-        <div class="footer-links"><a href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Discord PHT</a><a href="https://discord.gg/ahFP5jgWz8" target="_blank" rel="noopener noreferrer">Link zapasowy</a><a href="#pickem">PHT Pick’Em</a><a href="#start">Na górę ↑</a></div>
+        <div class="footer-links"><a href="https://discord.gg/pht" target="_blank" rel="noopener noreferrer">Discord PHT</a><a href="https://discord.gg/ahFP5jgWz8" target="_blank" rel="noopener noreferrer">Link zapasowy</a><a href="#pickem">PHT Pick’Em</a><a href="#kontakt">Kontakt</a><a href="#start">Na górę ↑</a></div>
       </div>
     </footer>
   </div>
@@ -771,15 +844,6 @@
   <dialog class="medal-dialog poster-dialog" id="poster-dialog" aria-labelledby="poster-dialog-title">
     <div class="medal-dialog-top"><strong id="poster-dialog-title">Plakat promocyjny PHT3</strong><button class="medal-dialog-close poster-dialog-close" type="button" aria-label="Zamknij plakat">Zamknij ✕</button></div>
     <img id="poster-dialog-image" src="" alt="Pełny plakat Polish Highlander Tournament — sezon 3">
-  </dialog>
-  <dialog class="medal-dialog staff-dialog" id="staff-dialog" aria-labelledby="staff-dialog-title">
-    <div class="medal-dialog-top"><strong id="staff-dialog-title">Ekipa PHT</strong><button class="medal-dialog-close staff-dialog-close" type="button" aria-label="Zamknij listę staffu">Zamknij ✕</button></div>
-    <div class="staff-dialog-body">
-      <section class="staff-group staff-lead"><h3>Organizator</h3><ul><li><a href="https://steamcommunity.com/id/firein/" target="_blank" rel="noopener noreferrer">firein ↗</a></li></ul></section>
-      <section class="staff-group staff-lead"><h3>Główny Administrator</h3><ul><li><a href="https://steamcommunity.com/id/roquet/" target="_blank" rel="noopener noreferrer">Roquet ↗</a></li></ul></section>
-      <section class="staff-group staff-admin"><h3>Administracja</h3><ul><li><a href="https://steamcommunity.com/id/Lysypoileirysy/" target="_blank" rel="noopener noreferrer">Masuj ↗</a></li><li><a href="https://steamcommunity.com/id/Tagoz/" target="_blank" rel="noopener noreferrer">Tagoz ↗</a></li></ul></section>
-      <section class="staff-group staff-moderation"><h3>Moderacja</h3><ul><li><a href="https://steamcommunity.com/profiles/76561198052048289/" target="_blank" rel="noopener noreferrer">Leon ↗</a></li><li><a href="https://steamcommunity.com/id/ogulemklawy/" target="_blank" rel="noopener noreferrer">Lith ↗</a></li><li><a href="https://steamcommunity.com/profiles/76561198056038625/" target="_blank" rel="noopener noreferrer">Mortar13 ↗</a></li><li><a href="https://steamcommunity.com/profiles/76561198324811914" target="_blank" rel="noopener noreferrer">Paweł223 ↗</a></li><li><a href="https://steamcommunity.com/id/wannaadiee/" target="_blank" rel="noopener noreferrer">Pysio ↗</a></li></ul></section>
-    </div>
   </dialog>
   <script>
     // Prosta konfiguracja do szybkiej zmiany statusu zapisów i uzupełnienia profili patronów.
@@ -934,11 +998,14 @@
       if (event.target === posterDialog) posterDialog.close();
     });
 
-    const staffDialog = document.getElementById("staff-dialog");
-    document.getElementById("staff-open").addEventListener("click", () => staffDialog.showModal());
-    staffDialog.querySelector(".staff-dialog-close").addEventListener("click", () => staffDialog.close());
-    staffDialog.addEventListener("click", event => {
-      if (event.target === staffDialog) staffDialog.close();
+    document.querySelectorAll(".staff-avatar img, .staff-person-avatar img").forEach(image => {
+      if (image.complete) {
+        if (image.naturalWidth) image.classList.add("is-loaded");
+        else image.remove();
+        return;
+      }
+      image.addEventListener("load", () => image.classList.add("is-loaded"), { once: true });
+      image.addEventListener("error", () => image.remove(), { once: true });
     });
 
     const ambientLeaves = [...document.querySelectorAll(".ambient-leaf")];
@@ -981,6 +1048,7 @@
       "/mentorzy": "mentorzy",
       "/medale": "medale",
       "/edycje": "edycje",
+      "/kontakt": "kontakt",
       "/discord": "discord"
     };
     const routePath = window.location.pathname.replace(/\/+$/, "").toLowerCase();
